@@ -35,6 +35,14 @@ The images are copyrighted game imagery (SSI / TSR), kept to study layout and be
 | `combat-continue-battle.png` | `CONTINUE BATTLE : YES NO` once no hostile monster is left | combat |
 | `combat-experience.png` | the experience screen: `THE PARTY HAS WON !`, `EACH SHARE IS 22 EXPERIENCE POINTS` | combat |
 | `combat-treasure.png` | the treasure screen that follows: chest picture, roster with the two unconscious characters in red, `VIEW TAKE POOL SHARE EXIT` | events |
+| `camp-menu.png` | the camp in New Phlan: fire and bedroll in the picture window, `YOU SET UP CAMP...`, `ENCAMP:SAVE VIEW MAGIC REST ALTER EXIT` | camp-and-magic |
+| `camp-magic.png` | `MAGIC`: `CAST MEMORIZE SCRIBE DISPLAY REST EXIT` | camp-and-magic |
+| `camp-memorize.png`, `camp-memorize-pick.png` | `MEMORIZE`: `OSWIN'S BOOK OF SPELLS` with the first-level cleric spells, `MEMORIZE EXIT`; then `PICK A SPELL TO MEMORIZE` with a highlight and an `EXIT` row | camp-and-magic |
+| `camp-chosen-spells.png`, `camp-spells-confirm.png` | leaving the book: `OSWIN'S CHOSEN SPELLS`, then `ARE YOU SURE ABOUT YOUR CHOICE OF SPELLS?` with `CONFIRM: OKAY CANCEL` | camp-and-magic |
+| `camp-rest.png` | `REST`: `REST TIME =  0 DAYS  4 HRS 30 MINS`, `REST  INCREASE  DECREASE  EXIT` | camp-and-magic |
+| `camp-display.png` | `DISPLAY` for one character: `OSWIN IS AFFECTED BY:`, `PRESS ANY KEY TO CONTINUE` | camp-and-magic |
+| `camp-alter.png`, `camp-alter-order.png` | `ALTER:ORDER DROP SPEED ICON PICS EXIT`, and `ORDER` asking `WHO TAKES POSITION #1?` with `EXIT` under the names | camp-and-magic |
+| `camp-save.png`, `camp-save-slots.png` | `SAVE`: `SAVE GAME  EXIT`, then the cartridge's own `SELECT SLOT: DISK EF1 EF2 EF3` | camp-and-magic |
 | `codewheel-espruar.png`, `codewheel-dethek.png`, `codewheel-answers.png` | the code wheel's rune glyphs with their letters and numbers, and all 36 challenges with their answers. Not part of the remake; see `c64-emulator/NOTES.md` | none |
 
 When adding a capture, add its row here and name the spec file it informs.

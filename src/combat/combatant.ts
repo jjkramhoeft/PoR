@@ -3,6 +3,7 @@ import {
   type Character,
   armourClassRear,
   damageBonus,
+  effectiveStrength,
   levelIn,
   movement,
   thac0,
@@ -263,8 +264,9 @@ export function fromCharacter(id: number, ch: Character): Combatant {
     int: ch.abilities.int,
     moral: moralOf(ch.alignment),
     person: true,
-    str: ch.abilities.str,
-    strPercent: ch.strPercent,
+    // Strength as it stands, so magic already at work is not counted twice.
+    str: effectiveStrength(ch).str,
+    strPercent: effectiveStrength(ch).percent,
     spells: (ch.memorised ?? []).filter((id) => SPELLS[id] && canCast(ch, SPELLS[id])),
     effects: (ch.effects ?? []).map((e) => ({ kind: e.kind, rounds: e.minutes, level: e.level, n: e.n })),
   });

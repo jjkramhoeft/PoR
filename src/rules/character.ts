@@ -58,6 +58,10 @@ export interface Character {
   memorised?: SpellId[];
   /** Magic that is still at work. */
   effects?: LastingEffect[];
+  /** Spells chosen to be memorised at the next rest, in the order they will come. */
+  learning?: SpellId[];
+  /** Minutes of rest already spent on the spells being memorised. */
+  studied?: number;
 }
 
 export function hasClass(ch: Character, id: ClassId): boolean {
@@ -83,12 +87,27 @@ export function levelText(ch: Character): string {
   return ch.levels.join("/");
 }
 
+/**
+ * The strength a character has for now: its own, or what Enlarge or the
+ * Strength spell has raised it to. The spells carry the score as score
+ * times 1000 plus the percentage. [FAQ 8.3.1], [FAQ 8.3.2]
+ */
+export function effectiveStrength(ch: Character): { str: number; percent: number } {
+  let best = ch.abilities.str * 1000 + (ch.abilities.str === 18 ? ch.strPercent : 0);
+  for (const e of ch.effects ?? []) {
+    if ((e.kind === "enlarge" || e.kind === "strength") && e.n !== undefined) best = Math.max(best, e.n);
+  }
+  return { str: Math.floor(best / 1000), percent: best % 1000 };
+}
+
 export function strengthOf(ch: Character): string {
-  return strengthText(ch.abilities.str, ch.strPercent);
+  const { str, percent } = effectiveStrength(ch);
+  return strengthText(str, percent);
 }
 
 function strength(ch: Character): { hit: number; damage: number } {
-  return strengthBonus(ch.abilities.str, ch.strPercent);
+  const { str, percent } = effectiveStrength(ch);
+  return strengthBonus(str, percent);
 }
 
 /** The readied weapon, or bare hands. */

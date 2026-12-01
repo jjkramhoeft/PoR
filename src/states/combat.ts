@@ -75,6 +75,8 @@ export interface CombatScreenOptions {
    * For practice fights; a real fight is left by fleeing.
    */
   onLeave?: () => void;
+  /** The game's settings: the message speed starts from them and is written back when changed. */
+  settings?: { speed: number };
 }
 
 /** Player names are cyan and monster names yellow; a charmed monster's is blue. [C64], [FAQ 7.4] */
@@ -225,7 +227,7 @@ export class CombatScreen implements GameState {
       { label: "FASTER", action: () => this.setSpeed(this.speed - 1) },
       { label: "EXIT", action: () => this.setMode("done") },
     ]);
-    this.setSpeed(DEFAULT_SPEED);
+    this.setSpeed(options.settings?.speed ?? DEFAULT_SPEED);
     this.noteArrivals();
     const first = combat.side("party").find((c) => c.state === "active") ?? combat.combatants[0];
     if (first) this.centre = { x: first.x, y: first.y };
@@ -265,6 +267,7 @@ export class CombatScreen implements GameState {
 
   private setSpeed(speed: number): void {
     this.speed = Math.min(SLOWEST, Math.max(0, speed));
+    if (this.options.settings) this.options.settings.speed = this.speed;
     this.speedMenu.prompt = `GAMESPEED (${this.speed}) :`;
   }
 

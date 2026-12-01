@@ -1,6 +1,6 @@
 # Architecture
 
-How the browser game is put together, and why. It describes the code as it stands after milestone 5 and the choices already made for what comes next.
+How the browser game is put together, and why. It describes the code as it stands after milestone 6 and the choices already made for what comes next.
 
 ## Stack
 
@@ -30,8 +30,9 @@ TypeScript, built with Vite, tested with Vitest. No runtime dependencies. One `<
 | `src/rules/` | ability scores, races, classes, the character, rolling one up; dice, weapons and armour, monsters, the attack rules; spells, saving throws, turning undead | 3, 4, 5 |
 | `src/combat/` | the battlefield, the combatants, the fight engine, laying a fight out; spell areas, spell effects, the computer's play | 4, 5 |
 | `src/party/` | the roster of saved characters, the party picked from it, the session shared by the screens | 3 |
+| `src/save/` | the saved game, its ten slots, out to a file and back | 6 |
 | `src/art/` | portraits and combat icons, the default look of a new character, the monsters' figures | 3, 4 |
-| `src/states/` | the screens: title, exploration, creation, sheet, icon editor, party menu, combat, the screen after a fight, a list picker, and the font demo | 1-5 |
+| `src/states/` | the screens: title, exploration, creation, sheet, icon editor, party menu, combat, the screen after a fight, the camp, the spell book, a list picker, a page of text, and the font demo | 1-6 |
 | `src/demo/` | placeholder content: a test area, a ready-made party, the practice fight, stand-in art | until 10 |
 
 Tests sit beside the code they test.
@@ -54,11 +55,14 @@ Title or Explore → Combat → AfterCombat → back (the practice fight)
 Combat → Sheet (VIEW)
 ```
 
+Explore → Camp (save, view, magic, rest, alter) → SpellBook, Picker, TextScreen
+Title → Picker (saved games) → Explore
+```
+
 To come:
 
 ```
 Explore → Event → Encounter → Combat → AfterCombat → Treasure → back
-Explore → Camp (save, magic, rest, view, alter)
 Explore → Shop / Temple / Training hall / Clerk / Inn / Tavern
 Explore ⇄ Wilderness
 ```
@@ -105,11 +109,20 @@ Built in milestones 4 and 5: turn order, movement, melee and going down; then mi
 - **`CombatScreen`** (`states/combat.ts`) takes the player's commands, runs the monsters and tells the events as "beats": a block of message lines shown for a time that the `SPEED` setting scales, skipped by any key. It follows the acting figure with the 7x7 window.
 - **The practice fight** (`demo/testFight.ts`) is how a fight is reached until events exist: from the title on an open field, or with `F` in the test area on a battlefield made from the map. It heals the party first and lends gear to characters who have none.
 
+## Camp, magic outside a fight and saved games
+
+Built in milestone 6.
+
+- **Rest** (`rules/rest.ts`) is a function of the party and a tick: five minutes pass, chosen spells are studied (`learning` and `studied` on the character), everyone gains a hit point per 24 hours, magic runs down, and after the area's quiet time each tick may bring an interruption. `passTime` is also called for every step on the map.
+- **Casting outside a fight** (`rules/campMagic.ts`) takes a spell out of memory and puts its effect on the character's `effects` list, in minutes, or heals. The character functions (`effectiveStrength`) read that list, so the sheet and the next fight see it.
+- **`Camp`** (`states/camp.ts`) is one state with the camp, magic, alter, save and rest menus as modes. Questions answered from the roster (`WHO TAKES POSITION #1?`) are a `WhoPrompt` (`ui/roster.ts`), which exploration uses too for `CAST`.
+- **`SpellBook`** (`states/spellBook.ts`) is the C64's `MEMORIZE` screens: the book, the pick, the chosen spells, the confirmation.
+- **A saved game** (`save/saveGame.ts`) is one JSON document: the party (its own copies), the clock, the area's id and the position, the door tables of areas visited, the event flags, the settings and the seed of the dice. `SaveStore` keeps ten of them, A to J, in anything with `getItem` and `setItem`; the browser gives it local storage. `Explore.toSave()` makes one and `new Explore(game, { restore })` goes on from one. Areas are found by id through `world/areas.ts`.
+- **`Session`** carries the roster, the dice, the save store, the settings and, in the browser, file access for handing a slot out or reading one in.
+
 ## Planned
 
 Decisions taken for the milestones ahead. Each becomes a section above once built.
-
-**Camp and saving (6).** A saved game is one JSON document: the party, the clock, the position and the flags and counters of every area. Ten slots in the browser's storage, with export and import as a file.
 
 **Events (7).** An event is a list of steps (text, picture, choice, encounter, treasure, flag tests, moves between areas), interpreted by one small runner. The step list is derived from the original's instruction set in [spec/events.md](spec/events.md). Flags are named, not numbered.
 

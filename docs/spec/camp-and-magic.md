@@ -1,40 +1,81 @@
 # Camp and magic
 
-Milestone 6. Not built yet.
+Milestone 6. Built in `src/states/camp.ts`, `src/states/spellBook.ts`, `src/rules/rest.ts`, `src/rules/campMagic.ts` and `src/save/`. The camp screens were looked at on the C64 on 2026-12-02, in New Phlan from save state `07-phlan-on-your-own`, without resting (resting in the street brings the guard).
 
 Spells as the game implements them are in `reference/faq/spells.md`: notes (8.1), every cleric spell (8.2), every magic-user spell (8.3), a summary table (8.4) and the temple spells (8.5). This file is the summary to build from.
 
 ## Encamp
 
-`ENCAMP` on the adventure menu opens the camp menu: `SAVE VIEW MAGIC REST ALTER EXIT`. `[Manual]` The status line then reads `CAMPING`. `[DOS]` `014`
+`ENCAMP` on the adventure menu (`MOVE VIEW CAST AREA ENCAMP SEARCH LOOK`) opens the camp. `[C64]` `camp-menu.png`
+
+- The exploration layout stays: a picture of a camp fire and a bedroll in the picture window, the roster beside it, `YOU SET UP CAMP...` on the second row of the text window. The status line under the roster is blank while camping. `[C64]` On DOS it reads `CAMPING`. `[DOS]` `014`
+- The command line is `ENCAMP:SAVE VIEW MAGIC REST ALTER EXIT`, the prompt in green. `[C64]`
+- Up and Down pick the character the commands are for, as on the adventure menu. `[C64]`
 
 | Command | Does |
 |---|---|
-| `SAVE` | saves the game |
-| `VIEW` | character sheets and items |
-| `MAGIC` | `CAST MEMORIZE SCRIBE DISPLAY REST EXIT` |
-| `REST` | passes time: healing and memorising |
-| `ALTER` | changes the marching order, a character's icon, and game settings such as speed |
+| `SAVE` | `SAVE GAME  EXIT`, then the slot (below) `[C64]` |
+| `VIEW` | the character sheet |
+| `MAGIC` | `CAST MEMORIZE SCRIBE DISPLAY REST EXIT`, with no prompt `[C64]` `camp-magic.png` |
+| `REST` | the rest menu (below) |
+| `ALTER` | `ALTER:ORDER DROP SPEED ICON PICS EXIT` `[C64]` `camp-alter.png` |
 
-None of the camp screens has been captured on the C64 yet (see [../open-questions.md](../open-questions.md)).
+### Magic menu
+
+`[C64]` unless marked.
+
+- `CAST` with nothing in memory does nothing. With spells it lists them and casts the one picked (see "Casting outside a fight").
+- `MEMORIZE` opens the book of the chosen character (below). For a character who knows no spells it does nothing. `[Decision]`
+- `SCRIBE` with no scroll does nothing. Scrolls come with the item list (milestone 8); until then the command is there and idle.
+- `DISPLAY` asks `DISPLAY SPELLS ON WHOM?` on the command line, with `THE WHOLE PARTY` and `EXIT` as rows under the names in the roster. It then shows a full screen headed `OSWIN IS AFFECTED BY:` with `PRESS ANY KEY TO CONTINUE`. `camp-display.png` The remake lists the names of the magic at work under the heading, and for the whole party shows a page per character. `[Decision]`
+- `REST` is the same rest menu as the camp's.
+
+### Alter menu
+
+`[C64]` unless marked.
+
+- `ORDER` asks `WHO TAKES POSITION #1?` on the command line, with `EXIT` as a row under the names, and goes on to the next position after each pick. `camp-alter-order.png` The remake does not let a character be placed twice and changes nothing if left early. `[Decision]`
+- `DROP` takes a character out of the party. The remake asks whom and then `DROP NAME: YES NO`, and does not drop the last one. `[Decision]`; not tried on the C64, where it erases the character from the disk.
+- `SPEED` is the game speed, as in a fight: `GAMESPEED (2) :SLOWER FASTER EXIT`. `[C64]` for the combat menu; the camp's was not opened.
+- `ICON` opens the icon editor for the chosen character.
+- `PICS` gives `PICS:CHARACTERS ON   MONSTERS ON   EXIT`; picking a word switches it between `ON` and `OFF`. The remake keeps both settings; they take effect with the pictures of milestone 7.
 
 ## Rest
 
+- The rest menu writes `REST TIME =  0 DAYS  4 HRS 30 MINS` on the first row of the text window, with `REST  INCREASE  DECREASE  EXIT` on the command line. `[C64]` `camp-rest.png`
+- The time starts at what the party needs to memorise what it has chosen: 4 hours 30 minutes for two first-level spells. `[C64]` With nothing chosen it starts at nothing. `[Decision]`
+- `INCREASE` and `DECREASE` change it by 5 minutes. `[C64]` The remake also takes Page Up and Page Down for an hour and Home and End for a day. `[Decision]` The most is 99 hours. `[FAQ]` code walk-through
+- While the party rests, the remake counts the time down on that row and writes `NAME HAS MEMORIZED SPELL` under it. Any key asks `STOP RESTING? YES NO`. An interruption says `THE PARTY IS RUDELY INTERRUPTED!` and breaks camp. The words are the PC game's. `[FAQ]` code walk-through; the C64's rest has not been watched.
+- Until areas have encounters of their own (milestone 7), what interrupts a rest in the test area is a practice band. `[Decision]`
 - Natural healing: 1 hit point for the whole party every 24 hours in camp. `[FAQ 12.6]`, `[Manual]`
 - Rest can be interrupted by a random encounter. Each area sets how long the party may rest undisturbed and the chance of an interruption. `[FAQ 12.4.2]`
 - Each area says where rest is safe: after a set encounter is beaten, after a number of patrols, or only once the block is cleared. The rules are with each area in `reference/faq/areas/`.
 - In New Phlan the party can only rest at an inn (see [town.md](town.md)).
-- Disease stops normal healing. Mummy rot slows it to 1 hit point every 10 days and blocks magical healing. `[FAQ 7.2]`
+- Disease stops normal healing. Mummy rot slows it to 1 hit point every 10 days and blocks magical healing. `[FAQ 7.2]` Neither exists yet; they come with the monsters that cause them.
 - Rest runs in ticks of 5 minutes. `[FAQ 7.3]`
+- An unconscious character who gains a hit point is OK again. `[Decision]`, after `[FAQ 7.2]`
+- Magic at work on the party runs down as the clock moves, in camp and on the march. `[FAQ]` code walk-through ("Advance clock")
 
 ## Memorising
 
-`[FAQ 8.1]`
+`MEMORIZE` on the C64, seen with a cleric: `[C64]` `camp-memorize.png`, `camp-memorize-pick.png`, `camp-chosen-spells.png`, `camp-spells-confirm.png`
+
+1. A full screen headed `OSWIN'S BOOK OF SPELLS` in cyan, then `1ST LEVEL` in white on the third row and the spells of that level under it, green and indented two columns. The command line is `MEMORIZE EXIT`.
+2. `MEMORIZE` puts `PICK A SPELL TO MEMORIZE` on the command line, adds an `EXIT` row under the spells and highlights the first spell. Up and Down move the highlight; Return takes the spell and nothing is shown or said. `EXIT` gives the command line back.
+3. `EXIT` on the command line shows `OSWIN'S CHOSEN SPELLS` with the same layout and the one command `EXIT`.
+4. That asks, in a window under the list, `ARE YOU SURE ABOUT` / `YOUR CHOICE OF SPELLS?` with `CONFIRM: OKAY CANCEL`.
+
+- A cleric with wisdom that gives two first-level spells could take two; a third Return took nothing. `[C64]` The remake counts spells in memory and spells already chosen against what the character can hold. `[Decision]`
+- `CANCEL` throws the new choice away and opens the book again. `[Decision]`; not tried.
+- A character with both cleric and magic-user spells gets headers such as `CLERIC 1ST LEVEL`. `[Decision]`; not seen.
+- Spells chosen are memorised during the next rest; choosing again before resting starts the preparation afresh. `[Decision]`
+
+The rules: `[FAQ 8.1]`
 
 - A spell is used up when cast and must be memorised again in camp.
 - Memorising takes a base time set by the highest spell level being memorised (4 hours for levels 1-2, 6 hours for level 3) plus 15 minutes per spell level.
 - Spells are learned in the order chosen. If rest is interrupted, only those finished are kept. `[Manual]`
-- The game does not remember the last set of spells; the player picks them again each time. The remake may offer "same as before". `[Decision]`, still to take.
+- The game does not remember the last set of spells; the player picks them again each time. The remake does the same for now; offering "same as before" is still to be decided ([../open-questions.md](../open-questions.md)).
 
 Spells a character can hold per level: the class tables in `[FAQ 7.7.1]` and `[FAQ 7.7.3]`. A level 1 magic-user holds one spell. Clerics get bonus spells for wisdom 13 and up. `[FAQ 7.5.3]` Intelligence gives none.
 
@@ -42,7 +83,7 @@ Spells a character can hold per level: the class tables in `[FAQ 7.7.1]` and `[F
 
 - Clerics know every spell of a level as soon as they can cast that level. `[FAQ 7.7.1]`
 - Magic-users start with Detect Magic, Read Magic, Shield and Sleep, add one spell of their choice per level gained, and `SCRIBE` others from scrolls. Scribing takes time like memorising. Learning never fails. `[FAQ 7.7.3]`, `[FAQ 8.1]`
-- A scroll must be read with Read Magic before it can be scribed or cast. `[Manual]`
+- A scroll must be read with Read Magic before it can be scribed or cast. `[Manual]` Scrolls and scribing come with the item list (milestone 8).
 - A multi-class elf or half-elf casts magic-user spells in any armour; a single-class magic-user cannot cast in armour. `[FAQ 7.6]`, `[FAQ 7.7.3]`
 
 ## Spell list
@@ -72,7 +113,16 @@ Range, area, duration, casting time and effect of each: the table in `[FAQ 8.4]`
 - Spells that depend on a target's hit dice use whole numbers; for a character that is its level, the highest for a multi-class character.
 - Where a spell may be cast (camp, combat, treasure screen, at a door) is given per spell in the clue book's chart. `[Manual]`
 
-Spells with rules of their own worth knowing before milestone 5:
+## Casting outside a fight
+
+- `CAST` in camp and on the adventure menu lists the chosen character's spells in memory that can be cast outside a fight, on a full screen with `CAST EXIT`, as in a fight. `[Decision]`; the C64's list has not been seen.
+- A spell for one creature asks `CAST SPELL ON WHOM?` with the roster. `[FAQ]` code walk-through for the words
+- A spell with an area reaches the whole party; Dispel Magic only the one chosen. `[FAQ 8.1]`, `[FAQ 8.2.3]`
+- The text window then says `NAME CASTS SPELL`. `[Decision]`
+- Cure Light Wounds gives back 1d8 hit points. Bless, the protections and resistances, Enlarge, Strength, Haste, Invisibility, Shield-like magic and the detections stay on the character for their minutes; Enlarge and Strength show in the sheet's strength, THAC0 and damage. `[FAQ 8.2]`, `[FAQ 8.3]`
+- Find Traps, Read Magic, Knock and Detect Magic only mark the character until there are traps, scrolls, locked doors by magic and magic items to work on (milestones 7 and 8). Slow Poison and Animate Dead do nothing until poison and the dead exist in play.
+
+Spells with rules of their own in a fight:
 
 | Spell | Rule |
 |---|---|
@@ -94,5 +144,9 @@ Spells with rules of their own worth knowing before milestone 5:
 ## Saving
 
 - The game is saved from camp only. `[FAQ 2.6]` Ten slots, lettered A to J. `[Manual]`
+- On the C64, `SAVE` gives `SAVE GAME  EXIT`. The cartridge the project runs then asks `SELECT SLOT: DISK EF1 EF2 EF3`: the disk, or one of three slots in the cartridge's own flash. `[C64]` `camp-save.png`, `camp-save-slots.png` That prompt belongs to the EasyFlash release, so how the original disk version asks for its letter is not known from it.
 - A saved game holds the party, the clock, the position and the state of every area. The fields the original keeps are listed in `[FAQ 12.5]`; the flags that record progress are in `[FAQ 12.4.1]`.
-- The remake saves to the browser, in ten slots, from camp only, and can export and import a save as a file. `[Decision]`
+- The remake asks `SAVE GAME: A B C D E F G H I J EXIT` and says `GAME SAVED IN SLOT A`. It saves to the browser's storage, from camp only. `[Decision]`
+- `LOAD SAVED GAME` on the start screen lists the ten slots with the leader, the size of the party and the game's day and time. `OUT TO FILE` hands a slot out as a file and `IN FROM FILE` reads one into the highlighted slot. `[Decision]`
+- A saved game carries its own copy of the party, apart from the saved characters of the party menu. `[Decision]`, as the original
+- A saved game is one JSON document: party, clock, area and position, the search switch, the door tables of the areas visited, the event flags, the settings and the state of the dice.

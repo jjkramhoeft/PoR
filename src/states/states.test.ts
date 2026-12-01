@@ -29,7 +29,7 @@ function skipText(game: Game): void {
 
 describe("screens of the engine shell", () => {
   it("opens each screen from the title menu and returns with Escape", () => {
-    const expected = ["party", "explore", "combat", "font-demo"];
+    const expected = ["party", "explore", "picker", "combat", "font-demo"];
     const game = start();
     for (const name of expected) {
       game.key("enter");
@@ -81,7 +81,7 @@ describe("screens of the engine shell", () => {
 
   it("answers clicks on the title menu and the command line", () => {
     const game = start();
-    game.pointer({ x: 13 * 8, y: 14 * 8, col: 13, row: 14 });
+    game.pointer({ x: 13 * 8, y: 15 * 8, col: 13, row: 15 });
     expect(game.top?.name).toBe("font-demo");
     game.pointer({ x: 8, y: 24 * 8, col: 1, row: 24 });
     expect(game.top?.name).toBe("title");

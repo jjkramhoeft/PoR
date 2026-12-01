@@ -7,16 +7,21 @@ import { startTestFight } from "../demo/testFight";
 import { drawFrame } from "../gfx/frame";
 import { C } from "../gfx/palette";
 import type { Screen } from "../gfx/screen";
-import { type Character, armourClass, hasClass, isCaster } from "../rules/character";
+import { type Character, hasClass, isCaster } from "../rules/character";
+import { passTime } from "../rules/rest";
+import { SAVE_VERSION, type SaveStore, type SavedGame, type Settings, defaultSettings } from "../save/saveGame";
 import { EXPLORE, MENU_ROW } from "../ui/layout";
 import { MenuBar } from "../ui/menu";
+import { type WhoPrompt, drawRoster } from "../ui/roster";
 import { TextPager } from "../ui/text";
 import { Area, type AreaData, DIR_LETTERS, type Position } from "../world/area";
+import { areaById } from "../world/areas";
 import { drawAreaMap } from "../world/areaMap";
 import { GameClock, SEARCH_MINUTES, STEP_MINUTES } from "../world/clock";
 import { stepForward, turnAround, turnLeft, turnRight } from "../world/movement";
 import { drawView3d } from "../world/view3d";
 import { TEST_WALLS, WALL_SETS } from "../world/walls";
+import { Camp, castFromMemory } from "./camp";
 import { CharacterSheet } from "./sheet";
 
 const INTRO =
@@ -25,7 +30,8 @@ const INTRO =
   "PICK MOVE, THEN WALK AND TURN WITH THE CURSOR KEYS OR I, J, K AND M. RETURN " +
   "GIVES THE MENU BACK. AREA SWITCHES TO THE OVERHEAD VIEW. A STEP TAKES ONE " +
   "MINUTE, OR TEN WHILE SEARCHING.\n" +
-  "F ON THE MENU STARTS A PRACTICE FIGHT WHERE THE PARTY STANDS.";
+  "F ON THE MENU STARTS A PRACTICE FIGHT WHERE THE PARTY STANDS. ENCAMP RESTS, " +
+  "MEMORISES SPELLS AND SAVES THE GAME.";
 
 const MOVE_HINT = "I,J,K,M OR CURSOR KEYS, RETURN FOR MENU";
 /** Half a blink of the party marker in the overhead view. */
@@ -51,18 +57,27 @@ const MOVE_KEYS: Readonly<Record<string, Move>> = {
 export interface ExploreOptions {
   area?: AreaData;
   /** The characters who walk the area. Without one, a ready-made party of six. */
-  party?: readonly Character[];
+  party?: Character[];
   /** Decides the dice rolls; pass a seeded one to replay a walk in a test. */
   rng?: Rng;
   /** Called when a fight has changed the party's hit points or experience. */
   onPartyChanged?: () => void;
+  /** Where games are saved from camp. Without it the camp has no SAVE. */
+  saves?: SaveStore;
+  /** The settings ALTER changes; a saved game brings its own. */
+  settings?: Settings;
+  /** A saved game to go on with: its party, place, clock and doors replace everything else. */
+  restore?: SavedGame;
 }
 
 /** Walking through an area in the first-person view or the overhead view. */
 export class Explore implements GameState {
   readonly name = "explore";
   readonly area: Area;
-  readonly clock = new GameClock();
+  readonly clock: GameClock;
+  readonly settings: Settings;
+  /** Progress flags and counters set by events; they go into a saved game. */
+  readonly flags: Record<string, number>;
   private pos: Position;
   private search = false;
   private overhead = false;
@@ -70,8 +85,11 @@ export class Explore implements GameState {
   private member = 0;
   private blinkMs = 0;
   private readonly rng: Rng;
-  private readonly party: readonly Character[];
+  readonly party: Character[];
   private readonly onPartyChanged: () => void;
+  private readonly saves: SaveStore | undefined;
+  /** A question put to the roster, such as whom a spell is for. */
+  private who: WhoPrompt | undefined;
   private readonly pager = new TextPager(EXPLORE.text.cols, EXPLORE.text.rows);
   private readonly menu: MenuBar;
   /** A question that has to be answered before anything else, such as what to do about a locked door. */
@@ -81,11 +99,23 @@ export class Explore implements GameState {
     private readonly game: Game,
     options: ExploreOptions = {},
   ) {
-    this.area = new Area(options.area ?? buildTestArea());
+    const saved = options.restore;
+    this.area = new Area(options.area ?? (saved ? areaById(saved.areaId) : undefined) ?? buildTestArea());
     this.pos = { ...this.area.data.start };
-    this.rng = options.rng ?? new Rng(Date.now());
+    this.rng = options.rng ?? new Rng(saved?.seed ?? Date.now());
     this.party = options.party && options.party.length > 0 ? options.party : demoParty();
     this.onPartyChanged = options.onPartyChanged ?? (() => {});
+    this.saves = options.saves;
+    this.settings = saved?.settings ?? options.settings ?? defaultSettings();
+    this.clock = new GameClock(saved?.minutes ?? 0);
+    this.flags = { ...(saved?.flags ?? {}) };
+    if (saved) {
+      this.party = saved.party;
+      if (this.area.inBounds(saved.position.x, saved.position.y)) this.pos = { ...saved.position };
+      this.search = saved.searching;
+      const doors = saved.doors[this.area.data.id];
+      if (doors) this.area.restoreDoors(doors);
+    }
     const later = (what: string) => () => this.pager.set(`${what} COMES WITH A LATER MILESTONE.`);
     this.menu = new MenuBar([
       {
@@ -96,9 +126,9 @@ export class Explore implements GameState {
         },
       },
       { label: "VIEW", action: () => this.game.push(new CharacterSheet(this.game, this.party[this.member]!)) },
-      { label: "CAST", visible: () => isCaster(this.party[this.member]!), action: later("CASTING") },
+      { label: "CAST", visible: () => isCaster(this.party[this.member]!), action: () => this.cast() },
       { label: "AREA", action: () => this.toggleOverhead() },
-      { label: "ENCAMP", action: later("CAMPING") },
+      { label: "ENCAMP", action: () => this.encamp() },
       {
         label: "SEARCH",
         action: () => {
@@ -109,12 +139,68 @@ export class Explore implements GameState {
       {
         label: "LOOK",
         action: () => {
-          this.clock.advance(SEARCH_MINUTES);
+          this.pass(SEARCH_MINUTES);
           this.pager.set("YOU LOOK AROUND AND FIND NOTHING.");
         },
       },
     ]);
-    this.pager.set(INTRO);
+    void later;
+    this.pager.set(saved ? "" : INTRO);
+  }
+
+  /** Game time passes: the clock moves on and magic on the party runs down. */
+  private pass(minutes: number): void {
+    this.clock.advance(minutes);
+    passTime(this.party, minutes);
+  }
+
+  /** The game as it stands, for saving. */
+  toSave(): SavedGame {
+    return {
+      version: SAVE_VERSION,
+      savedAt: Date.now(),
+      party: JSON.parse(JSON.stringify(this.party)) as Character[],
+      minutes: this.clock.minutes,
+      areaId: this.area.data.id,
+      position: { ...this.pos },
+      searching: this.search,
+      doors: { [this.area.data.id]: this.area.doorTable },
+      flags: { ...this.flags },
+      settings: { ...this.settings },
+      seed: this.rng.seed,
+    };
+  }
+
+  /** ENCAMP: the camp menu, with rest as safe as the area makes it. */
+  private encamp(): void {
+    this.pager.set("");
+    this.moving = false;
+    this.game.push(
+      new Camp(this.game, {
+        party: this.party,
+        clock: this.clock,
+        rng: this.rng,
+        settings: this.settings,
+        rest: this.area.data.rest,
+        saves: this.saves,
+        makeSave: () => this.toSave(),
+        onPartyChanged: this.onPartyChanged,
+        // Until areas have encounters of their own, what disturbs a rest is a practice band.
+        onInterrupted: () => this.practiceFight(),
+      }),
+    );
+  }
+
+  /** CAST from the adventure menu: a spell from the chosen character's memory. */
+  private cast(): void {
+    castFromMemory(this.game, {
+      caster: this.party[this.member]!,
+      party: this.party,
+      rng: this.rng,
+      ask: (prompt) => (this.who = prompt),
+      say: (text) => this.pager.set(text),
+      done: this.onPartyChanged,
+    });
   }
 
   get position(): Position {
@@ -168,7 +254,7 @@ export class Explore implements GameState {
     }
     if (step.blockedBy) return;
     this.pos = step.pos;
-    this.clock.advance(this.search ? SEARCH_MINUTES : STEP_MINUTES);
+    this.pass(this.search ? SEARCH_MINUTES : STEP_MINUTES);
   }
 
   /**
@@ -179,8 +265,9 @@ export class Explore implements GameState {
     this.pager.set("");
     startTestFight(this.game, this.party, this.rng, {
       plan: fieldFromArea(this.area, this.pos),
+      settings: this.settings,
       onDone: (_result, minutes) => {
-        this.clock.advance(minutes);
+        this.pass(minutes);
         this.onPartyChanged();
       },
     });
@@ -221,6 +308,11 @@ export class Explore implements GameState {
       else if (key === "escape") this.game.pop();
       return;
     }
+    if (this.who) {
+      if (key === "escape") this.who = undefined;
+      else this.who.handleKey(key);
+      return;
+    }
     if (this.prompt) {
       if (key === "escape") this.dismissPrompt();
       else this.prompt.handleKey(key);
@@ -242,6 +334,10 @@ export class Explore implements GameState {
   onPointer(p: Pointer): void {
     if (this.pager.hasMore) {
       this.pager.next();
+      return;
+    }
+    if (this.who) {
+      this.who.click(p.x, p.y);
       return;
     }
     if (this.prompt) {
@@ -275,25 +371,17 @@ export class Explore implements GameState {
   draw(screen: Screen): void {
     screen.clear(EXPLORE.background);
     drawFrame(screen, EXPLORE.lines);
-    const { picture, roster, status, text } = EXPLORE;
+    const { picture, status, text } = EXPLORE;
     if (this.overhead) drawAreaMap(screen, picture, this.area, this.pos, this.blinkMs < BLINK_MS);
     else drawView3d(screen, picture, this.area, this.pos, WALL_SETS[this.area.data.wallSet] ?? TEST_WALLS);
 
-    screen.textPx(roster.col * 8, roster.headerY, "NAME", C.White);
-    screen.textPx((roster.acEndCol - 1) * 8, roster.headerY, "AC", C.White);
-    screen.textPx((roster.hpEndCol - 1) * 8, roster.headerY, "HP", C.White);
-    this.party.slice(0, roster.maxRows).forEach((ch, i) => {
-      const y = roster.firstY + i * 8;
-      const ac = String(armourClass(ch));
-      const hp = String(ch.hp);
-      screen.textPx(roster.col * 8, y, ch.name, i === this.member ? C.White : C.Cyan);
-      screen.textPx((roster.acEndCol - ac.length + 1) * 8, y, ac, C.Green);
-      screen.textPx((roster.hpEndCol - hp.length + 1) * 8, y, hp, ch.hp < ch.hpMax ? C.Yellow : C.Green);
-    });
+    if (this.who) this.who.draw(screen);
+    else drawRoster(screen, this.party, this.member);
 
     screen.textPx(status.col * 8, status.y, this.status, C.Green);
     this.pager.lines.forEach((line, i) => screen.text(text.col, text.row + i, line, C.Green));
 
+    if (this.who) return;
     if (this.pager.hasMore) this.promptLine(screen, "PRESS RETURN TO CONTINUE");
     else if (this.prompt) this.prompt.draw(screen);
     else if (this.moving) this.promptLine(screen, MOVE_HINT);

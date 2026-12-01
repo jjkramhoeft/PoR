@@ -53,5 +53,7 @@ export function buildTestArea(): AreaData {
     floor: C.DarkGrey,
     areaMapAllowed: true,
     start: { x: 8, y: 1, facing: S },
+    // Eight quiet hours, then a small chance at every tick that something turns up.
+    rest: { quietMinutes: 480, interruptChance: 2 },
   });
 }

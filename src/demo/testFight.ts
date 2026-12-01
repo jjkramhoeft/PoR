@@ -87,6 +87,8 @@ export interface TestFightOptions {
   monsters?: readonly MonsterDef[];
   /** Surprise and starting distance; the dice decide surprise if left out. */
   fight?: FightOptions;
+  /** The game's settings, for the message speed. */
+  settings?: { speed: number };
   /**
    * Called when the fight is over and its closing screen has been read, or
    * when the player walked away from it (no result). Hit points and
@@ -124,6 +126,7 @@ export function startTestFight(game: Game, party: readonly Character[], rng: Rng
   };
   game.push(
     new CombatScreen(game, combat, {
+      settings: options.settings,
       onEnd: (result, award) => {
         giveBack();
         if (result !== "won") restore(party);

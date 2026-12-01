@@ -245,8 +245,8 @@ describe("the party menu", () => {
     expect(game.top?.name).toBe("explore");
     expect(game.top).toBeInstanceOf(Explore);
     for (let i = 0; i < 10; i++) game.key("space");
-    game.key("C"); // the magic-user leads, so CAST is on the menu
-    expect((game.top as Explore).message.join(" ")).toContain("CASTING");
+    game.key("C"); // the magic-user leads, so CAST is on the menu; with nothing in memory it does nothing
+    expect(game.top?.name).toBe("explore");
     keys(game, "down", "V");
     expect((game.top as CharacterSheet).character).toBe(session.roster.party[1]);
     keys(game, "escape", "escape");

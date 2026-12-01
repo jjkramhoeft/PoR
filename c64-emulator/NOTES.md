@@ -18,6 +18,12 @@ Nostalgia intro (`SPACE`), release notes (`RUN/STOP`), SSI title (`SPACE`), cred
 - Combat: `MOVE` and `AIM` `MANUAL` take the digits `1` to `8` for the eight directions, clockwise from north (`1` N, `2` NE, `3` E, `4` SE, `5` S, `6` SW, `7` W, `8` NW). Cursor keys and `I J K M` do nothing there. `RETURN` is the button.
 - Combat messages pass quickly at the default game speed (2). `DONE`, `SPEED`, `SLOWER` up to 9 makes each message stay about 3.8 emulated seconds. Poll the screen in slices of 0.05 s at normal speed to catch them.
 
+## Saving
+
+- `ENCAMP`, `SAVE`, `SAVE GAME` asks `SELECT SLOT: DISK EF1 EF2 EF3`. This prompt is the EasyFlash release's: `DISK` writes the saved game to the disk in drive 8 (`por-saves.d64`), the others to the cartridge's flash. Picking `DISK` saves at once, with no further question, and returns to the camp menu.
+- A save changes `por-saves.d64`. Copy the file first if the disk should stay as it is, stop VICE, and copy it back.
+- `por_party.choose()` does not find the `EXIT` row of roster questions such as `DISPLAY SPELLS ON WHOM?`; step to it with `DOWN` and press `RETURN`.
+
 ## Memory map
 
 Found with the monitor. Addresses are in C64 RAM (bank `ram` in VICE's monitor).

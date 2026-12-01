@@ -12,8 +12,8 @@ Screens that have only been seen on DOS, or not at all. Capture them into `refer
 | 10 | Large monsters: whether a figure two tiles high also takes up two tiles. The remake gives every figure one. |
 | 10 | An attack from behind: when the game calls one, and the wording of `(FROM BEHIND)`, a backstab, a sweep, a kill outright and a death from bleeding. The remake follows the manual's rule and the PC game's words ([spec/combat.md](spec/combat.md)). Needs a fight with four or more of the party round one monster. |
 | 10 | What `TARGET: NO` in `AIM` `MANUAL` offers when the target is in reach, and whether the turn still ends at 0 movement with an enemy adjacent. |
-| 6 | The camp menu, `MAGIC` and its screens, `ALTER` and what it offers, the save screen. |
-| 6 | Whether the C64 has ten save slots like the PC. |
+| 10 | Camp, the parts not seen yet: `CAST` with spells in memory (the list and the question whom it is for), `SCRIBE` with a scroll, `DISPLAY` with magic at work, a rest as it passes and one that is interrupted, `CANCEL` on the choice of spells, `ALTER` `DROP` and `SPEED`. Needs spells memorised at an inn ([spec/camp-and-magic.md](spec/camp-and-magic.md)). |
+| 10 | How the original disk version asks for a save slot. The cartridge in use asks `SELECT SLOT: DISK EF1 EF2 EF3`, which is its own. Not answerable with this cartridge; the manual's ten letters are followed. |
 | 7 | The treasure screen beyond its first view (`combat-treasure.png`): `TAKE`, `POOL`, `SHARE` and the item list. |
 | 7 | How the party is lined up at the start of a fight for each facing and party size. Seen once: six characters facing west in two staggered rows of three. |
 | 7 | How pictures and portraits are shown by events beyond the tour. |

@@ -2,7 +2,8 @@ import { Game } from "./core/game";
 import { translateKey } from "./core/input";
 import { CELL, SCREEN_H, SCREEN_W } from "./gfx/screen";
 import { LocalStore, MemoryStore } from "./party/roster";
-import { Session } from "./party/session";
+import { type FileAccess, Session } from "./party/session";
+import { SaveStore } from "./save/saveGame";
 import { TitleState } from "./states/title";
 
 const canvas = document.getElementById("screen") as HTMLCanvasElement;
@@ -17,7 +18,40 @@ function characterStore(): LocalStore | MemoryStore {
     return new MemoryStore();
   }
 }
-game.push(new TitleState(game, new Session({ store: characterStore() })));
+/** Saved games live in the browser's local storage too; without it they last for the visit. */
+function saveStore(): SaveStore {
+  try {
+    return new SaveStore(window.localStorage);
+  } catch {
+    return new SaveStore();
+  }
+}
+
+/** Saved games as files: a download out, a file dialog in. */
+const files: FileAccess = {
+  download(name, text) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    link.download = name;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  },
+  pick() {
+    return new Promise((resolve) => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "application/json,.json";
+      input.onchange = () => {
+        const file = input.files?.[0];
+        if (!file) resolve(undefined);
+        else void file.text().then(resolve, () => resolve(undefined));
+      };
+      input.click();
+    });
+  },
+};
+
+game.push(new TitleState(game, new Session({ store: characterStore(), saves: saveStore(), files })));
 
 /**
  * Scale the 320x200 canvas by the largest whole number that fits the window.

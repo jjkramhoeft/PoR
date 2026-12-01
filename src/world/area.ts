@@ -82,6 +82,8 @@ export interface AreaData {
   /** False for areas where the overhead view is not offered. */
   areaMapAllowed: boolean;
   start: Position;
+  /** How safely the party rests here; left out, nothing disturbs it. [FAQ 12.4.2] */
+  rest?: { quietMinutes: number; interruptChance: number };
 }
 
 /** What happens when the party tries to leave a square through one side. */
@@ -137,6 +139,17 @@ export class Area {
     if (barred(this.doors[at])) return "locked";
     if (this.doors[at] === DOOR_CLOSED) return "open";
     return this.data.walls[at] === 0 ? "open" : "wall";
+  }
+
+  /** The door table as it stands, for a saved game. */
+  get doorTable(): number[] {
+    return this.doors.slice();
+  }
+
+  /** Put a saved door table back. A table of the wrong size is ignored. */
+  restoreDoors(table: readonly number[]): void {
+    if (table.length !== this.doors.length) return;
+    for (let i = 0; i < table.length; i++) this.doors[i] = table[i]!;
   }
 
   /** Unlock a door for good, from both sides. */
