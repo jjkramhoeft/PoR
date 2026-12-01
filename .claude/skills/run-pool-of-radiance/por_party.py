@@ -5,7 +5,7 @@ Run from the "PICK RACE" screen (snapshot 04-party-menu, then RETURN on CREATE N
     python por_party.py "HUMAN:FEMALE:MAGIC-USER:NEUTRAL GOOD:ILSA:INT:head=7,body=0,weapon=29,BODY=5"
 Each spec is race:gender:class:alignment:name, then optionally a stat to re-roll for (STR INT WIS
 DEX CON CHR: re-rolled until it is at least 15, max 40 rolls) and look fields:
-    head=N body=N     portrait parts (indices in reference/c64/portrait-heads.png / -bodies.png)
+    head=N body=N     portrait parts (indices in reference/screens/c64/portrait-heads.png / -bodies.png)
     weapon=N          combat-icon weapon part, RIGHT steps from the start (icon-weapons.png)
     BODY=N HAIR=N ... combat-icon colour steps for WEAPON BODY CAP HAIR SHIELD ARM LEG
 Anything left out gets a class-appropriate default, with no head used twice in one run and a
@@ -91,9 +91,9 @@ STATS = {"STR": "STRENGTH", "INT": "INTELLIGENCE", "WIS": "WISDOM", "DEX": "DEXT
 #
 # Portrait: 14 heads and 12 bodies, cycled with RETURN on HEAD / BODY. The cycle starts from a
 # default that depends on the character, so parts are picked by matching the screen against the
-# reference crops in looks/heads and looks/bodies (contact sheets: reference/c64/portrait-*.png).
+# reference crops in looks/heads and looks/bodies (contact sheets: reference/screens/c64/portrait-*.png).
 # Combat icon: parts and colours are cycled with RIGHT from the starting part (weapon part 0 is
-# empty-handed; sheet: reference/c64/icon-weapons.png). Colours are counted from the default too.
+# empty-handed; sheet: reference/screens/c64/icon-weapons.png). Colours are counted from the default too.
 
 LOOKS_DIR = Path(__file__).resolve().parent / "looks"
 PORTRAIT_BOX = (216, 8, 312, 96)   # portrait window inside the 320x200 picture

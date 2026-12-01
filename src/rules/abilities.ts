@@ -1,9 +1,9 @@
 /**
  * The six ability scores and what they do to a character's numbers.
  *
- * Tags follow the design reference: [C64] was read off character sheets in
- * the C64 game (`reference/c64/README.md`), [AD&D] is the first-edition table
- * the game is built on, used where nothing was observed.
+ * [C64] was read off character sheets in the C64 game
+ * (`docs/spec/characters.md`), [AD&D] is the first-edition table the game is
+ * built on, used where nothing was observed.
  */
 export const ABILITY_IDS = ["str", "int", "wis", "dex", "con", "cha"] as const;
 export type AbilityId = (typeof ABILITY_IDS)[number];

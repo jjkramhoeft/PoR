@@ -13,7 +13,7 @@ import { EDGE_COLOUR, type WallSet, type WallStyle, doorColour, patternColour } 
  * plane is drawn.
  *
  * The plane sizes follow the depth steps measured from the C64 game
- * (reference/c64/README.md): wall faces 56, 24 and 8 pixels across.
+ * (docs/spec/exploration.md): wall faces 56, 24 and 8 pixels across.
  */
 export const VIEW_SIZE = 88;
 const CENTRE = VIEW_SIZE / 2;
