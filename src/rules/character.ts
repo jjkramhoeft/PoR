@@ -2,6 +2,8 @@ import type { IconLook } from "../art/icons";
 import type { PortraitLook } from "../art/portraits";
 import { type Abilities, constitutionHitPoints, dexterityArmour, strengthBonus, strengthText } from "./abilities";
 import { type AlignmentId, CLASSES, type ClassId, classLabel } from "./classes";
+import { diceText } from "./dice";
+import { ARMOURS, BASE_MOVEMENT, FISTS, type Gear, WEAPONS, type WeaponDef } from "./items";
 import { type Gender, RACES, type RaceId } from "./races";
 
 export type Status = "okay" | "unconscious" | "dying" | "dead";
@@ -34,6 +36,8 @@ export interface Character {
   status: Status;
   portrait: PortraitLook;
   icon: IconLook;
+  /** Readied weapon, armour and shield. A new character has none. */
+  gear?: Gear;
 }
 
 export function hasClass(ch: Character, id: ClassId): boolean {
@@ -67,9 +71,31 @@ function strength(ch: Character): { hit: number; damage: number } {
   return strengthBonus(ch.abilities.str, ch.strPercent);
 }
 
-/** Armour class with nothing worn: 10, better with high dexterity. */
+/** The readied weapon, or bare hands. */
+export function weaponOf(ch: Character): WeaponDef {
+  return ch.gear?.weapon ? WEAPONS[ch.gear.weapon] : FISTS;
+}
+
+function armourPoints(ch: Character): number {
+  return ch.gear?.armour ? ARMOURS[ch.gear.armour].ac : 0;
+}
+
+/** True if a shield is carried and the weapon leaves a hand free for it. */
+export function usesShield(ch: Character): boolean {
+  return ch.gear?.shield === true && weaponOf(ch).hands === 1;
+}
+
+/**
+ * Armour class as the sheet shows it: 10 less the armour, one better with a
+ * shield, adjusted for dexterity. [FAQ 7.8.2]
+ */
 export function armourClass(ch: Character): number {
-  return 10 + dexterityArmour(ch.abilities.dex);
+  return 10 - armourPoints(ch) - (usesShield(ch) ? 1 : 0) + dexterityArmour(ch.abilities.dex);
+}
+
+/** Armour class against an attack from behind: no shield, no dexterity, and two worse. [FAQ 7.8.2] */
+export function armourClassRear(ch: Character): number {
+  return 10 - armourPoints(ch) + 2;
 }
 
 /**
@@ -80,10 +106,26 @@ export function thac0(ch: Character): number {
   return Math.min(...ch.classes.map((c) => CLASSES[c].thac0)) - strength(ch).hit;
 }
 
-/** Damage with bare hands, e.g. "1D2+1". */
+/** Points of damage strength adds to a blow. */
+export function damageBonus(ch: Character): number {
+  return strength(ch).damage;
+}
+
+/** Damage with the readied weapon, e.g. "1D8+1"; "1D2" with bare hands. */
 export function damageText(ch: Character): string {
-  const bonus = strength(ch).damage;
-  return `1D2${bonus > 0 ? `+${bonus}` : bonus < 0 ? String(bonus) : ""}`;
+  return diceText(weaponOf(ch).damage, damageBonus(ch));
+}
+
+/** Squares moved in a combat round: 12, or less in heavy armour. [FAQ 7.10], [FAQ 9.2.2] */
+export function movement(ch: Character): number {
+  const armour = ch.gear?.armour ? ARMOURS[ch.gear.armour].maxMove : BASE_MOVEMENT;
+  return Math.min(BASE_MOVEMENT, armour);
+}
+
+/** Level in one class, 0 if the character does not have it. */
+export function levelIn(ch: Character, id: ClassId): number {
+  const at = ch.classes.indexOf(id);
+  return at < 0 ? 0 : (ch.levels[at] ?? 0);
 }
 
 /** Hit points each hit die gains from constitution, for one of the character's classes. */

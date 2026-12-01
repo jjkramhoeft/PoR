@@ -66,5 +66,33 @@
   "16-icon-editor": {
     "note": "Combat icon editor (ICON: PARTS COLOR SIZE EXIT) for throwaway character TEST. Uses the older party; for editor tests only.",
     "saved": "2026-12-01 19:11"
+  },
+  "17-combat-goblins-start": {
+    "note": "Goblin fight at Slums 11,2 just begun (from 11b, COMBAT chosen): Fenn's turn, menu MOVE VIEW AIM QUICK DONE, no goblin in view yet. Unequipped party.",
+    "saved": "2026-12-01 23:27"
+  },
+  "18-combat-goblins-round1": {
+    "note": "Goblin fight, round 1: Torg's turn (MOVE VIEW AIM QUICK DONE). Fenn has moved NW/W, Oswin guards, Ilsa delayed, one goblin guard has moved. Unequipped party, game speed 2.",
+    "saved": "2026-12-01 23:31"
+  },
+  "19-combat-goblins-adjacent": {
+    "note": "Goblin fight, round 2: Brand in MOVE mode (MOVE LEFT = 6) with a goblin guard adjacent to the north-east (press 2 to attack). Game speed set to 9 (slowest). Party max hit points poked to 90 in RAM; Torg already hurt.",
+    "saved": "2026-12-01 23:37"
+  },
+  "20-combat-goblins-two-down": {
+    "note": "Goblin fight, round 2: Oswin's turn. Fenn and Torg are down (bandaged, skull tiles), six goblin guards alive. Game speed 9. Current hit points of Brand, Miro, Ilsa and Oswin poked to 60 ($8319+n*$20), max hit points to 90.",
+    "saved": "2026-12-01 23:41"
+  },
+  "21-combat-goblins-round3": {
+    "note": "Goblin fight, round 3: Oswin's turn with a goblin guard adjacent to the north-west (MOVE then 8 attacks). Fenn and Torg down, one goblin dead, one surrendered; goblin hit points poked to 1. Game speed 9.",
+    "saved": "2026-12-01 23:41"
+  },
+  "22-combat-goblins-won": {
+    "note": "Goblin fight won: no hostile goblin left (2 dead, 4 surrendered), prompt CONTINUE BATTLE : YES NO. Fenn and Torg unconscious. NO leads to the experience and treasure screens. Hit points were poked (see NOTES.md).",
+    "saved": "2026-12-01 23:42"
+  },
+  "23-combat-goblins-experience": {
+    "note": "After the goblin fight: THE PARTY HAS WON ! / EACH SHARE IS 22 EXPERIENCE POINTS, PRESS <RETURN> OR BUTTON TO CONTINUE. Treasure screen follows.",
+    "saved": "2026-12-01 23:43"
   }
 }

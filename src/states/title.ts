@@ -5,7 +5,8 @@ import type { Screen } from "../gfx/screen";
 import { Session } from "../party/session";
 import { FULLSCREEN } from "../ui/layout";
 import { ListMenu } from "../ui/menu";
-import { CombatDemo } from "./combatDemo";
+import { demoParty } from "../demo/party";
+import { startTestFight } from "../demo/testFight";
 import { Explore } from "./explore";
 import { FontDemo } from "./fontDemo";
 import { PartyMenu } from "./partyMenu";
@@ -27,11 +28,25 @@ export class TitleState implements GameState {
       {
         // Walks with the party if one has been picked, otherwise with a ready-made one.
         label: "EXPLORE TEST AREA",
-        action: () => this.game.push(new Explore(this.game, { party: this.session.roster.party, rng: this.session.rng })),
+        action: () =>
+          this.game.push(
+            new Explore(this.game, {
+              party: this.session.roster.party,
+              rng: this.session.rng,
+              onPartyChanged: () => this.session.roster.persist(),
+            }),
+          ),
       },
-      { label: "COMBAT SCREEN", action: () => this.game.push(new CombatDemo(this.game)) },
+      { label: "PRACTICE FIGHT", action: () => this.practiceFight() },
       { label: "FONT AND PALETTE", action: () => this.game.push(new FontDemo(this.game)) },
     ]);
+  }
+
+  /** A fight on an open field, with the party if one has been picked, otherwise with a ready-made one. */
+  private practiceFight(): void {
+    const { roster, rng } = this.session;
+    const party = roster.party.length > 0 ? roster.party : demoParty();
+    startTestFight(this.game, party, rng, { onDone: () => roster.persist() });
   }
 
   onKey(key: string): void {
@@ -46,7 +61,7 @@ export class TitleState implements GameState {
     screen.clear(FULLSCREEN.background);
     drawFrame(screen, FULLSCREEN.lines);
     screen.textCentre(4, "ENGINE SHELL", C.White);
-    screen.textCentre(6, "MILESTONE 3", C.Cyan);
+    screen.textCentre(6, "MILESTONE 4", C.Cyan);
     screen.textCentre(7, "THE GAME HAS NO NAME YET", C.Green);
     this.menu.draw(screen, MENU_COL, MENU_ROW);
     screen.textCentre(20, "CURSOR KEYS AND RETURN, OR CLICK", C.Green);

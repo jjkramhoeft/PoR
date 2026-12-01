@@ -17,7 +17,7 @@ import {
 } from "../rules/character";
 import { abilityRange } from "../rules/races";
 import { FULLSCREEN, MENU_ROW } from "../ui/layout";
-import { MenuBar } from "../ui/menu";
+import { MENU_COLOURS, MenuBar } from "../ui/menu";
 
 /** The character sheet's frame with the portrait box in the top right corner. [C64] */
 const PORTRAIT_LINES: FrameLine[] = [...FULLSCREEN.lines, ...rectLines(27, 0, 39, 12)];
@@ -28,11 +28,13 @@ export interface SheetOptions {
   portrait?: boolean;
   /** An ability to draw highlighted, as MODIFY does for the one being changed. */
   highlight?: AbilityId;
+  /** Background colour; black unless the sheet is opened in a fight. */
+  background?: number;
 }
 
 /** Draw the character sheet, laid out as on the C64: everything but the command line. */
 export function drawSheet(screen: Screen, ch: Character, options: SheetOptions = {}): void {
-  screen.clear(FULLSCREEN.background);
+  screen.clear(options.background ?? FULLSCREEN.background);
   drawFrame(screen, options.portrait ? PORTRAIT_LINES : FULLSCREEN.lines);
   if (options.portrait) drawPortrait(screen, PORTRAIT_AT, ch.portrait);
 
@@ -66,7 +68,10 @@ function hintLine(screen: Screen, words: string): void {
   screen.text(0, MENU_ROW, words, C.Green);
 }
 
-/** Looking at a character: the sheet with its portrait. */
+/**
+ * Looking at a character: the sheet with its portrait. Opened in a fight it
+ * has no portrait and keeps the dark grey of the combat screen. [C64]
+ */
 export class CharacterSheet implements GameState {
   readonly name = "sheet";
   private readonly menu: MenuBar;
@@ -74,6 +79,7 @@ export class CharacterSheet implements GameState {
   constructor(
     private readonly game: Game,
     readonly character: Character,
+    private readonly options: { combat?: boolean } = {},
   ) {
     this.menu = new MenuBar([{ label: "EXIT", action: () => this.game.pop() }], "VIEW:");
   }
@@ -88,6 +94,11 @@ export class CharacterSheet implements GameState {
   }
 
   draw(screen: Screen): void {
+    if (this.options.combat) {
+      drawSheet(screen, this.character, { background: C.DarkGrey });
+      this.menu.draw(screen, MENU_ROW, { ...MENU_COLOURS, prompt: C.Green, background: C.DarkGrey });
+      return;
+    }
     drawSheet(screen, this.character, { portrait: true });
     this.menu.draw(screen);
   }

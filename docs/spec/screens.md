@@ -44,21 +44,23 @@ Seen on the C64 in `explore-after-tour.png` and `encounter-goblins-street.png`. 
 
 ### Combat
 
-Seen on the C64 in `combat-party-icons.png`. `[C64]` for what the capture shows, `[DOS]` for the rest.
+Seen on the C64 in `combat-goblins-start.png`, `combat-attack-hit.png` and the other `combat-*.png` captures. `[C64]`
 
 | Region | Cells | Content |
 |---|---|---|
-| Outer frame | rows 0 and 22, columns 0 and 39 | braid |
+| Outer frame | rows 0 and 23, columns 0 and 39 | braid |
 | Combat map | 168x168 pixels at (8,8) | 7x7 tiles of 24x24 pixels |
-| Vertical divider | column 22 | braid |
-| Info panel | columns 23-38 | name, `HIT POINTS n`, `AC n`, then the readied weapon and messages |
-| Status line | row 23 | `[DOS]` e.g. `RANGE = 3`, `MOVE LEFT = n` |
-| Command line | row 24 | the combat menu |
+| Under the map | row 22 | empty |
+| Vertical divider | column 22, rows 0-23 | braid |
+| Info panel | columns 23-38 | name on row 2, `HIT POINTS n` on row 4, `AC n` on row 6, the readied weapon on row 8, messages on rows 10-17 |
+| Command line | row 24 | the combat menu, or `MOVE/ATTACK, MOVE LEFT = n` while moving |
 
-- The whole screen is dark grey, the panel included. `[C64]`
+- The whole screen is dark grey, the panel and the command line included. `[C64]`
+- There is no status line; the DOS version's row for `MOVE LEFT` and `RANGE` is the command line here. `[C64]`
 - An icon is 24x24, one tile. Large creatures take more than one tile. `[DOS]`
-- The acting character's tile is boxed. `[C64]`
-- Walls are drawn as masonry, straight or as diagonal runs. `[C64]`
+- The acting character's tile has a black box two pixels thick. `[C64]`
+- Walls are drawn as pink masonry with a white upper edge, as horizontal runs one tile thick and as diagonal runs. `[C64]` The remake draws straight runs only. `[Decision]`
+- A tile where someone has just gone down shows a dark red skull and crossed bones while that is told. `[C64]`
 
 Details of the combat screen are in [combat.md](combat.md).
 
@@ -72,7 +74,8 @@ Outer frame only (rows 0 and 23), black background, command line on row 24. Used
 | Shop | centred title, names left, prices right, paged with `NEXT`/`PREV` | `[DOS]` `010`, `023` |
 | Spell list | spells under level headings, with the count still to memorise | `[DOS]` `061` |
 | Money | one line per coin type | `[DOS]` `019`, `051` |
-| Result | short centred messages such as experience awards | `[DOS]` `028`, `049`, `042` |
+| Experience | `THE PARTY HAS WON !` on row 6, `EACH SHARE IS n` and `EXPERIENCE POINTS` on rows 8-9, green from column 1 | `[C64]` `combat-experience.png` |
+| Result | other short messages, such as the party's end | `[DOS]` `049`, `042` |
 
 ## Command line
 
@@ -81,6 +84,8 @@ Outer frame only (rows 0 and 23), black background, command line on row 24. Used
 - Commands a character cannot use are left out, not greyed. `[Manual]` Seen in combat: `TURN` showed for the cleric only, and `USE` and `CAST` were missing for a party with no usable items and nothing memorised. `[C64]`
 - Vertical lists (race, class, party menu) work the same way: the highlighted line is white, the rest green. `[C64]`
 - Story choices use the same line: `YES NO`, `LEAVE  FORCE YOUR WAY PAST`, `BASH PICKLOCK QUIT`. `[C64]`
+- A question in a fight puts its label first and highlights `NO`: `ATTACK ALLY: YES NO`, `CONTINUE BATTLE : YES NO`. `[C64]`
+- After a screen of text the line reads `PRESS <RETURN> OR BUTTON TO CONTINUE` in white. `[C64]`
 - A command that needs a character replaces the menu with the party list plus `EXIT` and asks on the command line: `VIEW WHICH CHARACTER?`. `[C64]`
 
 ## Controls
@@ -93,6 +98,8 @@ The remake is easier on the hands. `[Decision]`
 - A command's first letter also picks it, as in the DOS version.
 - Clicking or tapping a command picks it.
 - Walking uses the cursor keys directly: up steps forward, left and right turn, down turns about.
+- In a fight the cursor keys step in four directions and the digits step in eight, laid out as on a number pad; Home, Page Up, End and Page Down are the diagonals too. The C64 uses `1` to `8` clockwise from north. A click on a tile next to the figure steps there.
+- Any key or click hurries a combat message along.
 - Text entry (a character's name) takes letters, with Backspace to rub out.
 
 ## Menus
@@ -110,7 +117,9 @@ The menus of the game. A milestone confirms its own menus on the C64 before buil
 | Encounter | `COMBAT WAIT FLEE ADVANCE`; `ADVANCE` becomes `PARLAY` when adjacent | `[C64]` |
 | Parlay | `HAUGHTY SLY NICE MEEK ABUSIVE` | `[Manual]` |
 | Combat | `MOVE VIEW AIM USE CAST TURN QUICK DONE` | `[C64]` for `MOVE VIEW AIM TURN QUICK DONE` |
-| Aim | `NEXT PREV MANUAL TARGET CENTER EXIT` | `[Manual]` |
-| Done | `GUARD DELAY QUIT BANDAGE SPEED EXIT`; `BANDAGE` only when someone is dying | `[C64]` for `GUARD DELAY QUIT SPEED EXIT` |
+| Aim | `NEXT PREV MANUAL TARGET EXIT`; `TARGET` only when the target can be attacked. No `CENTER` | `[C64]` |
+| Done | `GUARD DELAY QUIT BANDAGE SPEED EXIT`; `BANDAGE` only when someone is dying | `[C64]` |
+| Speed | `GAMESPEED (2) :SLOWER FASTER EXIT` | `[C64]` |
+| Treasure | `VIEW TAKE POOL SHARE EXIT` | `[C64]` |
 | Locked door | `BASH PICKLOCK QUIT` | `[C64]` |
 | Party | `CREATE NEW CHARACTER`, `DROP`, `MODIFY`, `VIEW`, `ADD`, `REMOVE CHARACTER`, `LOAD SAVED GAME`, `SAVE CURRENT GAME`, `BEGIN ADVENTURING` | `[C64]` |

@@ -168,6 +168,7 @@ Captures: `party-view-pick.png`, `party-add-list.png`.
 
 - Coins: 200 copper = 20 silver = 2 electrum = 1 gold = 1/5 platinum. Gems and jewellery also count as money. `[Manual]`
 - Everything carried has a weight in coins. A character carries up to the limit for its strength at full movement (12), and up to 988 coins more at reduced movement: 9, 6 or 3. `[FAQ 7.10]`, table in `[FAQ 7.5.1]`
-- Body armour sets a highest movement of its own: 12 for leather and padded, 9 for studded, ring, chain and banded, 6 for scale, splint and plate. `[FAQ 9.2.2]` The slower of load and armour is taken to apply; the FAQ's wording on this is unclear (see [../open-questions.md](../open-questions.md)).
+- Body armour sets a highest movement of its own: 12 for leather and padded, 9 for studded, ring, chain and banded, 6 for scale, splint and plate. `[FAQ 9.2.2]` The slower of load and armour applies. `[Decision]` The FAQ says "the greater of" the two, and the code walk-through names the two routines without saying how they combine (see [../open-questions.md](../open-questions.md)).
+- Until the item list exists a character has a `gear` of one weapon, one armour and a shield, from which the sheet works out AC, damage and movement (`src/rules/items.ts`). Characters made in the game have none; the practice fight lends some. `[Decision]`
 - A character holds at most 16 items. `[FAQ 7.10]`
 - Weapons, armour and prices: `reference/faq/items.md`.

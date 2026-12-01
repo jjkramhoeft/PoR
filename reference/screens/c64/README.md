@@ -22,6 +22,19 @@ The images are copyrighted game imagery (SSI / TSR), kept to study layout and be
 | `encounter-goblins-street.png` | goblins met in the Slums street at 11,2, menu `COMBAT WAIT FLEE ADVANCE` | events |
 | `encounter-orcs.png` | orcs in the old Rope Guild (an earlier party), menu `COMBAT WAIT FLEE PARLAY` | events |
 | `combat-party-icons.png` | the combat screen at the start of the goblin fight: the party's six icons, each its own colour and pose | combat |
+| `combat-battle-begins.png` | `A BATTLE BEGINS` typed into the text window of the exploration screen before the combat screen opens; the goblins stand in the first-person view | combat |
+| `combat-goblins-start.png` | the same fight at its first menu (Fenn's turn, `MOVE VIEW AIM QUICK DONE`); the goblins are out of view | combat |
+| `combat-goblins-battlefield.png` | the battlefield of that fight, columns 11-38 and rows 2-23, stitched from twelve 7x7 views panned with `AIM` `MANUAL`. The small boxes are the aim cursor at each view's centre. Party at the right, six goblin guards along the diagonal wall | combat |
+| `combat-move.png` | `MOVE`: the command line reads `MOVE/ATTACK, MOVE LEFT = 10` after one diagonal step | combat |
+| `combat-aim.png`, `combat-aim-goblin.png`, `combat-aim-manual.png` | `AIM`: an adjacent goblin picked with `NEXT` (`NEXT PREV MANUAL TARGET EXIT`), a goblin out of reach (no `TARGET`), and `MANUAL` (`PRESS BUTTON TO TARGET`) | combat |
+| `combat-attack-hit.png`, `combat-attack-miss.png` | the attack messages in the info panel: a hit by Brand (action pose) and a miss by Oswin | combat |
+| `combat-monster-turn.png` | a goblin guard's turn: its name in yellow, hit points, AC and `SHORT SWORD`, the goblin boxed in the centre of the view | combat |
+| `combat-monster-killed.png`, `combat-character-down.png` | `GOES DOWN AND IS DYING` for a goblin and for Torg, with the skull tile where the figure stood | combat |
+| `combat-done-menu.png` | `DONE`: `GUARD DELAY QUIT SPEED EXIT` | combat |
+| `combat-view.png` | `VIEW` in combat: the sheet without portrait, `VIEW: EXIT` | combat |
+| `combat-continue-battle.png` | `CONTINUE BATTLE : YES NO` once no hostile monster is left | combat |
+| `combat-experience.png` | the experience screen: `THE PARTY HAS WON !`, `EACH SHARE IS 22 EXPERIENCE POINTS` | combat |
+| `combat-treasure.png` | the treasure screen that follows: chest picture, roster with the two unconscious characters in red, `VIEW TAKE POOL SHARE EXIT` | events |
 | `codewheel-espruar.png`, `codewheel-dethek.png`, `codewheel-answers.png` | the code wheel's rune glyphs with their letters and numbers, and all 36 challenges with their answers. Not part of the remake; see `c64-emulator/NOTES.md` | none |
 
 When adding a capture, add its row here and name the spec file it informs.

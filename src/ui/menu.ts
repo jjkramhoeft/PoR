@@ -20,6 +20,8 @@ export interface MenuColours {
   item: number;
   hotkey: number;
   selected: number;
+  /** Colour behind the row; black unless the screen has its own, as combat does. */
+  background?: number;
 }
 
 export const MENU_COLOURS: MenuColours = {
@@ -105,7 +107,8 @@ export class MenuBar extends Menu {
 
   constructor(
     items: readonly MenuItem[],
-    readonly prompt = "",
+    /** A label before the words, such as `VIEW:`. It can change while the menu is up. */
+    public prompt = "",
   ) {
     super(items);
   }
@@ -134,7 +137,7 @@ export class MenuBar extends Menu {
   }
 
   draw(screen: Screen, row = MENU_ROW, colours: MenuColours = MENU_COLOURS): void {
-    screen.fillRect(0, row * 8, COLS * 8, 8, C.Black);
+    screen.fillRect(0, row * 8, COLS * 8, 8, colours.background ?? C.Black);
     if (this.prompt) screen.text(0, row, this.prompt, colours.prompt);
     const selected = this.selected;
     for (const { item, col } of this.layout()) {

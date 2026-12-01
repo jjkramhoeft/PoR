@@ -59,6 +59,8 @@ Seen on the C64: goblins met at 11,2 in the Slums on every walk made straight af
 
 After a fight, and at treasure found by an event, the treasure screen lists what is there. `[Manual]`
 
+Seen after the goblin fight: the exploration layout with a picture of an open chest in the picture window, the roster beside it with unconscious characters' names and their 0 hit points in red, and the command line `VIEW TAKE POOL SHARE EXIT`. `[C64]` `combat-treasure.png`
+
 - `TAKE` moves items and money to a character. `POOL` gathers the party's coins and `SHARE` deals them out evenly. `[Manual]`
 - `DETECT` marks the magic items, using a Detect Magic spell. `[Manual]`
 - Monsters' ordinary gear is often not listed at all. `[Manual]`

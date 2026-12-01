@@ -34,15 +34,17 @@ export const EXPLORE = {
   text: { col: 1, row: 17, cols: 38, rows: 6 },
 } as const;
 
+/** As measured from the C64 captures of a fight (`combat-attack-hit.png`). */
 export const COMBAT = {
+  /** The whole screen is dark grey, the command line included. */
   background: C.DarkGrey,
-  lines: [...rectLines(0, 0, 39, 22), vLine(22, 0, 23)] as FrameLine[],
-  /** 7x7 tiles of 24x24 pixels. */
+  lines: [...rectLines(0, 0, 39, 23), vLine(22, 0, 24)] as FrameLine[],
+  /** 7x7 tiles of 24x24 pixels. Row 22, under the map, stays empty. */
   map: { x: 8, y: 8, w: 168, h: 168 } as Rect,
   tile: 24,
   tilesAcross: 7,
-  info: { col: 23, row: 1, cols: 16, rows: 21 },
-  statusRow: 23,
+  /** The panel: name, hit points, armour class and weapon on every other row, messages lower down. */
+  info: { col: 23, cols: 16, nameRow: 2, hpRow: 4, acRow: 6, weaponRow: 8, messageRow: 10 },
 } as const;
 
 export const FULLSCREEN = {

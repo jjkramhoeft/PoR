@@ -1,6 +1,7 @@
 /**
  * Logical key names used by the game: "up", "down", "left", "right", "enter",
- * "escape", "space", "backspace", or a single upper-case character.
+ * "escape", "space", "backspace", "home", "end", "pageup", "pagedown", or a
+ * single upper-case character.
  */
 const NAMED: Readonly<Record<string, string>> = {
   ArrowUp: "up",
@@ -11,6 +12,10 @@ const NAMED: Readonly<Record<string, string>> = {
   Escape: "escape",
   " ": "space",
   Backspace: "backspace",
+  Home: "home",
+  End: "end",
+  PageUp: "pageup",
+  PageDown: "pagedown",
 };
 
 /** The fields of a KeyboardEvent that matter here. */

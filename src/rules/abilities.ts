@@ -81,6 +81,18 @@ export function dexterityArmour(dex: number): number {
 }
 
 /**
+ * The "React/Miss" adjustment for dexterity, added to the initiative roll.
+ * [FAQ 7.5.4]
+ */
+export function dexterityReaction(dex: number): number {
+  if (dex <= 3) return -3;
+  if (dex <= 5) return dex - 6;
+  if (dex <= 15) return 0;
+  if (dex <= 17) return dex - 15;
+  return 3;
+}
+
+/**
  * Hit points added to every hit die for constitution. Only fighters gain
  * more than +2. [C64] for 15-18, [AD&D] below.
  */

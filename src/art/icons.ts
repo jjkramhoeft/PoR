@@ -286,11 +286,30 @@ export function iconSprite(look: IconLook, pose: IconPose): Sprite {
   return sprite;
 }
 
-/** Colour table for `Screen.blit`: sprite roles to the look's palette colours. */
-export function iconColours(look: IconLook): number[] {
+const mirrors = new WeakMap<Sprite, Sprite>();
+
+/** The same sprite facing the other way. Figures are drawn facing right. */
+export function mirrored(sprite: Sprite): Sprite {
+  let flipped = mirrors.get(sprite);
+  if (!flipped) {
+    const pixels = new Uint8Array(sprite.pixels.length);
+    for (let y = 0; y < sprite.h; y++) {
+      for (let x = 0; x < sprite.w; x++) pixels[y * sprite.w + x] = sprite.pixels[y * sprite.w + sprite.w - 1 - x]!;
+    }
+    flipped = { ...sprite, pixels };
+    mirrors.set(sprite, flipped);
+  }
+  return flipped;
+}
+
+/**
+ * Colour table for `Screen.blit`: sprite roles to the look's palette colours.
+ * `skin` is for monsters; the party's figures all have the same.
+ */
+export function iconColours(look: IconLook, skin: number = C.LightRed): number[] {
   const c = look.colours;
   const table = new Array<number>(10).fill(0);
-  table[ROLE.skin] = C.LightRed;
+  table[ROLE.skin] = skin;
   table[ROLE.body] = c.body;
   table[ROLE.arm] = c.arm;
   table[ROLE.leg] = c.leg;

@@ -6,6 +6,37 @@ import type { Screen } from "../gfx/screen";
  * its real renderer.
  */
 
+const SKULL = [
+  "............",
+  "............",
+  "...XXXXXX...",
+  "..XXXXXXXX..",
+  "..XX.XX.XX..",
+  "..XX.XX.XX..",
+  "..XXXXXXXX..",
+  "...XX..XX...",
+  "...XXXXXX...",
+  "....X.X.X...",
+  "X..........X",
+  "XX........XX",
+  ".XXX....XXX.",
+  "...XXXXXX...",
+  "...XXXXXX...",
+  ".XXX....XXX.",
+  "XX........XX",
+  "X..........X",
+];
+
+/** The tile left where a combatant went down: a skull and crossed bones, red on black. */
+export function drawSkullTile(screen: Screen, x: number, y: number): void {
+  screen.fillRect(x + 1, y + 2, 22, 20, C.Black);
+  SKULL.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) {
+      if (row[c] === "X") screen.fillRect(x + c * 2, y + 3 + r, 2, 1, C.Red);
+    }
+  });
+}
+
 /** A masonry wall tile for the combat map. */
 export function drawWallTile(screen: Screen, x: number, y: number, size: number): void {
   screen.fillRect(x, y, size, size, C.LightRed);

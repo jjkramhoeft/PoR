@@ -1,7 +1,9 @@
 import type { Game, GameState, Pointer } from "../core/game";
 import { Rng } from "../core/rng";
+import { fieldFromArea } from "../combat/setup";
 import { demoParty } from "../demo/party";
 import { buildTestArea } from "../demo/testArea";
+import { startTestFight } from "../demo/testFight";
 import { drawFrame } from "../gfx/frame";
 import { C } from "../gfx/palette";
 import type { Screen } from "../gfx/screen";
@@ -22,7 +24,8 @@ const INTRO =
   "TIMBER SHEDS AND A STONE KEEP. NOTHING LIVES HERE YET.\n" +
   "PICK MOVE, THEN WALK AND TURN WITH THE CURSOR KEYS OR I, J, K AND M. RETURN " +
   "GIVES THE MENU BACK. AREA SWITCHES TO THE OVERHEAD VIEW. A STEP TAKES ONE " +
-  "MINUTE, OR TEN WHILE SEARCHING.";
+  "MINUTE, OR TEN WHILE SEARCHING.\n" +
+  "F ON THE MENU STARTS A PRACTICE FIGHT WHERE THE PARTY STANDS.";
 
 const MOVE_HINT = "I,J,K,M OR CURSOR KEYS, RETURN FOR MENU";
 /** Half a blink of the party marker in the overhead view. */
@@ -51,6 +54,8 @@ export interface ExploreOptions {
   party?: readonly Character[];
   /** Decides the dice rolls; pass a seeded one to replay a walk in a test. */
   rng?: Rng;
+  /** Called when a fight has changed the party's hit points or experience. */
+  onPartyChanged?: () => void;
 }
 
 /** Walking through an area in the first-person view or the overhead view. */
@@ -66,6 +71,7 @@ export class Explore implements GameState {
   private blinkMs = 0;
   private readonly rng: Rng;
   private readonly party: readonly Character[];
+  private readonly onPartyChanged: () => void;
   private readonly pager = new TextPager(EXPLORE.text.cols, EXPLORE.text.rows);
   private readonly menu: MenuBar;
   /** A question that has to be answered before anything else, such as what to do about a locked door. */
@@ -79,6 +85,7 @@ export class Explore implements GameState {
     this.pos = { ...this.area.data.start };
     this.rng = options.rng ?? new Rng(Date.now());
     this.party = options.party && options.party.length > 0 ? options.party : demoParty();
+    this.onPartyChanged = options.onPartyChanged ?? (() => {});
     const later = (what: string) => () => this.pager.set(`${what} COMES WITH A LATER MILESTONE.`);
     this.menu = new MenuBar([
       {
@@ -164,6 +171,21 @@ export class Explore implements GameState {
     this.clock.advance(this.search ? SEARCH_MINUTES : STEP_MINUTES);
   }
 
+  /**
+   * A practice fight on a battlefield made from the map around the party.
+   * A stand-in until events bring encounters; a round takes a minute.
+   */
+  private practiceFight(): void {
+    this.pager.set("");
+    startTestFight(this.game, this.party, this.rng, {
+      plan: fieldFromArea(this.area, this.pos),
+      onDone: (_result, minutes) => {
+        this.clock.advance(minutes);
+        this.onPartyChanged();
+      },
+    });
+  }
+
   private askAboutLock(): void {
     this.pager.set("THE DOOR IS LOCKED.");
     const attempt = (chance: number, opened: string, held: string) => () => {
@@ -211,6 +233,7 @@ export class Explore implements GameState {
       return;
     }
     if (key === "escape") this.game.pop();
+    else if (key === "F") this.practiceFight();
     else if (key === "up") this.member = (this.member + this.party.length - 1) % this.party.length;
     else if (key === "down") this.member = (this.member + 1) % this.party.length;
     else this.menu.handleKey(key);

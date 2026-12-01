@@ -1,6 +1,6 @@
 # Architecture
 
-How the browser game is put together, and why. It describes the code as it stands after milestone 3 and the choices already made for what comes next.
+How the browser game is put together, and why. It describes the code as it stands after milestone 4 and the choices already made for what comes next.
 
 ## Stack
 
@@ -27,11 +27,12 @@ TypeScript, built with Vite, tested with Vitest. No runtime dependencies. One `<
 | `src/ui/` | the three layouts, the command line and list menus, text wrapping | 1 |
 | `src/core/` | the state stack (`Game`, `GameState`), key translation, the random-number generator | 1 |
 | `src/world/` | areas with walls on the edges of squares, the area builder, movement, the clock, the first-person view, wall patterns, the area view | 2 |
-| `src/rules/` | ability scores, races, classes, the character, rolling one up | 3 |
+| `src/rules/` | ability scores, races, classes, the character, rolling one up; dice, weapons and armour, monsters, the attack rules | 3, 4 |
+| `src/combat/` | the battlefield, the combatants, the fight engine, laying a fight out, the monsters' stand-in behaviour | 4 |
 | `src/party/` | the roster of saved characters, the party picked from it, the session shared by the screens | 3 |
-| `src/art/` | portraits and combat icons, and the default look of a new character | 3 |
-| `src/states/` | the screens: title, exploration, creation, sheet, icon editor, party menu, and two demo screens | 1-3 |
-| `src/demo/` | placeholder content: a test area, a ready-made party, stand-in art | until 10 |
+| `src/art/` | portraits and combat icons, the default look of a new character, the monsters' figures | 3, 4 |
+| `src/states/` | the screens: title, exploration, creation, sheet, icon editor, party menu, combat, the screen after a fight, and the font demo | 1-4 |
+| `src/demo/` | placeholder content: a test area, a ready-made party, the practice fight, stand-in art | until 10 |
 
 Tests sit beside the code they test.
 
@@ -49,12 +50,14 @@ Tests sit beside the code they test.
 Title → PartyMenu ⇄ Create → Sheet → portrait and icon editors
 Title → Explore (first-person view ⇄ area view)
 Explore → Sheet (pushed on top, popped to return)
+Title or Explore → Combat → AfterCombat → back (the practice fight)
+Combat → Sheet (VIEW)
 ```
 
 To come:
 
 ```
-Explore → Event → Encounter → Combat → Treasure → back
+Explore → Event → Encounter → Combat → AfterCombat → Treasure → back
 Explore → Camp (save, magic, rest, view, alter)
 Explore → Shop / Temple / Training hall / Clerk / Inn / Tavern
 Explore ⇄ Wilderness
@@ -83,11 +86,26 @@ Explore ⇄ Wilderness
 - The roster keeps saved characters in the browser's local storage behind a small `CharacterStore` interface; tests use an in-memory store. The party is a list picked from the roster (`party/roster.ts`).
 - `Session` carries what the screens share: the roster and the dice.
 
+## Combat
+
+Built in milestone 4: turn order, movement, melee and going down. Missiles, spells, morale, fleeing and the computer's choices come with milestone 5.
+
+- **Rules** (`rules/attack.ts`, `rules/dice.ts`) are functions of numbers and dice: whether a roll hits, initiative, surprise, attacks in a round, whether a blow lands on the back, the backstab multiplier, the experience bonus.
+- **Gear** (`rules/items.ts`) is a table of melee weapons and armour and a `gear` field on the character: one weapon, one armour, a shield. It stands in for the item list, which comes with treasure and shops. Armour class, damage and movement on the sheet are worked out from it.
+- **Monsters** (`rules/monsters.ts`) are rows with the figures in play. Three kinds are filled in for the practice fights.
+- **`Battlefield`** (`combat/battlefield.ts`) is a grid of floor and wall tiles, 50 by 25, with the eight directions, distance with diagonals at one and a half, and line of sight by a line walk.
+- **`Combatant`** (`combat/combatant.ts`) is one figure in a fight, made from a character or a monster, with its numbers worked out once at the start.
+- **`Combat`** (`combat/combat.ts`) is the engine. `next()` picks who acts, starting and ending rounds as needed; `step`, `attack`, `guard`, `delay`, `quit` and `bandage` are the commands; `settle()` writes hit points, condition and experience back to the characters. It draws nothing: what happened comes out as a list of events (`drain()`). The dice are the one seeded generator, so a fight replays exactly, and the tests script the rolls.
+- **Laying out** (`combat/setup.ts`): `fieldFromArea` makes the battlefield from the map around the party, five tiles to a map square with the wall line on its north and west edge; `setUpFight` stands the party in ranks of three and the monsters in front of it.
+- **Monsters' turns** (`combat/monsterTurn.ts`) are a stand-in: walk at the nearest enemy and attack. One call is one step or one attack, so the screen can show them singly.
+- **`CombatScreen`** (`states/combat.ts`) takes the player's commands, runs the monsters and tells the events as "beats": a block of message lines shown for a time that the `SPEED` setting scales, skipped by any key. It follows the acting figure with the 7x7 window.
+- **The practice fight** (`demo/testFight.ts`) is how a fight is reached until events exist: from the title on an open field, or with `F` in the test area on a battlefield made from the map. It heals the party first and lends gear to characters who have none.
+
 ## Planned
 
 Decisions taken for the milestones ahead. Each becomes a section above once built.
 
-**Combat (4, 5).** A battlefield of tiles with "blocks movement" and "blocks sight", built from the area around the party. A round rolls order, then steps through the combatants. The engine is separate from its screen, so a whole fight can run in a test from a seed. Line of sight by a line walk over tiles; area effects as tile masks.
+**Combat complete (5).** Tiles get a "blocks sight" of their own where it differs from "blocks movement". Area effects as tile masks over the battlefield. The computer's choices replace `combat/monsterTurn.ts` and also drive `QUICK`. Morale, surrender and fleeing add ways for a combatant to leave the fight other than going down.
 
 **Camp and saving (6).** A saved game is one JSON document: the party, the clock, the position and the flags and counters of every area. Ten slots in the browser's storage, with export and import as a file.
 

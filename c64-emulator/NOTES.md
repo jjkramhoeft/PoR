@@ -15,6 +15,9 @@ Nostalgia intro (`SPACE`), release notes (`RUN/STOP`), SSI title (`SPACE`), cred
 - Text entry (names, the code word) takes letters; `DEL` rubs out.
 - The command line at the bottom is a separate screen area; the text dump shows it as the last line.
 
+- Combat: `MOVE` and `AIM` `MANUAL` take the digits `1` to `8` for the eight directions, clockwise from north (`1` N, `2` NE, `3` E, `4` SE, `5` S, `6` SW, `7` W, `8` NW). Cursor keys and `I J K M` do nothing there. `RETURN` is the button.
+- Combat messages pass quickly at the default game speed (2). `DONE`, `SPEED`, `SLOWER` up to 9 makes each message stay about 3.8 emulated seconds. Poll the screen in slices of 0.05 s at normal speed to catch them.
+
 ## Memory map
 
 Found with the monitor. Addresses are in C64 RAM (bank `ram` in VICE's monitor).
@@ -31,13 +34,21 @@ Found with the monitor. Addresses are in C64 RAM (bank `ram` in VICE's monitor).
 | `$1039` | the 12 code words, 7 bytes apart |
 | `$12F7` / `$133F` | Espruar (2 characters, index w*6+2p) and Dethek (1 character, index w*3+p) glyph tables; character code = value + $3F |
 
+| `$4D00`-`$52FF` | the party's character records, `$100` each, last roster place first (Brand `$4D00` ... Oswin `$5200` for the test party). Name at +0, the six scores at +`$14`, maximum hit points at +`$76` |
+| `$5300`-`$55FF` | monster records of the current fight, same layout (`GOBLIN GUARD`, 4 hit points at +`$76`) |
+| `$6B00` | working copy of the record of the creature whose turn it is; written back to its place afterwards |
+| `$8300`+n*`$20` | combat table, one entry per combatant: n 0-5 the party in record order, 6-7 empty, 8 and up the monsters. +`$00` state (`$01` in play, `$84` down and dying, `$85` out of play: bandaged, or surrendered), +`$0A`/+`$0B` x and y where it went down, +`$0C` `$81` for a hostile monster, +`$0E` 60 minus THAC0, +`$0F` 60 minus AC, +`$10` 60 minus AC from behind, +`$13` and +`$15` damage dice and sides, +`$17` damage bonus, +`$19` current hit points, +`$1B` movement |
+| `$8B00`+n*4 | position of combatant n on the battlefield: x (0-49), y (0-24), then two more bytes; `$FF $FF` once it has left the field |
+
+Poking +`$19` in the combat table changes a combatant's hit points at once (the info panel follows). Poking the maximum in the record turns the panel's hit-point figure yellow, as it is for a hurt character.
+
 The four map pages match the layout of the PC version's map files (`reference/faq/file-formats.md`). `por_map.py` prints them as a map; `por_walk.py` uses them to walk the party to a square.
 
 ## Save disk and save states
 
 - `por-saves.d64` is the save disk in drive 8. Every new character is written to it at once, and `DROP CHARACTER` erases one without asking. Back the file up before dropping anyone.
 - A save state holds no disk contents: the characters themselves are on the disk.
-- Save states 05 to 11b hold the current test party (Brand, Miro, Ilsa, Fenn, Torg, Oswin); 12 to 14 hold an earlier party. `snapshots/index.json` has a note for each.
+- Save states 05 to 11b hold the current test party (Brand, Miro, Ilsa, Fenn, Torg, Oswin); 12 to 14 hold an earlier party. 17 to 23 follow that party through the goblin fight at Slums 11,2 to the experience screen; from 19 on, hit points were poked (see the notes in the index). `snapshots/index.json` has a note for each.
 - Answering `NO` at `SAVE?` in character creation throws the character away without touching the disk, which makes creation safe to study.
 
 ## Code wheel

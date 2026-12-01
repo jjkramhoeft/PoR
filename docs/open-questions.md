@@ -8,16 +8,19 @@ Screens that have only been seen on DOS, or not at all. Capture them into `refer
 
 | Milestone | Question |
 |---|---|
-| 4 | Combat screen in detail: monster icons, the messages in the info panel, the status line, the aiming cursor, how the acting character is marked, large monsters. Only the opening position of one fight has been captured. |
-| 4 | The experience screen after a fight. |
-| 5 | Spell targeting and area effects on the combat map. |
+| 5 | Spell targeting and area effects on the combat map, `RANGE = n` while aiming a missile weapon, and large monsters. |
+| 5 | An attack from behind: when the game calls one, and the wording of `(FROM BEHIND)`, a backstab, a sweep, a kill outright and a death from bleeding. The remake follows the manual's rule and the PC game's words ([spec/combat.md](spec/combat.md)). Needs a fight with four or more of the party round one monster. |
+| 5 | What `TARGET: NO` in `AIM` `MANUAL` offers when the target is in reach, and whether the turn still ends at 0 movement with an enemy adjacent. |
 | 6 | The camp menu, `MAGIC` and its screens, `ALTER` and what it offers, the save screen. |
 | 6 | Whether the C64 has ten save slots like the PC. |
-| 7 | The treasure screen and the item list. |
+| 7 | The treasure screen beyond its first view (`combat-treasure.png`): `TAKE`, `POOL`, `SHARE` and the item list. |
+| 7 | How the party is lined up at the start of a fight for each facing and party size. Seen once: six characters facing west in two staggered rows of three. |
 | 7 | How pictures and portraits are shown by events beyond the tour. |
 | 8 | Shop, temple, training hall, inn and tavern screens. |
+| 8 | The movement shown on the sheet of a character in heavy armour with a light load, to settle how load and armour combine. |
 | 9 | The wilderness view. |
 | 10 | First-person view indoors: ceilings and floors, doors and archways, the wall sets of each area. Only New Phlan's streets have been measured. |
+| 10 | How the battlefield is drawn from the map. One has been stitched together (`combat-goblins-battlefield.png`): an oblique view, east-west walls as horizontal runs five rows apart, north-south walls as diagonals. The width of a map square, the gap in the street's south wall and the wall pieces of each area are not known. The remake uses straight walls until then. |
 | 10 | Areas where the area view is switched off. |
 
 ## Where the C64 and the FAQ differ
@@ -30,16 +33,15 @@ The remake follows the C64, but each of these rests on few samples. More samples
 | 3 | Hit points of a new cleric/fighter and fighter/magic-user/thief. Four other class combinations fit "dice averaged, plus the best constitution bonus"; these two usually come out one point lower (table in [spec/characters.md](spec/characters.md)). Averaging per class, a penalty for spell-casters and the FAQ's level-up rule were tried and each fails on at least one combination. Needs the C64 routine read in the monitor, or cleric/fighter/magic-users and more triple-class elves rolled with `por_roll.py`. |
 | 3 | Halflings reached constitution 19 on the C64; the FAQ's limit is 18. |
 | 3 | The class list is said to hide classes the roll does not qualify for. No roll was low enough to show it. |
+| 7 | The experience share after the goblin fight was 22: six goblin guards at 14 each by the bestiary, a party of six with two unconscious. The FAQ's rule (everyone takes a share) gives 14. Either the treasure's experience is counted in, or only those who are OK share. Needs fights with known treasure and everyone standing. |
+| 10 | Goblin guards moved 9 on the C64 and 6 in the FAQ's bestiary. Check the other monsters' movement as they are met. |
 
 ## To read in the code walk-through
 
-`reference/faq/executable.md` describes the PC game's routines. These rules are in there and have not been read yet.
+`reference/faq/executable.md` describes the PC game's routines. These rules are in there and have not been read yet. The walk-through lists each routine with a line or two on what it does; it named the routines for attacks from behind, the battlefield and movement without giving their rules, so those three questions moved to the tables above.
 
 | Milestone | Question |
 |---|---|
-| 4 | When an attack counts as "from behind". The manual's rule is in [spec/combat.md](spec/combat.md). |
-| 4 | How the battlefield is built from the map around the party, and where the two sides are placed. |
-| 4 | How load and armour combine into movement. The FAQ says "the greater of" the two, which reads oddly beside the armour table's "max move". |
 | 5 | The computer's choices in combat: whom it attacks, how it moves, when it shoots. |
 | 5 | The range bands (short, medium, long) of each missile weapon. |
 | 7 | The chance of a random encounter per step in each area, and how `SEARCH` changes it. |

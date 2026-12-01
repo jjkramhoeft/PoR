@@ -1,28 +1,35 @@
 # Combat
 
-Milestones 4 (core) and 5 (complete). Not built yet; `src/states/combatDemo.ts` only shows the layout.
+Milestones 4 (core) and 5 (complete). The core is built in `src/combat/`, `src/rules/attack.ts` and `src/states/combat.ts`: turn order, movement, melee, attacks from behind, guard and delay, going down and bandaging, the experience screen. Sections marked "milestone 5" are not built yet.
 
-The rules are in `reference/faq/mechanics.md` sections 7.2 and 7.8 to 7.14, taken from the PC game's code. This file is the summary to build from. Read the FAQ section named in the brackets before coding a rule.
+The rules are in `reference/faq/mechanics.md` sections 7.2 and 7.8 to 7.14, taken from the PC game's code. The C64 facts come from one goblin fight in the Slums, played on 2026-12-01 from save state `11b-slums-goblins` to the treasure screen (save states 17 to 23). Hit points were changed in memory to get through it, so nothing here rests on who won. Read the FAQ section named in the brackets before coding a rule.
 
 ## Screen
 
-Layout: see [screens.md](screens.md). Seen on the C64 in `combat-party-icons.png`. `[C64]`
+Layout: see [screens.md](screens.md). Captures: `combat-goblins-start.png`, `combat-attack-hit.png` and the other `combat-*.png` files.
 
 - The map shows 7x7 tiles of a battlefield of 50 columns by 25 rows. `[FAQ 7.11.1]`
-- The view centres on the character whose turn it is and scrolls to follow. `[Manual]`
-- The info panel shows the acting character's name, `HIT POINTS n` and `AC n`. `[C64]` Below that come the readied weapon and the action messages. `[DOS]` `106`, `084`
-- Player names are cyan in the panel. `[C64]` Monster names are yellow, and a charmed monster's name is blue. `[DOS]`, `[FAQ 7.4]`
-- The status line counts `MOVE LEFT = n` while moving and shows `RANGE = n` while aiming. `[DOS]`
-- Area spells and missiles use the same targeting cursor. `[DOS]` `045`, `143`
+- The view centres on the figure whose turn it is and follows every step; while aiming it centres on the target or the cursor. `[C64]`
+- The acting figure's tile has a black box round it, two pixels thick. The box is left off while the figure strikes. `[C64]`
+- A figure has two poses and shows the action pose while its attack is told. It turns to face its target. `[C64]`
+- The info panel shows, on every other row from row 2: the name, `HIT POINTS n`, `AC n` and the readied weapon. An unarmed character has no weapon line. The goblins' `SHORT SWORD` showed only after their first turn. `[C64]`
+- Player names are cyan and monster names yellow; everything else in the panel is green. The hit-point figure alone turns yellow below the maximum. `[C64]` A charmed monster's name is blue. `[FAQ 7.4]`
+- Messages use rows 10 to 17 of the panel, one short line per row. `[C64]`
+- There is no status line. `MOVE/ATTACK, MOVE LEFT = n` is written on the command line. `[C64]` `RANGE = n` while aiming with a missile weapon is `[DOS]` until seen.
+- A monster's turn looks the same: the view centres on it, the panel shows its figures, and the command line counts its movement down and then reads `GUARDING` if it ends on guard. `[C64]`
 
 ## Setting up a fight
 
-- The battlefield is built from the party's surroundings: walls near the party on the map become walls on the battlefield; open ground gives an open field. `[DOS]` How it is built is in the "Combat map" routines of `reference/faq/executable.md`.
+- Before the combat screen opens, `A BATTLE BEGINS` is typed into the text window of the exploration screen. `[C64]` `combat-battle-begins.png`
+- The battlefield is made from the party's surroundings. On the C64 it is an oblique view of the map: walls running east-west are horizontal lines one tile thick, five rows apart, and walls running north-south are diagonals. `[C64]` `combat-goblins-battlefield.png`
+- The remake makes every map square a block of 5x5 tiles with straight wall lines on its north and west edges, a two-tile gap for a door that is not barred, and solid ground off the map. `[Decision]` The diagonals are an open question.
 - Enemies are placed in front of the party, never to the sides or behind. One that does not fit is left out. `[FAQ 7.11.1]`
-- Enemies start next to the party unless the encounter gives a distance of 1 or 2 squares of the first-person view. `[FAQ 6.1]`
+- Enemies start next to the party unless the encounter gives a distance of 1 or 2 squares of the first-person view. `[FAQ 6.1]` Met at `ADVANCE` distance in a street, six goblin guards stood four empty tiles from the party's front. `[C64]`
+- The remake puts the monsters' first rank two tiles in front of the party's, five more for each square of distance, seven abreast. `[Decision]`
 - At most 8 characters and 64 monsters; the game's scripts never send more than 56. `[FAQ 7.11.1]`
 - Many encounters scale their numbers by Party Strength (below).
-- In the marching order, the first characters form the front rank. The order is set in camp with `ALTER`. `[Manual]`
+- In the marching order, the first characters form the front rank. The order is set in camp with `ALTER`. `[Manual]` The six of the test party, facing west, stood in two staggered rows of three. `[C64]` The remake uses ranks of three across the line of march, the first three in front. `[Decision]`
+- Only characters who are OK take part.
 
 ### Surprise
 
@@ -30,44 +37,64 @@ Each side rolls 1d6 and surprises the other on 1 or 2; an encounter can modify t
 
 ### Party Strength
 
-Per character: 0.4 x cleric level + 0.8 x magic-user level + 0.5 per point of AC below 0 + 0.5 per point of THAC0 below 21 + 0.1 x current hit points, rounded down. AC and THAC0 are the ones on the character sheet. Party Strength is the sum over the party, about 15 for an equipped level 1 party. `[FAQ 7.14]`
+Per character: 0.4 x cleric level + 0.8 x magic-user level + 0.5 per point of AC below 0 + 0.5 per point of THAC0 below 21 + 0.1 x current hit points, rounded down. AC and THAC0 are the ones on the character sheet. Party Strength is the sum over the party, about 15 for an equipped level 1 party. `[FAQ 7.14]` Needed by encounters, milestone 7.
 
 ## Rounds
 
-- Every combatant rolls 1d6 each round, modified by dexterity (at least 1), minus 6 if surprised in round one (at least 0). Highest acts first. Ties are broken by 1d100. A combatant at 0 cannot act. `[FAQ 7.11.3]`
+- Every combatant rolls 1d6 each round, modified by dexterity (at least 1), minus 6 if surprised in round one (at least 0). Highest acts first. A combatant at 0 cannot act. `[FAQ 7.11.3]` Seen: the order is per figure, new every round, with monsters and characters mixed. `[C64]`
+- Ties are broken by 1d100 each, and after that the one further down the list goes first, which favours the monsters. `[FAQ 7.11.3]`, code walk-through
 - The dexterity modifier is the "React/Miss" column: +1 at 16, +2 at 17, +3 at 18. `[FAQ 7.5.4]`
 - On its turn a combatant may spend all its movement and attacks before anyone else acts. `[FAQ 7.11.3]`
 - Readying and unreadying items, even body armour, is free. `[FAQ 7.11.3]`
 - A round is 1 game minute. `[FAQ 7.3]`
 
-Commands on a turn:
+Commands on a turn. The C64 menu for the unequipped test party read `MOVE VIEW AIM QUICK DONE`, with `TURN` before `QUICK` for a cleric. `[C64]`
 
 | Command | Does |
 |---|---|
 | `MOVE` | moves, and attacks by moving into an enemy |
-| `VIEW` | opens the character sheet and items |
-| `AIM` | picks a target for an attack: `NEXT`, `PREV`, `MANUAL`, `TARGET`, `CENTER`, `EXIT`. Also the way to look around the battlefield |
-| `USE` | uses a readied item |
-| `CAST` | casts a memorised spell |
-| `TURN` | turns undead (clerics) |
-| `QUICK` | hands this character to the computer |
+| `VIEW` | opens the character sheet without its portrait, on the combat screen's dark grey, with `VIEW: EXIT` `[C64]` |
+| `AIM` | picks a target (below). Also the way to look around the battlefield |
+| `USE` | uses a readied item. Milestone 5 |
+| `CAST` | casts a memorised spell. Milestone 5 |
+| `TURN` | turns undead (clerics). Milestone 5 |
+| `QUICK` | hands this character to the computer. Milestone 5 |
 | `DONE` | ends the turn: `GUARD DELAY QUIT BANDAGE SPEED EXIT` |
 
-- `DELAY` moves the character to the end of the round by setting its initiative to 1. `[FAQ 7.11.3]` The manual says it lowers initiative by 1.
-- `GUARD` ends the turn and gives one attack on the next enemy that moves adjacent, until the character's next turn. It needs a melee weapon. `[FAQ 2.6]`
+- `DELAY` moves the character to the end of the round by setting its initiative to 1. `[FAQ 7.11.3]`, seen `[C64]`. The manual says it lowers initiative by 1.
+- `GUARD` ends the turn and gives one attack on the next enemy that moves adjacent, until the character's own next turn. `[FAQ 2.6]`, code walk-through. It works with bare hands. `[C64]`
 - `QUIT` gives up the turn. `[FAQ 2.6]`
-- `BANDAGE` appears only when someone is dying. It works at any range. `[FAQ 7.2]`
-- `SPEED` sets how fast messages pass. `[Manual]`
+- `BANDAGE` appears only when someone is dying, after `QUIT`. It works at any range, ends the turn, and one use stopped the bleeding of both of two dying characters. `[C64]` The FAQ says it treats the first one only; the remake follows the C64.
+- `GUARD`, `DELAY`, `QUIT` and `BANDAGE` say nothing when a player picks them: the next turn just starts. `[C64]`
+- `SPEED` gives `GAMESPEED (2) :SLOWER FASTER EXIT`. The setting runs from 0 to 9, starts at 2, and a higher number is slower: at 9 a message stays about 3.8 seconds. `[C64]`
+
+### Aim
+
+`[C64]` `combat-aim.png`, `combat-aim-goblin.png`, `combat-aim-manual.png`
+
+- The menu is `NEXT PREV MANUAL EXIT`, with `TARGET` before `EXIT` only while the figure aimed at can be attacked. There is no `CENTER`.
+- `NEXT` and `PREV` go through everyone else on the field, friend and foe, nearest first, and the aimer itself last. Those who have gone down are not offered.
+- The box moves to the target, the view centres on it and the panel shows its name, hit points, armour class and weapon.
+- `MANUAL` puts `PRESS BUTTON TO TARGET` on the command line and moves the box a tile at a time. The panel shows whoever is under it, or nothing.
+- `TARGET` on an adjacent enemy makes a melee attack and ends the turn.
+- `RETURN` in `MANUAL` on a goblin out of reach asked `TARGET: NO`. The remake goes back to the aim menu instead. `[Decision]`
 
 ## Movement
 
-- Eight directions. A diagonal step costs 1.5; fractions may round down. `[FAQ 2.6]`
-- Movement allowance comes from load and armour (see [characters.md](characters.md)).
-- Moving away from an adjacent enemy gives it a free attack at the mover's back. `[FAQ 7.11.3]`
-- A character out of movement next to its target must use `AIM` to attack. `[FAQ 2.6]`
+- Eight directions. A straight step costs 1 and a diagonal one 1.5; the game counts halves and shows the figure with the half dropped. A run of steps read 12, 10, 9, 8, 7, 5, 4, 2, 1. `[C64]`, `[FAQ 2.6]`
+- An unarmoured character has 12. `[C64]` Body armour sets a lower limit (see [characters.md](characters.md)).
+- On the C64 the digits `1` to `8` step clockwise from north (`1` north, `2` north-east ... `8` north-west); the cursor keys do nothing. `[C64]` The remake takes the cursor keys and the number pad's layout (`7` north-west, `9` north-east and so on), and a click on a neighbouring tile. `[Decision]`
+- A wall stops a step without a word and at no cost. `[C64]`
+- Walking into an ally asks `ATTACK ALLY: YES NO`, with `NO` first. `[C64]`
+- Walking into an enemy attacks it. After one attack the turn was over, hit or miss, with movement still left. `[C64]` In the code, a turn ends when no blow landed or no attack is left. `[FAQ]` code walk-through
+- When the movement shown reaches 0 the turn ends by itself. `[C64]`, seen with no enemy near. The remake keeps the turn if an enemy is within reach of a blow, so that `AIM` can still be used. `[Decision]`, after `[FAQ 2.6]`
+- Moving away from an adjacent enemy gives it a free attack at the mover's back. `[FAQ 7.11.3]` The remake gives it to every enemy that was adjacent before the step and is not after it. `[Decision]`
 - A square is 10 feet. `[FAQ 2.6]`
+- Goblin guards had movement 9 on the C64; the FAQ's bestiary gives them 6. The remake follows the C64.
 
 ### Fleeing
+
+Milestone 5.
 
 - Leaving by the battlefield's edge always works if no enemy has line of sight. Otherwise it is certain if the character is faster than every enemy, 50% if it ties the fastest, impossible if any enemy is faster. `[FAQ 7.10]`
 - `FLEE` on the encounter menu compares the slowest party member with a movement figure set for the monster; equal or better escapes, with no roll. `[FAQ 7.10]`
@@ -79,19 +106,43 @@ To hit: roll 1d20. A 1 always misses and a 20 always hits. Otherwise the attack 
 
 - THAC0 by class and level, and every modifier: `[FAQ 7.8.1]`. In short: class table, minus the weapon's bonus, strength for melee or dexterity for missiles, racial bonuses, +2 at medium range and +5 at long range, +4 against an invisible target, spells.
 - AC and every modifier: `[FAQ 7.8.2]`. In short: 10 minus the armour's value, magic bonuses, shield, dexterity, spells.
-- Attacked from behind, a defender loses its shield and dexterity bonuses and takes a further +2 to AC. `[FAQ 7.8.2]`
+- Attacked from behind, a defender loses its shield and dexterity bonuses and takes a further +2 to AC. `[FAQ 7.8.2]` Monsters have their rear AC in the bestiary.
 - A helpless defender (put out by Sleep, Hold Person or Stinking Cloud) is hit automatically and set to dying at -5 hit points; the attacker's other attacks that round are used up. `[FAQ 7.8.3]`, `[FAQ 7.2]`
-- Facing: the manual says the first two attackers in a round strike the front, the third strikes the rear unless all attackers are adjacent to each other, the fourth and later strike the rear. `[Manual]` The code's own test is the routine that decides "whether attack is from behind" in `reference/faq/executable.md`; read it before building.
+- An attack command uses every attack the combatant has left on the one target, until it goes down. `[FAQ]` code walk-through
+
+### From behind
+
+- The manual's rule: the first two attackers in a round strike the front, the third strikes the rear unless all attackers are adjacent to each other, the fourth and later strike the rear. `[Manual]` The remake follows it, counting the different enemies that have attacked the defender this round and where they stand. `[Decision]`
+- The code walk-through names the routine that decides it but does not describe its test, and the C64 fight showed no attack from behind. See [../open-questions.md](../open-questions.md).
+- The free attack on someone who walks away is always from behind. `[FAQ 7.11.3]`
+
+### Messages
+
+Each message is a block in the panel from row 10, one part per row. Names take their side's colour; the rest is green. `[C64]`
+
+| Event | Rows |
+|---|---|
+| Hit | `BRAND` / `ATTACKS` / `GOBLIN GUARD` / `AND HITS FOR 2` / `POINTS OF DAMAGE` |
+| Hit for 1 | the same, still `POINTS OF DAMAGE` |
+| Miss | `OSWIN` / `ATTACKS` / `GOBLIN GUARD` / `AND MISSES...` |
+| Brought to exactly 0 | two more rows: `GOBLIN GUARD` / `GOES DOWN` |
+| Brought below 0 | three more rows: `TORG` / `GOES DOWN` / `AND IS DYING` |
+| Monster gives up | `GOBLIN GUARD` / `SURRENDERS` (milestone 5) |
+
+- While a fall is told, the tile of the one who fell shows a dark red skull and crossed bones. Afterwards the tile is bare floor: nothing is left of a figure that went down, friend or foe. `[C64]`
+- The PC game's other wordings are `-Backstabs-`, `(from behind)`, `slays helpless ... with one cruel blow`, `is killed`, `sweeps`. `[FAQ]` code walk-through. The remake uses them in capitals until they are seen on the C64. `[Decision]`
 
 ### Damage
 
-Roll the weapon's dice for the defender's size, add the magic bonus, add the strength bonus for melee, multiply for a backstab, halve for monsters that take half. `[FAQ 7.8.4]` Weapon dice: `reference/faq/items.md` 9.2.1.
+Roll the weapon's dice for the defender's size, add the magic bonus, add the strength bonus for melee, multiply for a backstab, halve for monsters that take half. `[FAQ 7.8.4]` Weapon dice: `reference/faq/items.md` 9.2.1. Bare hands do 1d2. `[C64]`
 
 ### Backstab
 
-A thief in no armour heavier than leather, with a club, dagger or one-handed sword, backstabs when it attacks from directly opposite an ally who has attacked the same enemy, after a second ally has also attacked it, and before the enemy has acted since. The attack gets +4 to hit and multiplies damage by 2 at levels 1-4, 3 at 5-8, 4 at 9-12. `[FAQ 7.7.4]` The THAC0 steps in `[FAQ 7.8.1]` list 2 for the backstab itself; the other 2 is probably the rear-attack penalty to the defender's AC.
+A thief in no armour heavier than leather, with a club, dagger or one-handed sword, backstabs when it attacks from directly opposite an ally who has attacked the same enemy, after a second ally has also attacked it, and before the enemy has acted since. The attack gets +4 to hit and multiplies damage by 2 at levels 1-4, 3 at 5-8, 4 at 9-12. `[FAQ 7.7.4]` The THAC0 steps in `[FAQ 7.8.1]` list 2 for the backstab itself; the other 2 is the rear-attack penalty to the defender's AC, and the remake applies both that way.
 
 ### Missiles
+
+Milestone 5.
 
 - A bow, crossbow or sling cannot be used with an enemy adjacent, and needs a target the attacker can see. `[FAQ 7.8.1]`
 - Bows fire twice a round. `[Manual]`
@@ -100,7 +151,7 @@ A thief in no armour heavier than leather, with a club, dagger or one-handed swo
 
 ### Several attacks
 
-- A fighter of level 7 or more gets two melee attacks every other round. `[FAQ 7.7.2]`
+- A fighter of level 7 or more gets two melee attacks every other round. `[FAQ 7.7.2]` The game stores attacks times two, adds 1 every other round and halves; the remake takes the second round as the first with two. `[Decision]`
 - A fighter of level 2 or more "sweeps": against adjacent enemies of 0 hit dice it attacks one per level in a single round. `[FAQ 7.7.2]`
 
 ## Hit points and conditions
@@ -108,7 +159,8 @@ A thief in no armour heavier than leather, with a club, dagger or one-handed swo
 `[FAQ 7.2]`
 
 - At 0 hit points or fewer a character is unconscious. From -1 to -9 it loses 1 hit point a round until bandaged, cured, or the fight is won; any of these brings it to 0. At -10 it is dead.
-- Nothing else can hurt an unconscious character.
+- Monsters go down the same way: a goblin brought to -1 `GOES DOWN AND IS DYING`. `[C64]`
+- Nothing else can hurt an unconscious character. Whoever goes down leaves the map. `[C64]`
 - Only characters who are OK at the end get experience. The others still take a share, which is lost. `[FAQ 7.4]`
 - Conditions: dead, animated, stoned, gone, poisoned, blinded, diseased, mummy rot, charmed, helpless. Each is described in `[FAQ 7.2]`.
 - Poison kills on a failed save. Slow Poison revives for its duration; only a temple's Neutralize Poison cures.
@@ -124,33 +176,48 @@ A thief in no armour heavier than leather, with a club, dagger or one-handed swo
 
 ## Spells in combat
 
-A spell takes a number of initiative segments equal to its tabletop casting time divided by 3, rounded down, so most go off at once. A caster who takes any damage before the spell goes off loses it. `[FAQ 7.11.3]`, `[FAQ 8.1]` Spells themselves are in [camp-and-magic.md](camp-and-magic.md).
+Milestone 5. A spell takes a number of initiative segments equal to its tabletop casting time divided by 3, rounded down, so most go off at once. A caster who takes any damage before the spell goes off loses it. `[FAQ 7.11.3]`, `[FAQ 8.1]` Spells themselves are in [camp-and-magic.md](camp-and-magic.md). Area spells and missiles use the same targeting cursor. `[DOS]` `045`, `143`
 
 ## Turning undead
 
-Once per fight, with line of sight. Roll 1d20 against the table for the cleric's level and the undead's type; on success 1d12 undead are turned, weakest first. `T` turns without a roll, `D` destroys. Turned undead flee. `[FAQ 7.12]`
+Milestone 5. Once per fight, with line of sight. Roll 1d20 against the table for the cleric's level and the undead's type; on success 1d12 undead are turned, weakest first. `T` turns without a roll, `D` destroys. Turned undead flee. `[FAQ 7.12]`
 
 ## Morale
 
-Player characters never check morale. Each monster group and each NPC has a morale rating from 0 to 100. Between rounds, a hostile group that has lost that percentage of its starting total hit points breaks; an NPC ally breaks on losing that share of its own. There is no dice roll. Bless adds 5, Curse takes 5, a charmed creature is at 100. `[FAQ 7.13]`
+Milestone 5. Player characters never check morale. Each monster group and each NPC has a morale rating from 0 to 100. Between rounds, a hostile group that has lost that percentage of its starting total hit points breaks; an NPC ally breaks on losing that share of its own. There is no dice roll. Bless adds 5, Curse takes 5, a charmed creature is at 100. `[FAQ 7.13]`
 
-A creature that breaks either runs for the edge at full speed or surrenders. Only hostile monsters with intelligence 6 or more surrender. Monsters that got away give no experience or treasure; those that surrendered do. `[FAQ 7.13]`
+A creature that breaks either runs for the edge at full speed or surrenders. Only hostile monsters with intelligence 6 or more surrender. Monsters that got away give no experience or treasure; those that surrendered do. `[FAQ 7.13]` Seen: four goblin guards at 1 hit point each surrendered one after another with `SURRENDERS` and left the field. `[C64]`
 
 ## Computer control
 
+Milestone 5.
+
 - `QUICK` hands one character to the computer. `[C64]` Alt-Q does it for the whole party and Space takes control back on the PC. `[FAQ 2.6]` The remake needs its own keys for both. `[Decision]`
-- A computer-run character with a readied bow shoots until engaged, then fights hand to hand; others charge. It uses readied magic items. With magic switched on it casts, but cancels area spells that would catch friends. It never guards or backstabs. `[Manual]`
+- A computer-run character with a readied bow shoots until engaged, then fights hand to hand; others charge. It uses readied magic items. With magic switched on it casts, but cancels area spells that would catch friends. It never guards or backstabs. `[Manual]` On the C64 a character on `QUICK` ended a turn with `GUARDING`.
 - Monsters and NPCs choose spells by an "AI priority" per spell, 0 to 7. `[FAQ 8.1]`
 - How the computer acts is in the "Combat AI" routines of `reference/faq/executable.md` (action control, spell and item choice, morale). Read them before milestone 5; where they do not settle the behaviour, design it and mark it `[Decision]`.
+- Until then a monster walks at the nearest enemy and attacks it, and guards when it cannot get closer (`src/combat/monsterTurn.ts`). `[Decision]`
 
 ## After the fight
 
-1. Anyone still dying is bandaged. `[Manual]`
-2. The experience screen gives each surviving character its share. `[DOS]` `028`
-3. The treasure screen follows (see [events.md](events.md)).
+1. The fight is won at the end of the round in which no hostile monster is left. The command line then asks `CONTINUE BATTLE : YES NO`, with `NO` first. `YES` plays another round. `[C64]` `combat-continue-battle.png`
+2. Anyone still dying is bandaged. `[Manual]`
+3. The experience screen: a black screen with the outer frame, `THE PARTY HAS WON !` on row 6, `EACH SHARE IS n` on row 8 and `EXPERIENCE POINTS` on row 9, all green from column 1, and `PRESS <RETURN> OR BUTTON TO CONTINUE` in white on the command line. There is no line per character. `[C64]` `combat-experience.png`
+4. The treasure screen follows (see [events.md](events.md)).
 
-Monster experience values: `reference/faq/bestiary.md`. Monsters killed while charmed give nothing. `[FAQ 7.4]`
+- Everyone in the party takes a share, but only those who are OK keep it. `[FAQ 7.4]` Monster experience values: `reference/faq/bestiary.md`. Monsters killed while charmed give nothing. `[FAQ 7.4]`
+- The share shown after the goblin fight was 22, for six goblin guards (14 each in the bestiary) and a party of six with two unconscious. The FAQ's rule gives 14. Treasure may be counted in, or the unconscious left out; see [../open-questions.md](../open-questions.md). The remake follows the FAQ.
+- A lost fight ends with `THE END!` and `THE MONSTERS REJOICE FOR THE PARTY HAS BEEN DESTROYED`. `[DOS]` `042`
 
 ## Area-specific rules
 
 Some fights add rules of their own, such as +2 to THAC0 and less movement in the low tunnels of the Kobold Caves. They are listed with the area in `reference/faq/areas/`. `[FAQ 7.8.1]`
+
+## The practice fight
+
+Until events bring encounters, a fight is reached from the title screen (`PRACTICE FIGHT`, on an open field) or with `F` in the test area, on a battlefield made from the map around the party. It is a placeholder (`src/demo/testFight.ts`). `[Decision]`
+
+- The party is healed before the fight and after one it lost. Experience won is kept.
+- A character with nothing readied is lent a weapon and armour for its class for the fight, since there are no shops yet.
+- Escape on the combat menu walks away from the fight with nothing changed.
+- The monsters are a band of kobolds, goblin guards or orcs.
