@@ -35,6 +35,14 @@ Some files are not in the repository and have to be added locally:
 
 `c64-emulator/por-saves.d64` (the save disk with the test party) is included.
 
+## Run the browser game
+Needs Node.js. From the project root:
+* `npm install` once
+* `npm run dev` starts the game at http://localhost:5173
+* `npm test` runs the unit tests, `npm run build` type-checks and builds to `dist/`
+
+The source is in `src/`: `gfx/` (palette, 320x200 indexed screen, font, frame), `ui/` (layouts, menus, text), `core/` (state stack, input, random numbers), `states/` (the screens) and `demo/` (placeholder content).
+
 ## Goals
 * Same gameplay
 * Same story, same quests and sam egame mechanics
