@@ -203,11 +203,13 @@ Commands a character cannot use are hidden rather than greyed out, for example `
 - Wall art is assembled from 8x8 tiles; the data files are named `8X8D` and `WALLDEF`. A wall-definition block in the sequel's engine is 780 bytes, which is 5 x 156. **[R]**, **[U]** for the file roles. How many depth steps are drawn, and the exact slice geometry, were not established.
 - Doors, objects and distant figures are drawn into the same view (`037`, `048`). **[S]**
 
+- **[C64]** Measured in VICE: three squares deep, facing walls 56, 24 and 8 pixels across, squares to the side drawn at the same sizes. Full measurements are in `reference/c64/README.md`.
+
 **[P]** A simple faithful approach: pre-render each wall type at depths 0 to 3 for the left, centre and right columns, as front-facing and side-facing pieces, and paint back to front. No ray casting.
 
 ### 4.3 The Area view
 
-Overhead map of the current block showing only major obstructions (walls, trees, water) and a cursor for the party. It is reachable only from the 3-D view, and some areas disable it. **[M]** It shows walls but not doors. **[U]** No screenshot of it is in the reference set.
+Overhead map of the current block showing only major obstructions (walls, trees, water) and a cursor for the party. It is reachable only from the 3-D view, and some areas disable it. **[M]** It shows walls but not doors. **[U]** No screenshot of it is in the reference set. **[C64]** Seen in VICE: it fills the 88x88 picture window with 11x11 squares, white wall lines on black, a blinking block for the party, and scrolls to keep the party centred (`reference/c64/area-view.png`).
 
 ### 4.4 The wilderness
 
@@ -218,7 +220,7 @@ Overhead map of the current block showing only major obstructions (walls, trees,
 
 ### 4.5 Time
 
-- One step in the 3-D view takes 1 game minute, or 10 with Search on. Turning is free. **[M]**
+- One step in the 3-D view takes 1 game minute, or 10 with Search on. Turning is free. **[M]** **[C64]** One minute a step and free turns seen in VICE; `LOOK` took 10 minutes.
 - A 24-hour clock is shown. Shops open only in daytime. **[S]**, **[U]**
 - Combat time: 10 rounds make 1 turn, 6 turns make 1 hour. **[M]**
 

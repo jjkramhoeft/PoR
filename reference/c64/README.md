@@ -21,6 +21,9 @@ Save states for every point below are in `c64-emulator/snapshots/` (see `index.j
 | `icon-weapons.png` | Combat-icon weapon/pose parts 0–30 (ready and action frames), numbered as RIGHT steps from a new character's start. The loop has 35 parts; 31–34 are not pictured |
 | `party-sheets.png` | Character sheets of the current test party (snapshots 05–11b), each with its own portrait |
 | `icon-body-colours.png` | The icon body colour choices seen (blue, black, white, red, cyan, purple, green) |
+| `view3d-street.png` | The 3-D view (4x) at 0,4 in civilised Phlan, facing W, N, E and S: walls right beside and right in front of the party |
+| `view3d-plaza.png` | The 3-D view (4x) at 4,2, facing E, S, W and N: walls one and two squares away, and squares off to the side |
+| `area-view.png` | The `AREA` overhead view (6x) with the party at 5,3 |
 
 ## Early-game flow (C64)
 
@@ -34,6 +37,8 @@ Portrait editor: each `RETURN` on `HEAD` or `BODY` shows the next of 14 heads or
 
 `BEGIN ADVENTURING` starts Rolf's tour at the docks (party at 15,1). The tour moves the party through 11,2 (Temple of Tyr / docks), 5,2 (training halls), 4,3 (City Hall, entrance to the south), 1,4 (Sune's temple and the park) and ends at 0,4 facing the west gate to the Slums. During the tour the position line is hidden.
 
+Temple guards: walking east along row 5, a step east from 9,5 brought up `THE TEMPLE GUARDS INFORM YOU THAT THE BISHOP IS NOT RECEIVING VISITORS AT THIS TIME. WHAT DO YOU DO?` with `LEAVE  FORCE YOUR WAY PAST`. `LEAVE` (the default) left the party at 11,5 in move mode. The prompt came up again on that square after `MOVE` was picked and the party turned round; which of the two brought it back was not separated. `FORCE YOUR WAY PAST` was not tried.
+
 City Hall: 4,4 is the hallway, 4,5 is outside the clerk's office with a guarded council door to the south (entering it gives a `DO YOU LEAVE? YES NO` prompt). The clerk's office is east of 4,5. The clerk first checks for rewards, then offers three commissions: clear the Slums, clear Sokal Keep on Thorn Island, and bring in books and maps from before the fall.
 
 Slums: entered at 15,4 through the west gate. Locked doors give `BASH PICKLOCK QUIT`. The old Rope Guild (entry south of 6,10) hides the position line; random encounters there include orcs.
@@ -43,6 +48,33 @@ Goblins at 11,2: walking 15,4 → 9,2 straight after getting the commissions (ga
 New characters start with no armour or bought weapons (AC 10 for an unarmoured fighter) and only their starting gold; nothing in creation or the tour equips them. A party taken from creation straight into the Slums and fought on `QUICK` lost to the goblins. Before the Slums: buy armour, shields and bows in Phlan, memorise Sleep in camp, and rest at the inn. See `../pool-of-radiance-strategy.md` for the reasoning and sources.
 
 Combat menu: `MOVE VIEW AIM TURN QUICK DONE` for the cleric Miro, `MOVE VIEW AIM QUICK DONE` for the thief Fenn, so `TURN` is presumably turn undead, offered to clerics only; `DONE` opens `GUARD DELAY QUIT SPEED EXIT`. `QUICK` hands the current character to the computer for the rest of the fight. Do not leave a whole level-1 party on `QUICK`.
+
+## 3-D view (C64)
+
+Measured in the 88x88 picture window (11x11 character cells; the view is built from a custom character set). Coordinates are pixels from the window's top-left corner.
+
+- Three squares deep. A wall facing the party is a flat rectangle: 56 pixels across (x 16–71) on the far side of the party's own square, 24 across (x 32–55) one square further, 8 across (x 40–47) two squares further. Nothing is drawn beyond that.
+- Squares to the side are drawn too, at the same sizes: one to either side at 56 pixels (16 visible), two at 24, five at 8. A row of far walls can fill the whole width.
+- Walls along the line of sight are slanted pieces between those rectangles: x 0–15, 16–31 and 32–39 on the left, mirrored on the right. Their top edge drops one pixel per pixel (top at y = x − 1, bottom at y = 86 − x), so the view is symmetric about y = 42.5.
+- Facing walls stand about two pixels higher than the slanted ones (black top line at y 13–14 for the nearest, 29–30 for the next).
+- Backdrop outdoors: sky to y 41, a black line at y 42, two grey rows, ground from y 45. Row 87 is black.
+- The view is flip-screen: one redraw per step or turn.
+- The status line reads facing, time, position, e.g. `W 0:00 0,4`, then ` SEARCH` when searching. It is hidden during scripted sequences.
+
+## Area view (C64)
+
+`AREA` on the adventure menu toggles the picture window between the 3-D view and an overhead map. The manual says walking works in both; that was not checked here.
+
+- 11x11 squares of 8x8 pixels, so only part of the 16x16 block shows. The window is centred on the party and stops at the block's edges (party at 5,3: columns 0–10; party at 11,5: columns 5–15).
+- Walls are white lines two pixels thick on black, lying on the edge between two squares. Doors are not marked: a wall with a door is a plain line.
+- The party is a blinking 8x8 block with no facing shown.
+- An event that takes over the screen switches back to the 3-D view.
+
+## Time (C64)
+
+- A step costs 1 minute and turning is free (seen on every walk). The manual's 10 minutes a step with `SEARCH` on was not re-checked.
+- `LOOK` took 10 minutes and printed nothing (seen once, with `SEARCH` on).
+- `SEARCH` is a toggle: it prints nothing and only adds `SEARCH` to the status line.
 
 ## Controls (C64)
 

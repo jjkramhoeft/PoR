@@ -2,36 +2,9 @@ import { C } from "../gfx/palette";
 import type { Rect, Screen, Sprite } from "../gfx/screen";
 
 /**
- * Placeholder art for the milestone-1 screens, drawn in code. All of it is
- * replaced when the real renderers and drawn assets arrive.
+ * Placeholder art, drawn in code. All of it is replaced when the real
+ * renderers and drawn assets arrive.
  */
-
-/** A first-person corridor made of flat bands, standing in for the 3-D view. */
-export function drawPlaceholderView(screen: Screen, r: Rect): void {
-  const half = r.h / 2;
-  screen.fillRect(r.x, r.y, r.w, half, C.LightBlue);
-  screen.fillRect(r.x, r.y + half, r.w, half, C.Brown);
-  // Side walls step inwards at each depth; the far wall closes the corridor.
-  const insets = [0, 14, 26, 34];
-  for (let d = 0; d < insets.length - 1; d++) {
-    const a = insets[d]!;
-    const b = insets[d + 1]!;
-    const shade = d % 2 === 0 ? C.LightGrey : C.Grey;
-    for (let x = a; x < b; x++) {
-      // Wall height shrinks linearly with the inset.
-      const top = r.y + Math.round((x * half) / 48);
-      const height = r.h - 2 * (top - r.y);
-      screen.fillRect(r.x + x, top, 1, height, shade);
-      screen.fillRect(r.x + r.w - 1 - x, top, 1, height, shade);
-    }
-    const top = r.y + Math.round((b * half) / 48);
-    screen.fillRect(r.x + b, top, 1, r.h - 2 * (top - r.y), C.DarkGrey);
-    screen.fillRect(r.x + r.w - 1 - b, top, 1, r.h - 2 * (top - r.y), C.DarkGrey);
-  }
-  const far = insets[insets.length - 1]!;
-  const farTop = r.y + Math.round((far * half) / 48);
-  screen.fillRect(r.x + far, farTop, r.w - 2 * far, r.h - 2 * (farTop - r.y), C.DarkGrey);
-}
 
 /** An empty portrait box: a crossed-out panel. */
 export function drawPlaceholderPortrait(screen: Screen, r: Rect): void {

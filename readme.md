@@ -41,7 +41,7 @@ Needs Node.js. From the project root:
 * `npm run dev` starts the game at http://localhost:5173
 * `npm test` runs the unit tests, `npm run build` type-checks and builds to `dist/`
 
-The source is in `src/`: `gfx/` (palette, 320x200 indexed screen, font, frame), `ui/` (layouts, menus, text), `core/` (state stack, input, random numbers), `states/` (the screens) and `demo/` (placeholder content).
+The source is in `src/`: `gfx/` (palette, 320x200 indexed screen, font, frame), `ui/` (layouts, menus, text), `core/` (state stack, input, random numbers), `world/` (areas with walls on the edges of squares, movement, game clock, the first-person view and the overhead view), `states/` (the screens) and `demo/` (placeholder content, including the test area).
 
 ## Goals
 * Same gameplay
