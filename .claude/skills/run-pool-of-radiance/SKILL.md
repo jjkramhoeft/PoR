@@ -25,7 +25,7 @@ Scripts beside this file (run them with plain `python`, not `python -I`: they ne
 | `por_map.py` | print the current area's 16x16 wall map from RAM |
 | `por_walk.py` | walk the party to a cell (BFS over walls and doors, bashes locked doors) |
 
-C64 facts found so far (controls, memory map, code wheel, early-game flow) are in `reference/c64/README.md`. Read it before driving the game.
+Emulator facts (boot chain, keys, memory map, save disk, code wheel) are in `c64-emulator/NOTES.md`. What the game itself does is in `docs/spec/`. Read the notes and the spec file of the part you are about to play before driving the game.
 
 ## Pick a launch mode
 
@@ -64,8 +64,8 @@ python por_party.py "DWARF:MALE:FIGHTER:LAWFUL GOOD:GRIM:STR:head=10,body=5,weap
 ```
 
 - Without look fields it takes a class/sex default from `DEFAULT_LOOKS`, never reuses a head within one run, gives fighters sword and shield, clerics mace and shield, thieves a short blade and magic-users a robe and wand, and steps the icon body colour once per character.
-- To choose by hand, look at `reference/c64/portrait-heads.png`, `portrait-bodies.png` and `icon-weapons.png`: `head=` and `body=` are the numbers on those sheets, `weapon=` and colour fields (`BODY= HAIR= CAP= SHIELD= ARM= LEG= WEAPON=`) are RIGHT steps from the editor's start. Weapon parts loop after 35 and body colours after 7, so the script goes LEFT when that is shorter.
-- The portrait part showing after the first press is recognised against `looks/`, then the script presses straight to the target and checks once. A character with looks takes about a minute plus stat re-rolls; `reference/c64/party-sheets.png` shows the current party.
+- To choose by hand, look at `reference/screens/c64/portrait-heads.png`, `portrait-bodies.png` and `icon-weapons.png`: `head=` and `body=` are the numbers on those sheets, `weapon=` and colour fields (`BODY= HAIR= CAP= SHIELD= ARM= LEG= WEAPON=`) are RIGHT steps from the editor's start. Weapon parts loop after 35 and body colours after 7, so the script goes LEFT when that is shorter.
+- The portrait part showing after the first press is recognised against `looks/`, then the script presses straight to the target and checks once. A character with looks takes about a minute plus stat re-rolls; `reference/screens/c64/party-sheets.png` shows the current party.
 - Pick looks that suit the character: robes for magic-users, armour for fighters and clerics, a light tunic for thieves, a female head for a female character, an old or bearded head for a dwarf.
 - Portraits are matched against `looks/`; a printed "no exact match" warning means a part was not found, so check the capture.
 - Running a single process for the whole party matters: the no-repeat rule only spans one run. For later additions, pass `head=` explicitly.
@@ -93,7 +93,7 @@ Tokens: letters, digits, `SPACE ENTER ESC TAB UP DOWN LEFT RIGHT PGUP HOME DEL P
 ## Playing safely
 
 - Ask the user before starting a fight that is not the point of the task, and before anything that could lose the party.
-- A new party has no armour and nothing memorised. Before the Slums: shop for armour, shields and bows, memorise Sleep in camp, rest at the inn, and save a snapshot. Strategy and sources: `reference/pool-of-radiance-strategy.md`.
+- A new party has no armour and nothing memorised. Before the Slums: shop for armour, shields and bows, memorise Sleep in camp, rest at the inn, and save a snapshot. See "Surviving the early game" below.
 - Don't put a whole level-1 party on `QUICK`; drive the fight (front line on a wall, Sleep on leaders and archers).
 - Save a snapshot before every fight. A lost party costs nothing if the state before it is saved.
 - Scripted or timed encounters can block a route (goblins at 11,2 in the Slums); idling or turning does not change them. Rerouting or acting first is the way round.
@@ -107,6 +107,22 @@ Tokens: letters, digits, `SPACE ENTER ESC TAB UP DOWN LEFT RIGHT PGUP HOME DEL P
 - The binary monitor's screen buffer comes back 4 bytes short; `vicectl` pads it.
 - The code-wheel check is cracked out: any word is accepted. `codewheel` still gives the real answer.
 
-## Relation to the design reference
+## Surviving the early game
 
-`pool-of-radiance-design-reference.md` measures the DOS EGA version. This is the C64 version: different resolution, palette and file formats, same rules and menu flow. Put C64 observations in `reference/c64/README.md` and label them C64 anywhere else.
+Enough to keep a level-1 party alive while gathering references. More in `reference/faq/party-and-tactics.md` and in the area's file under `reference/faq/areas/`.
+
+- **Equip first.** New characters have no gear and AC 10. In New Phlan buy armour, shields, melee weapons, and bows with arrows for the fighters. Shops and City Hall are open by day only (00:00 to 14:00).
+- **Memorise before leaving.** Magic-users take Sleep. Rest at an inn in the south-west of town: 1 platinum, as long as needed, never interrupted. Resting in the street brings the city guard.
+- **Never fight the city guard** and stay out of taverns early (pickpockets and brawls). After a fight with the guard, shops and temples refuse service.
+- **In a fight:** a straight line with both ends on walls, best armour in front, casters behind. Sleep stops groups of weak monsters with no save; its range is short, so do not catch your own line. Shoot enemy casters and archers first. Hitting a caster before the spell goes off ruins it.
+- **Do not flee with characters down:** anyone left unconscious or dead is lost for good.
+- **Slums:** it has 15 random encounters and then none. Leave the trolls and ogres in the old Rope Guild until about level 3. Do not attack the fortune teller.
+- **Train when a level is due:** 1,000 gold per level at the class's hall on the north side of town. Only one level is gained per visit: a character with enough experience for two is cut back to 1 point short of the second.
+- Healing: the inn is cheaper than the temple for hit points. Only a temple cures poison or raises the dead.
+
+## Where findings go
+
+- What the game does (a rule, a screen layout, a menu, a text): the spec file of its topic in `docs/spec/`, marked `[C64]`.
+- A new capture: `reference/screens/c64/`, with a row in its `README.md`.
+- An emulator fact (an address, a key, a boot step): `c64-emulator/NOTES.md`.
+- A question the session answered: delete it from `docs/open-questions.md`.
