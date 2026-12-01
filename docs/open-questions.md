@@ -8,9 +8,10 @@ Screens that have only been seen on DOS, or not at all. Capture them into `refer
 
 | Milestone | Question |
 |---|---|
-| 5 | Spell targeting and area effects on the combat map, `RANGE = n` while aiming a missile weapon, and large monsters. |
-| 5 | An attack from behind: when the game calls one, and the wording of `(FROM BEHIND)`, a backstab, a sweep, a kill outright and a death from bleeding. The remake follows the manual's rule and the PC game's words ([spec/combat.md](spec/combat.md)). Needs a fight with four or more of the party round one monster. |
-| 5 | What `TARGET: NO` in `AIM` `MANUAL` offers when the target is in reach, and whether the turn still ends at 0 movement with an enemy adjacent. |
+| 10 | Combat as built from the FAQ and the PC game's words, none of it seen on the C64 yet: the spell list after `CAST`, spell targeting and how an area is shown, `RANGE = n` while aiming a missile weapon, the words for casting, missing with a spell, turning undead, fleeing and a lost spell, the keys for whole-party `QUICK` and for its magic. Needs an equipped party with spells in memory and a fight with undead ([spec/combat.md](spec/combat.md)). |
+| 10 | Large monsters: whether a figure two tiles high also takes up two tiles. The remake gives every figure one. |
+| 10 | An attack from behind: when the game calls one, and the wording of `(FROM BEHIND)`, a backstab, a sweep, a kill outright and a death from bleeding. The remake follows the manual's rule and the PC game's words ([spec/combat.md](spec/combat.md)). Needs a fight with four or more of the party round one monster. |
+| 10 | What `TARGET: NO` in `AIM` `MANUAL` offers when the target is in reach, and whether the turn still ends at 0 movement with an enemy adjacent. |
 | 6 | The camp menu, `MAGIC` and its screens, `ALTER` and what it offers, the save screen. |
 | 6 | Whether the C64 has ten save slots like the PC. |
 | 7 | The treasure screen beyond its first view (`combat-treasure.png`): `TAKE`, `POOL`, `SHARE` and the item list. |
@@ -42,8 +43,7 @@ The remake follows the C64, but each of these rests on few samples. More samples
 
 | Milestone | Question |
 |---|---|
-| 5 | The computer's choices in combat: whom it attacks, how it moves, when it shoots. |
-| 5 | The range bands (short, medium, long) of each missile weapon. |
+| 10 | The computer's choices in combat: whom it attacks and how it moves. The walk-through gives the order of a turn and the choice of spell and weapon, which are built; the rest is the remake's own ([spec/combat.md](spec/combat.md), "Computer control"). Only reading the PC code itself would settle it. |
 | 7 | The chance of a random encounter per step in each area, and how `SEARCH` changes it. |
 | 7 | What decided the goblins at 11,2 in the Slums: met on every walk made straight after taking the commissions, never by a party that came later. |
 

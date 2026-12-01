@@ -1,17 +1,20 @@
 import { iconColours, iconSprite, mirrored } from "../art/icons";
 import { monsterIcon } from "../art/monsterIcons";
-import { DX8, DY8, type Dir8, type Point, adjacent, distance2 } from "../combat/battlefield";
+import { type AiMove, computerAct } from "../combat/ai";
+import { DX8, DY8, type Dir8, type Point, adjacent, distance, distance2 } from "../combat/battlefield";
 import type { Award, Combat, CombatEvent, CombatResult } from "../combat/combat";
-import type { Combatant } from "../combat/combatant";
-import { monsterAct } from "../combat/monsterTurn";
+import { type Combatant, movementOf } from "../combat/combatant";
+import { canAimAt, covered, inReach } from "../combat/magic";
 import type { Game, GameState, Pointer } from "../core/game";
 import { drawSkullTile, drawWallTile } from "../demo/art";
 import { drawFrame } from "../gfx/frame";
 import { C } from "../gfx/palette";
 import type { Screen } from "../gfx/screen";
+import type { SpellDef, SpellId } from "../rules/spells";
 import { COMBAT, MENU_ROW } from "../ui/layout";
 import { MENU_COLOURS, MenuBar } from "../ui/menu";
 import { wrapText } from "../ui/text";
+import { Picker } from "./picker";
 import { CharacterSheet } from "./sheet";
 
 const HALF = Math.floor(COMBAT.tilesAcross / 2);
@@ -47,10 +50,19 @@ interface Beat {
   who?: Combatant;
   lines: Line[];
   ms: number;
-  /** A figure that goes down as the beat starts; a skull marks its tile while the beat lasts. */
-  falls?: Combatant;
+  /** A figure that leaves the map as the beat starts. */
+  leaves?: Combatant;
+  /** True if a skull marks its tile while the beat lasts: it went down rather than away. */
+  skull?: boolean;
   /** Words on the command line meanwhile, such as a monster's `GUARDING`. */
   status?: string;
+}
+
+/** A spell that is being aimed. */
+interface SpellAim {
+  spell: SpellDef;
+  /** Creatures picked so far, for a spell that takes several. */
+  picked: Combatant[];
 }
 
 type Mode = "show" | "menu" | "move" | "aim" | "manual" | "done" | "speed" | "ask" | "over";
@@ -65,8 +77,10 @@ export interface CombatScreenOptions {
   onLeave?: () => void;
 }
 
+/** Player names are cyan and monster names yellow; a charmed monster's is blue. [C64], [FAQ 7.4] */
 function nameColour(c: Combatant): number {
-  return c.side === "party" ? C.Cyan : C.Yellow;
+  if (c.home === "party") return C.Cyan;
+  return c.side === "party" ? C.LightBlue : C.Yellow;
 }
 
 const plain = (text: string): Line => ({ text, colour: C.Green });
@@ -90,31 +104,42 @@ export function describeEvent(event: CombatEvent): Line[] {
         else lines.push(plain(`AND HITS FOR ${damage}`), plain("POINTS OF DAMAGE"));
       }
       // A blow that fells its target tells so in the same block. [C64]
-      if (event.outcome !== "none") lines.push(...describeFall(event));
+      if (event.outcome !== "none") lines.push(...describeFall(defender, event.outcome));
       return lines;
     }
     case "sweep":
       return [named(event.who), plain("SWEEPS")];
     case "bleed":
       return event.died ? [named(event.who), plain("DIES")] : [];
+    case "cast":
+      // The PC game's words, until a spell has been seen cast on the C64. [FAQ] code walk-through
+      if (event.begun) return [named(event.who), plain("BEGINS CASTING")];
+      return [named(event.who), plain("CASTS A SPELL"), plain("SPELL:"), plain(event.spell.name)];
+    case "hurt": {
+      const lines = [named(event.who), plain(`IS HIT FOR ${event.damage}`), plain("POINTS OF DAMAGE")];
+      if (event.outcome !== "none") lines.push(...describeFall(event.who, event.outcome));
+      return lines;
+    }
+    case "note":
+      return [named(event.who), ...event.words.map(plain)];
     default:
       return [];
   }
 }
 
 /** What follows a blow that fells its target. */
-function describeFall(event: Extract<CombatEvent, { type: "attack" }>): Line[] {
-  const { defender, outcome } = event;
-  if (outcome === "killed") return [named(defender), plain("IS KILLED")];
-  if (outcome === "dying") return [named(defender), plain("GOES DOWN"), plain("AND IS DYING")];
-  return [named(defender), plain("GOES DOWN")];
+function describeFall(who: Combatant, outcome: string): Line[] {
+  if (outcome === "killed") return [named(who), plain("IS KILLED")];
+  if (outcome === "dying") return [named(who), plain("GOES DOWN"), plain("AND IS DYING")];
+  return [named(who), plain("GOES DOWN")];
 }
 
 /**
  * A fight on screen: the 7x7 window on the battlefield, the panel with the
  * acting figure's name, hit points and armour class and the messages, and
  * the command line. The rules are the `Combat` engine's; this class takes
- * the player's commands, lets the monsters move and tells what happened.
+ * the player's commands, lets the computer move its figures and tells what
+ * happened.
  */
 export class CombatScreen implements GameState {
   readonly name = "combat";
@@ -132,11 +157,16 @@ export class CombatScreen implements GameState {
   private acting: Combatant | undefined;
   private cursor: Point = { x: 0, y: 0 };
   private targets: Combatant[] = [];
+  private spellAim: SpellAim | undefined;
   private speed = DEFAULT_SPEED;
+  /** Whether party members on `QUICK` cast spells. Off until switched on. [Decision] */
+  quickMagic = false;
   /** A yes-or-no question on the command line. */
   private question: MenuBar | undefined;
   /** Figures drawn on the map. A felled one stays until its fall is told. */
   private readonly onMap = new Set<Combatant>();
+  /** Everyone who has been put on the map at some time. */
+  private readonly known = new Set<Combatant>();
   private readonly facesLeft = new Map<Combatant, boolean>();
 
   private readonly menu: MenuBar;
@@ -158,6 +188,17 @@ export class CombatScreen implements GameState {
         action: () => this.game.push(new CharacterSheet(this.game, me().character!, { combat: true })),
       },
       { label: "AIM", action: () => this.enterAim() },
+      {
+        label: "CAST",
+        visible: () => this.combat.castable(me()).length > 0 && this.combat.canCastNow(me()),
+        action: () => this.chooseSpell(),
+      },
+      {
+        label: "TURN",
+        visible: () => me().clericLevel > 0 && !me().hasTurned,
+        action: () => this.endTurn(() => this.combat.turnUndead(me())),
+      },
+      { label: "QUICK", action: () => this.goQuick([me()]) },
       { label: "DONE", action: () => this.setMode("done") },
     ]);
     this.aimMenu = new MenuBar([
@@ -165,7 +206,7 @@ export class CombatScreen implements GameState {
       { label: "PREV", action: () => this.cycleTarget(-1) },
       { label: "MANUAL", action: () => this.setMode("manual") },
       { label: "TARGET", visible: () => this.canTarget(), action: () => this.attackTarget() },
-      { label: "EXIT", action: () => this.backToMenu() },
+      { label: "EXIT", action: () => this.leaveAim() },
     ]);
     this.doneMenu = new MenuBar([
       { label: "GUARD", action: () => this.endTurn(() => this.combat.guard(me())) },
@@ -185,10 +226,7 @@ export class CombatScreen implements GameState {
       { label: "EXIT", action: () => this.setMode("done") },
     ]);
     this.setSpeed(DEFAULT_SPEED);
-    for (const c of combat.combatants) {
-      if (c.state === "active") this.onMap.add(c);
-      this.facesLeft.set(c, DX8[c.facing]! < 0);
-    }
+    this.noteArrivals();
     const first = combat.side("party").find((c) => c.state === "active") ?? combat.combatants[0];
     if (first) this.centre = { x: first.x, y: first.y };
   }
@@ -242,15 +280,46 @@ export class CombatScreen implements GameState {
     this.mode = mode;
   }
 
+  /** Put figures that have joined the fight, such as the animated dead, on the map. */
+  private noteArrivals(): void {
+    for (const c of this.combat.combatants) {
+      if (this.known.has(c)) continue;
+      this.known.add(c);
+      if (c.state === "active") this.onMap.add(c);
+      this.facesLeft.set(c, DX8[c.facing]! < 0);
+    }
+  }
+
   /** Queue what the engine reported, then carry on with `then` once it has been shown. */
   private show(events: CombatEvent[], then: () => void): void {
+    this.noteArrivals();
     for (const event of events) {
       const lines = describeEvent(event);
-      const who = event.type === "attack" ? event.attacker : this.subject;
-      const falls = event.type === "attack" && event.outcome !== "none" ? event.defender : undefined;
-      if (lines.length > 0) this.beats.push({ who, lines, ms: 1, falls });
+      let who = this.subject;
+      let leaves: Combatant | undefined;
+      let skull = false;
+      if (event.type === "attack") {
+        who = event.attacker;
+        if (event.outcome !== "none") {
+          leaves = event.defender;
+          skull = true;
+        }
+      } else if (event.type === "hurt") {
+        who = event.who;
+        if (event.outcome !== "none") {
+          leaves = event.who;
+          skull = true;
+        }
+      } else if (event.type === "note" || event.type === "cast") {
+        who = event.who;
+        if (event.type === "note" && event.leaves) {
+          leaves = event.who;
+          skull = event.leaves === "falls";
+        }
+      }
+      if (lines.length > 0) this.beats.push({ who, lines, ms: 1, leaves, skull });
       // A monster that ends its turn on guard says so on the command line; a player's GUARD says nothing. [C64]
-      if (event.type === "guard" && event.who.side === "monsters") {
+      if (event.type === "guard" && event.who.control === "computer") {
         this.beats.push({ who: event.who, lines: [], ms: STEP_SHARE, status: "GUARDING" });
       }
     }
@@ -262,7 +331,8 @@ export class CombatScreen implements GameState {
   private nextBeat(): void {
     this.beat = this.beats.shift();
     if (this.beat) {
-      if (this.beat.falls) this.onMap.delete(this.beat.falls);
+      if (this.beat.leaves) this.onMap.delete(this.beat.leaves);
+      if (this.beat.who && this.onMap.has(this.beat.who)) this.follow(this.beat.who);
       this.lines = this.beat.lines;
       this.beat.ms *= messageMs(this.speed);
       return;
@@ -270,6 +340,11 @@ export class CombatScreen implements GameState {
     const then = this.after;
     this.after = undefined;
     then?.();
+  }
+
+  /** True for a party member the player gives orders to. */
+  private commanded(c: Combatant): boolean {
+    return c.home === "party" && c.side === "party" && c.control === "player" && !c.fleeing;
   }
 
   /** Hand the turn to whoever is next, or close the fight. */
@@ -284,24 +359,55 @@ export class CombatScreen implements GameState {
       this.subject = who;
       this.lines = [];
       this.follow(who);
-      if (who.side === "party") {
-        this.acting = who;
-        this.menu.select(this.menu.items[0]!);
-        this.mode = "menu";
-      } else {
+      if (this.commanded(who)) this.giveMenu(who);
+      else {
         this.acting = undefined;
-        this.monsterStep(who);
+        this.computerStep(who);
       }
     });
   }
 
-  private monsterStep(c: Combatant): void {
-    const move = monsterAct(this.combat, c);
+  private giveMenu(who: Combatant): void {
+    this.acting = who;
+    this.subject = who;
+    this.spellAim = undefined;
+    this.menu.select(this.menu.items[0]!);
+    this.mode = "menu";
+  }
+
+  /** One step, blow or spell of a figure the computer runs, then the next, until its turn is over. */
+  private computerStep(c: Combatant): void {
+    const move: AiMove = computerAct(this.combat, c, { magic: c.home === "monsters" || this.quickMagic });
     this.noteFacing();
     this.follow(c);
     const events = this.combat.drain();
     if (move === "moved") this.beats.push({ who: c, lines: [], ms: STEP_SHARE, status: moveLine(c) });
-    this.show(events, () => (move === "done" ? this.nextTurn() : this.monsterStep(c)));
+    this.show(events, () => {
+      const over = move === "done" || this.combat.result || c.state !== "active" || c.initiative <= 0;
+      if (over) this.nextTurn();
+      // Control taken back in the middle of a turn: the player finishes it.
+      else if (this.commanded(c)) this.giveMenu(c);
+      else this.computerStep(c);
+    });
+  }
+
+  /**
+   * QUICK: hand party members to the computer and let it play the turn in
+   * hand. Space gives every character back to the player. [C64], [FAQ 2.6]
+   */
+  private goQuick(who: readonly Combatant[]): void {
+    for (const c of who) c.control = "computer";
+    const c = this.acting;
+    if (!c) return;
+    this.acting = undefined;
+    this.lines = [];
+    this.computerStep(c);
+  }
+
+  private takeControl(): void {
+    for (const c of this.combat.combatants) {
+      if (c.home === "party" && c.side === "party") c.control = "player";
+    }
   }
 
   /** After a command of the player's: show what came of it and see whose move it is. */
@@ -339,6 +445,7 @@ export class CombatScreen implements GameState {
   /** No hostile monster is left when the round ends: fight on, or call it won. [C64] */
   private askToContinue(): void {
     this.lines = [];
+    this.takeControl();
     this.ask(
       "CONTINUE BATTLE :",
       () => {
@@ -351,6 +458,7 @@ export class CombatScreen implements GameState {
 
   private endTurn(command: () => unknown): void {
     command();
+    this.noteFacing();
     const events = this.combat.drain();
     this.show(events, () => this.nextTurn());
   }
@@ -381,6 +489,7 @@ export class CombatScreen implements GameState {
   private backToMenu(): void {
     this.subject = this.acting;
     this.lines = [];
+    this.spellAim = undefined;
     if (this.acting) this.follow(this.acting);
     this.mode = "menu";
   }
@@ -404,23 +513,83 @@ export class CombatScreen implements GameState {
         },
         () => (this.mode = "move"),
       );
+    } else if (result === "edge") {
+      // Off the edge of the battlefield: a try at getting away. [FAQ 7.10]
+      this.ask(
+        "FLEE:",
+        () => {
+          this.combat.flee(c);
+          this.resolve("move");
+        },
+        () => (this.mode = "move"),
+      );
     }
+  }
+
+  /** CAST: pick a spell from memory, then what to aim it at. */
+  private chooseSpell(): void {
+    const c = this.acting!;
+    const spells = this.combat.castable(c);
+    const count = (s: SpellDef) => c.spells.filter((id) => id === s.id).length;
+    this.game.push(
+      new Picker(this.game, {
+        title: c.name,
+        subtitle: "SPELLS IN MEMORY",
+        background: COMBAT.background,
+        items: () => spells.map((s) => ({ label: s.name, note: count(s) > 1 ? `(${count(s)})` : undefined })),
+        verbs: [
+          {
+            label: "CAST",
+            action: (i) => {
+              this.game.pop();
+              this.beginSpell(spells[i]!);
+            },
+          },
+        ],
+      }),
+    );
+  }
+
+  /** A spell has been chosen: cast it if it needs no aiming, otherwise aim it. */
+  beginSpell(spell: SpellDef): void {
+    const kind = spell.aim.kind;
+    if (kind === "self" || kind === "all") {
+      this.castSpell(spell, {});
+      return;
+    }
+    this.spellAim = { spell, picked: [] };
+    this.enterAim();
+  }
+
+  private castSpell(spell: SpellDef, target: { at?: Point; targets?: Combatant[] }): void {
+    const c = this.acting!;
+    this.spellAim = undefined;
+    this.subject = c;
+    this.endTurn(() => this.combat.cast(c, spell.id as SpellId, target));
   }
 
   /** Everyone else on the field, nearest first, friend and foe alike, and the aimer last. [C64] */
   private aimList(): Combatant[] {
     const c = this.acting!;
-    const others = this.combat.combatants.filter((o) => o !== c && o.state === "active");
+    const others = this.combat.combatants.filter((o) => o !== c && o.state === "active" && !o.blinkedOut);
     return [...others.sort((a, b) => distance2(c, a) - distance2(c, b)), c];
   }
 
   private enterAim(): void {
     this.targets = this.aimList();
     this.aimMenu.select(this.aimMenu.items[0]!);
-    const first = this.targets[0];
+    // A spell meant for friends starts on the caster, anything else on the nearest figure.
+    const first = this.spellAim?.spell.side === "allies" ? this.acting : this.targets[0];
     this.cursor = first ? { x: first.x, y: first.y } : { x: this.acting!.x, y: this.acting!.y };
     this.mode = "aim";
     this.aimAt(this.cursor);
+  }
+
+  /** EXIT from aiming: a spell with targets already picked is cast at those; otherwise nothing is spent. */
+  private leaveAim(): void {
+    const aim = this.spellAim;
+    if (aim && aim.picked.length > 0) this.castSpell(aim.spell, { targets: aim.picked });
+    else this.backToMenu();
   }
 
   /** Put the aiming box on a tile and show who stands there. */
@@ -429,6 +598,11 @@ export class CombatScreen implements GameState {
     this.follow(at);
     this.subject = this.combat.at(at.x, at.y);
     this.lines = [];
+    const c = this.acting!;
+    // The distance counts for a shot and for a spell. [DOS]
+    if ((c.missile || this.spellAim) && (at.x !== c.x || at.y !== c.y)) this.lines.push(plain(`RANGE = ${distance(c, at)}`));
+    const picked = this.spellAim?.picked.length ?? 0;
+    if (picked > 0) this.lines.push(plain(`TARGETS: ${picked}`));
   }
 
   private cycleTarget(delta: number): void {
@@ -444,17 +618,64 @@ export class CombatScreen implements GameState {
     return target && target.side !== c.side ? target : undefined;
   }
 
-  /** True if the aimed-at tile holds an enemy within reach of a blow. */
-  private canTarget(): boolean {
+  /** What `TARGET` would do with the aimed-at tile, if anything. */
+  private targetKind(): "spell" | "melee" | "shot" | undefined {
     const c = this.acting!;
+    const aim = this.spellAim;
+    if (aim) {
+      const kind = aim.spell.aim.kind;
+      if (kind === "one" || kind === "several") {
+        const who = this.combat.at(this.cursor.x, this.cursor.y);
+        return who && canAimAt(this.combat, c, aim.spell, who) ? "spell" : undefined;
+      }
+      return inReach(this.combat, c, aim.spell, this.cursor) ? "spell" : undefined;
+    }
     const target = this.targetUnderCursor();
-    return target !== undefined && c.attacksLeft > 0 && adjacent(c, target);
+    if (!target) return undefined;
+    if (c.attacksLeft > 0 && adjacent(c, target)) return "melee";
+    return this.combat.shotBlocked(c, target) ? undefined : "shot";
+  }
+
+  /** True if the aimed-at tile can be attacked, shot at or made the target of the spell in hand. */
+  private canTarget(): boolean {
+    return this.targetKind() !== undefined;
   }
 
   private attackTarget(): void {
-    const target = this.targetUnderCursor();
-    if (!target || !this.combat.attack(this.acting!, target)) return;
-    this.resolve("menu");
+    const c = this.acting!;
+    const kind = this.targetKind();
+    if (!kind) return;
+    if (kind === "spell") {
+      this.targetSpell();
+      return;
+    }
+    const target = this.targetUnderCursor()!;
+    const done = kind === "melee" ? this.combat.attack(c, target) : this.combat.shoot(c, target);
+    if (done) this.resolve("menu");
+  }
+
+  private targetSpell(): void {
+    const aim = this.spellAim!;
+    const { spell } = aim;
+    if (spell.aim.kind !== "one" && spell.aim.kind !== "several") {
+      this.castSpell(spell, { at: { ...this.cursor } });
+      return;
+    }
+    const who = this.combat.at(this.cursor.x, this.cursor.y)!;
+    if (spell.aim.kind === "one") {
+      this.castSpell(spell, { targets: [who] });
+      return;
+    }
+    if (aim.picked.includes(who)) {
+      this.lines = [plain("ALREADY BEEN"), plain("TARGETED")];
+      return;
+    }
+    aim.picked.push(who);
+    if (aim.picked.length >= spell.aim.max) this.castSpell(spell, { targets: aim.picked });
+    else {
+      this.mode = "aim";
+      this.aimAt(this.cursor);
+    }
   }
 
   private moveCursor(dir: Dir8): void {
@@ -481,7 +702,8 @@ export class CombatScreen implements GameState {
     }
     switch (this.mode) {
       case "show":
-        // Any key hurries the message along.
+        // Space takes the party back from the computer; any key hurries the message along. [FAQ 2.6]
+        if (key === "space") this.takeControl();
         if (this.beat) this.beat.ms = 0;
         return;
       case "over":
@@ -502,12 +724,21 @@ export class CombatScreen implements GameState {
         return;
       }
       case "menu":
-        this.menu.handleKey(key);
+        // The PC's keys for the whole party and for its magic. [FAQ 2.6]
+        if (key === "ALT+Q") this.goQuick(this.combat.combatants.filter((c) => c.home === "party"));
+        else if (key === "ALT+M") {
+          this.quickMagic = !this.quickMagic;
+          this.lines = [plain(this.quickMagic ? "MAGIC ON" : "MAGIC OFF")];
+        } else this.menu.handleKey(key);
         return;
       case "ask":
         // Escape answers NO.
         if (key === "escape") this.question?.hotkey("N");
         else this.question?.handleKey(key);
+        return;
+      case "aim":
+        if (key === "escape") this.leaveAim();
+        else this.aimMenu.handleKey(key);
         return;
       default:
         if (key === "escape") {
@@ -569,17 +800,34 @@ export class CombatScreen implements GameState {
       for (let vx = 0; vx < COMBAT.tilesAcross; vx++) {
         const px = map.x + vx * tile;
         const py = map.y + vy * tile;
-        if (!field.inBounds(x0 + vx, y0 + vy)) screen.fillRect(px, py, tile, tile, C.Black);
-        else if (field.isWall(x0 + vx, y0 + vy)) drawWallTile(screen, px, py, tile);
+        const fx = x0 + vx;
+        const fy = y0 + vy;
+        if (!field.inBounds(fx, fy)) screen.fillRect(px, py, tile, tile, C.Black);
+        else if (field.isWall(fx, fy)) drawWallTile(screen, px, py, tile);
+        else if (this.combat.inCloud({ x: fx, y: fy })) drawCloudTile(screen, px, py, tile);
+      }
+    }
+    // The squares the spell in hand would cover.
+    if (this.spellAim && (this.mode === "aim" || this.mode === "manual") && this.acting) {
+      const kind = this.spellAim.spell.aim.kind;
+      if (kind === "area" || kind === "cloud" || kind === "bolt") {
+        for (const p of covered(this.combat, this.acting, this.spellAim.spell, this.cursor)) {
+          if (!inView(p)) continue;
+          const px = map.x + (p.x - x0) * tile;
+          const py = map.y + (p.y - y0) * tile;
+          for (const [dx, dy] of [[2, 2], [tile - 4, 2], [2, tile - 4], [tile - 4, tile - 4]] as const) {
+            screen.fillRect(px + dx, py + dy, 2, 2, C.White);
+          }
+        }
       }
     }
     // A skull marks the tile of someone going down while that is being told; then the tile is bare. [C64]
-    const fallen = this.mode === "show" ? this.beat?.falls : undefined;
+    const fallen = this.mode === "show" && this.beat?.skull ? this.beat.leaves : undefined;
     if (fallen && inView(fallen)) drawSkullTile(screen, map.x + (fallen.x - x0) * tile, map.y + (fallen.y - y0) * tile);
     const striker = this.mode === "show" && this.beat && this.beat.lines.length > 0 ? this.beat.who : undefined;
     const boxed = this.boxedTile();
     for (const c of this.onMap) {
-      if (!inView(c)) continue;
+      if (!inView(c) || c.blinkedOut) continue;
       const px = map.x + (c.x - x0) * tile;
       const py = map.y + (c.y - y0) * tile;
       this.drawFigure(screen, c, px, py, c === striker);
@@ -636,7 +884,15 @@ export class CombatScreen implements GameState {
 
 /** The command line while a figure moves; halves of a square are dropped. [C64] */
 function moveLine(c: Combatant | undefined): string {
-  return `MOVE/ATTACK, MOVE LEFT = ${Math.floor((c?.moveLeft ?? 0) / 2)}`;
+  const left = c ? Math.min(c.moveLeft, movementOf(c) * 2) : 0;
+  return `MOVE/ATTACK, MOVE LEFT = ${Math.floor(left / 2)}`;
+}
+
+/** A square of stinking cloud: a scatter of green on the floor. Placeholder art. */
+function drawCloudTile(screen: Screen, x: number, y: number, size: number): void {
+  for (let dy = 1; dy < size; dy += 4) {
+    for (let dx = (dy % 8) + 1; dx < size; dx += 6) screen.fillRect(x + dx, y + dy, 2, 2, C.LightGreen);
+  }
 }
 
 /** The direction of a tile next to a figure, or undefined if it is not next to it. */

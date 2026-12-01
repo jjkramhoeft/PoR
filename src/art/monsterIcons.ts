@@ -27,7 +27,14 @@ function icon(weapon: number, head: number, size: IconLook["size"], skin: number
 const ICONS: Readonly<Record<string, MonsterIcon>> = {
   kobold: icon(10, 2, "small", C.Orange, C.Purple, C.Yellow),
   goblin: icon(2, 2, "small", C.LightGreen, C.Brown, C.Red),
+  "kobold-archer": icon(15, 3, "small", C.Orange, C.Purple, C.Yellow),
   orc: icon(4, 4, "large", C.Green, C.Black, C.Grey),
+  hobgoblin: icon(2, 4, "large", C.Orange, C.Red, C.Black),
+  ogre: icon(6, 2, "large", C.Brown, C.Green, C.Black),
+  skeleton: icon(1, 2, "large", C.White, C.LightGrey, C.LightGrey),
+  zombie: icon(0, 2, "large", C.LightGreen, C.Grey, C.Grey),
+  mage: icon(16, 5, "large", C.LightRed, C.Blue, C.Blue),
+  cleric: icon(7, 3, "large", C.LightRed, C.White, C.Yellow),
 };
 
 const UNKNOWN = icon(0, 2, "large", C.Yellow, C.Red, C.Red);

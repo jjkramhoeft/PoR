@@ -140,7 +140,7 @@ describe("the combat screen", () => {
     settle(game);
     expect(screen.waitingFor).toBe("menu");
     expect(screen.actor?.side).toBe("party");
-    expect(screen.commandLine).toBe("MOVE VIEW AIM DONE");
+    expect(screen.commandLine).toBe("MOVE VIEW AIM QUICK DONE");
     game.draw();
   });
 

@@ -1,6 +1,6 @@
 # Architecture
 
-How the browser game is put together, and why. It describes the code as it stands after milestone 4 and the choices already made for what comes next.
+How the browser game is put together, and why. It describes the code as it stands after milestone 5 and the choices already made for what comes next.
 
 ## Stack
 
@@ -27,11 +27,11 @@ TypeScript, built with Vite, tested with Vitest. No runtime dependencies. One `<
 | `src/ui/` | the three layouts, the command line and list menus, text wrapping | 1 |
 | `src/core/` | the state stack (`Game`, `GameState`), key translation, the random-number generator | 1 |
 | `src/world/` | areas with walls on the edges of squares, the area builder, movement, the clock, the first-person view, wall patterns, the area view | 2 |
-| `src/rules/` | ability scores, races, classes, the character, rolling one up; dice, weapons and armour, monsters, the attack rules | 3, 4 |
-| `src/combat/` | the battlefield, the combatants, the fight engine, laying a fight out, the monsters' stand-in behaviour | 4 |
+| `src/rules/` | ability scores, races, classes, the character, rolling one up; dice, weapons and armour, monsters, the attack rules; spells, saving throws, turning undead | 3, 4, 5 |
+| `src/combat/` | the battlefield, the combatants, the fight engine, laying a fight out; spell areas, spell effects, the computer's play | 4, 5 |
 | `src/party/` | the roster of saved characters, the party picked from it, the session shared by the screens | 3 |
 | `src/art/` | portraits and combat icons, the default look of a new character, the monsters' figures | 3, 4 |
-| `src/states/` | the screens: title, exploration, creation, sheet, icon editor, party menu, combat, the screen after a fight, and the font demo | 1-4 |
+| `src/states/` | the screens: title, exploration, creation, sheet, icon editor, party menu, combat, the screen after a fight, a list picker, and the font demo | 1-5 |
 | `src/demo/` | placeholder content: a test area, a ready-made party, the practice fight, stand-in art | until 10 |
 
 Tests sit beside the code they test.
@@ -88,24 +88,26 @@ Explore ⇄ Wilderness
 
 ## Combat
 
-Built in milestone 4: turn order, movement, melee and going down. Missiles, spells, morale, fleeing and the computer's choices come with milestone 5.
+Built in milestones 4 and 5: turn order, movement, melee and going down; then missiles, spells, turning undead, morale, fleeing and the computer's choices.
 
 - **Rules** (`rules/attack.ts`, `rules/dice.ts`) are functions of numbers and dice: whether a roll hits, initiative, surprise, attacks in a round, whether a blow lands on the back, the backstab multiplier, the experience bonus.
-- **Gear** (`rules/items.ts`) is a table of melee weapons and armour and a `gear` field on the character: one weapon, one armour, a shield. It stands in for the item list, which comes with treasure and shops. Armour class, damage and movement on the sheet are worked out from it.
-- **Monsters** (`rules/monsters.ts`) are rows with the figures in play. Three kinds are filled in for the practice fights.
+- **Gear** (`rules/items.ts`) is a table of melee weapons, missile weapons and armour and a `gear` field on the character: a hand weapon, something to shoot with its ammunition, one armour, a shield. It stands in for the item list, which comes with treasure and shops. Armour class, damage and movement on the sheet are worked out from it.
+- **Monsters** (`rules/monsters.ts`) are rows with the figures in play, what kind of creature each is, its saving throws and any spells. Ten kinds are filled in for the practice fights.
+- **Spells** (`rules/spells.ts`) are rows too: class, level, range, what it is aimed at, duration, casting time, how keen the computer is on it, and an `effect` key. What an effect does in a fight is one `switch` in `combat/magic.ts`. A character has `memorised` (one entry per casting) and, for magic-users, a `book`.
+- **Effects**: magic at work on a combatant is a list of `{ kind, rounds, level }`. The rules ask `has(c, "bless")` where it matters (to hit, armour class, saving throws, movement). At the end of a fight what is left goes to the character's `effects`, in minutes.
+- **Saving throws** (`rules/saves.ts`) and **turning** (`rules/turning.ts`) are the FAQ's tables.
+- **Areas** (`combat/area.ts`): the blobs of 3, 5 and 7 squares, the 2x2 cloud and the lightning bolt's path with its reflection, as lists of squares.
 - **`Battlefield`** (`combat/battlefield.ts`) is a grid of floor and wall tiles, 50 by 25, with the eight directions, distance with diagonals at one and a half, and line of sight by a line walk.
 - **`Combatant`** (`combat/combatant.ts`) is one figure in a fight, made from a character or a monster, with its numbers worked out once at the start.
-- **`Combat`** (`combat/combat.ts`) is the engine. `next()` picks who acts, starting and ending rounds as needed; `step`, `attack`, `guard`, `delay`, `quit` and `bandage` are the commands; `settle()` writes hit points, condition and experience back to the characters. It draws nothing: what happened comes out as a list of events (`drain()`). The dice are the one seeded generator, so a fight replays exactly, and the tests script the rolls.
+- **`Combat`** (`combat/combat.ts`) is the engine. `next()` picks who acts, starting and ending rounds as needed; `step`, `attack`, `shoot`, `cast`, `turnUndead`, `flee`, `guard`, `delay`, `quit` and `bandage` are the commands; `settle()` writes hit points, condition, spells, lasting magic and experience back to the characters. A spell with a casting time is held in `casting` and let off by `next()` when the caster's lowered initiative comes up. It draws nothing: what happened comes out as a list of events (`drain()`). The dice are the one seeded generator, so a fight replays exactly, and the tests script the rolls.
 - **Laying out** (`combat/setup.ts`): `fieldFromArea` makes the battlefield from the map around the party, five tiles to a map square with the wall line on its north and west edge; `setUpFight` stands the party in ranks of three and the monsters in front of it.
-- **Monsters' turns** (`combat/monsterTurn.ts`) are a stand-in: walk at the nearest enemy and attack. One call is one step or one attack, so the screen can show them singly.
+- **The computer's play** (`combat/ai.ts`) runs every monster and any character on `QUICK`: morale, turning, a spell by AI priority, then strike, shoot, walk (cheapest path over free squares) or guard. One call is one step, blow or spell, so the screen can show them singly.
 - **`CombatScreen`** (`states/combat.ts`) takes the player's commands, runs the monsters and tells the events as "beats": a block of message lines shown for a time that the `SPEED` setting scales, skipped by any key. It follows the acting figure with the 7x7 window.
 - **The practice fight** (`demo/testFight.ts`) is how a fight is reached until events exist: from the title on an open field, or with `F` in the test area on a battlefield made from the map. It heals the party first and lends gear to characters who have none.
 
 ## Planned
 
 Decisions taken for the milestones ahead. Each becomes a section above once built.
-
-**Combat complete (5).** Tiles get a "blocks sight" of their own where it differs from "blocks movement". Area effects as tile masks over the battlefield. The computer's choices replace `combat/monsterTurn.ts` and also drive `QUICK`. Morale, surrender and fleeing add ways for a combatant to leave the fight other than going down.
 
 **Camp and saving (6).** A saved game is one JSON document: the party, the clock, the position and the flags and counters of every area. Ten slots in the browser's storage, with export and import as a file.
 

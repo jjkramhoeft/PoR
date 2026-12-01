@@ -19,7 +19,7 @@ Needs Node.js. From the project root:
 
 Characters you create are kept in the browser's local storage. `PARTY AND CHARACTERS` on the start screen rolls them up and picks the party. A new character is saved first and joins the party through `ADD CHARACTER TO PARTY`, as in the C64 game.
 
-`PRACTICE FIGHT` on the start screen, or `F` while walking the test area, puts the party (or a ready-made one) against a band of monsters. It stands in for real encounters until milestone 7: the party is healed first and lent weapons and armour, and Escape on the combat menu leaves the fight.
+`PRACTICE FIGHT` on the start screen, or `F` while walking the test area, puts the party (or a ready-made one) against a band of monsters. It stands in for real encounters until milestone 7: the party is healed first and lent weapons, armour and spells, and Escape on the combat menu leaves the fight. In a fight, `QUICK` lets the computer play a character, Alt-Q the whole party and Space takes it back; Alt-M lets characters on `QUICK` cast spells.
 
 ## Milestones
 
@@ -29,7 +29,7 @@ Each milestone is committed as `milestoneN`. Milestones 1 to 9 build the engine 
 2. [x] **Exploration**: first-person grid movement on one hand-made 16x16 test area, edge-based walls and doors, clock, search toggle, overhead area view.
 3. [x] **Characters**: creation in the C64 order (race, gender, roll, class, alignment, name), character sheet, portrait and combat-icon editors, party menu.
 4. [x] **Combat core**: initiative, movement, melee, facing and rear attacks, guard and delay, dying and bandaging, experience screen.
-5. [ ] **Combat complete**: ranged attacks, spells and area templates, morale, fleeing, quick (computer) control, monster AI.
+5. [x] **Combat complete**: ranged attacks, spells and area templates, morale, fleeing, quick (computer) control, monster AI.
 6. [ ] **Camp and magic**: rest, memorise, scribe, natural healing, interrupted rest, save and load.
 7. [ ] **Events and encounters**: declarative event scripts, encounter menu, parlay, treasure screen, journal overlay.
 8. [ ] **Town services**: commission ledger and clerk, shops, temple, training hall, inn, tavern, hirelings.

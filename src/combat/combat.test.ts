@@ -17,7 +17,7 @@ import { MONSTERS, type MonsterId } from "../rules/monsters";
 import { adjacent, directionTo, distance, fieldFromText } from "./battlefield";
 import { type CombatEvent, Combat, type CombatOptions } from "./combat";
 import { type Combatant, fromCharacter, fromMonster } from "./combatant";
-import { monsterTurn } from "./monsterTurn";
+import { computerTurn as monsterTurn } from "./ai";
 
 /** Dice that come up as told; once the script runs out they fall back to a seeded generator. */
 class Scripted extends Rng {

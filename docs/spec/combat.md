@@ -1,6 +1,8 @@
 # Combat
 
-Milestones 4 (core) and 5 (complete). The core is built in `src/combat/`, `src/rules/attack.ts` and `src/states/combat.ts`: turn order, movement, melee, attacks from behind, guard and delay, going down and bandaging, the experience screen. Sections marked "milestone 5" are not built yet.
+Milestones 4 (core) and 5 (complete). Both are built, in `src/combat/`, `src/rules/` and `src/states/combat.ts`: turn order, movement, melee, attacks from behind, guard and delay, going down and bandaging, the experience screen (4); missiles, spells and their areas, turning undead, morale, fleeing and the computer's play for monsters and for characters on `QUICK` (5).
+
+Nothing of milestone 5 has been seen on the C64 yet: no spell has been cast there, no missile shot and no monster turned. Its rules are the FAQ's and its words the PC game's, in capitals, until the C64 shows otherwise (see [../open-questions.md](../open-questions.md)).
 
 The rules are in `reference/faq/mechanics.md` sections 7.2 and 7.8 to 7.14, taken from the PC game's code. The C64 facts come from one goblin fight in the Slums, played on 2026-12-01 from save state `11b-slums-goblins` to the treasure screen (save states 17 to 23). Hit points were changed in memory to get through it, so nothing here rests on who won. Read the FAQ section named in the brackets before coding a rule.
 
@@ -15,7 +17,7 @@ Layout: see [screens.md](screens.md). Captures: `combat-goblins-start.png`, `com
 - The info panel shows, on every other row from row 2: the name, `HIT POINTS n`, `AC n` and the readied weapon. An unarmed character has no weapon line. The goblins' `SHORT SWORD` showed only after their first turn. `[C64]`
 - Player names are cyan and monster names yellow; everything else in the panel is green. The hit-point figure alone turns yellow below the maximum. `[C64]` A charmed monster's name is blue. `[FAQ 7.4]`
 - Messages use rows 10 to 17 of the panel, one short line per row. `[C64]`
-- There is no status line. `MOVE/ATTACK, MOVE LEFT = n` is written on the command line. `[C64]` `RANGE = n` while aiming with a missile weapon is `[DOS]` until seen.
+- There is no status line. `MOVE/ATTACK, MOVE LEFT = n` is written on the command line. `[C64]` `RANGE = n` while aiming with a missile weapon is `[DOS]` until seen; the remake writes it on the panel's first message row while a character with a missile weapon, or a spell in hand, aims at another square. `[Decision]`
 - A monster's turn looks the same: the view centres on it, the panel shows its figures, and the command line counts its movement down and then reads `GUARDING` if it ends on guard. `[C64]`
 
 ## Setting up a fight
@@ -55,10 +57,10 @@ Commands on a turn. The C64 menu for the unequipped test party read `MOVE VIEW A
 | `MOVE` | moves, and attacks by moving into an enemy |
 | `VIEW` | opens the character sheet without its portrait, on the combat screen's dark grey, with `VIEW: EXIT` `[C64]` |
 | `AIM` | picks a target (below). Also the way to look around the battlefield |
-| `USE` | uses a readied item. Milestone 5 |
-| `CAST` | casts a memorised spell. Milestone 5 |
-| `TURN` | turns undead (clerics). Milestone 5 |
-| `QUICK` | hands this character to the computer. Milestone 5 |
+| `USE` | uses a readied item. Comes with the item list (milestone 8) |
+| `CAST` | casts a memorised spell (below). Shown only to a character with a spell in memory that can be cast now |
+| `TURN` | turns undead. Shown only to a cleric who has not turned in this fight |
+| `QUICK` | hands this character to the computer (below) |
 | `DONE` | ends the turn: `GUARD DELAY QUIT BANDAGE SPEED EXIT` |
 
 - `DELAY` moves the character to the end of the round by setting its initiative to 1. `[FAQ 7.11.3]`, seen `[C64]`. The manual says it lowers initiative by 1.
@@ -76,7 +78,7 @@ Commands on a turn. The C64 menu for the unequipped test party read `MOVE VIEW A
 - `NEXT` and `PREV` go through everyone else on the field, friend and foe, nearest first, and the aimer itself last. Those who have gone down are not offered.
 - The box moves to the target, the view centres on it and the panel shows its name, hit points, armour class and weapon.
 - `MANUAL` puts `PRESS BUTTON TO TARGET` on the command line and moves the box a tile at a time. The panel shows whoever is under it, or nothing.
-- `TARGET` on an adjacent enemy makes a melee attack and ends the turn.
+- `TARGET` on an adjacent enemy makes a melee attack and ends the turn. On an enemy further off it shoots, if the character has a missile weapon and the shot is allowed. With a spell in hand it casts the spell at the figure or square. `[FAQ 7.8.1]`, `[Decision]` for the menu
 - `RETURN` in `MANUAL` on a goblin out of reach asked `TARGET: NO`. The remake goes back to the aim menu instead. `[Decision]`
 
 ## Movement
@@ -94,9 +96,10 @@ Commands on a turn. The C64 menu for the unequipped test party read `MOVE VIEW A
 
 ### Fleeing
 
-Milestone 5.
-
 - Leaving by the battlefield's edge always works if no enemy has line of sight. Otherwise it is certain if the character is faster than every enemy, 50% if it ties the fastest, impossible if any enemy is faster. `[FAQ 7.10]`
+- A step off the edge asks `FLEE: YES NO`, with `NO` first. Success says `GOT AWAY`; failure says `ESCAPE IS BLOCKED` and ends the turn. The words are the PC game's (`Flee:`, `Got Away`, `Escape is blocked`); that the question is asked at the edge is a `[Decision]`.
+- The fight ends as soon as nobody of the party is left standing on the field. If someone got away, the party has fled: no experience, and the screen goes back to where the party was. `[Decision]` for the missing screen
+- Enemies that are helpless neither see nor chase. `[Decision]`
 - `FLEE` on the encounter menu compares the slowest party member with a movement figure set for the monster; equal or better escapes, with no roll. `[FAQ 7.10]`
 - A party that flees loses for good every member left unconscious or dead. `[FAQ 7.2]`
 
@@ -127,7 +130,7 @@ Each message is a block in the panel from row 10, one part per row. Names take t
 | Miss | `OSWIN` / `ATTACKS` / `GOBLIN GUARD` / `AND MISSES...` |
 | Brought to exactly 0 | two more rows: `GOBLIN GUARD` / `GOES DOWN` |
 | Brought below 0 | three more rows: `TORG` / `GOES DOWN` / `AND IS DYING` |
-| Monster gives up | `GOBLIN GUARD` / `SURRENDERS` (milestone 5) |
+| Monster gives up | `GOBLIN GUARD` / `SURRENDERS` |
 
 - While a fall is told, the tile of the one who fell shows a dark red skull and crossed bones. Afterwards the tile is bare floor: nothing is left of a figure that went down, friend or foe. `[C64]`
 - The PC game's other wordings are `-Backstabs-`, `(from behind)`, `slays helpless ... with one cruel blow`, `is killed`, `sweeps`. `[FAQ]` code walk-through. The remake uses them in capitals until they are seen on the C64. `[Decision]`
@@ -142,10 +145,11 @@ A thief in no armour heavier than leather, with a club, dagger or one-handed swo
 
 ### Missiles
 
-Milestone 5.
-
-- A bow, crossbow or sling cannot be used with an enemy adjacent, and needs a target the attacker can see. `[FAQ 7.8.1]`
-- Bows fire twice a round. `[Manual]`
+- A bow, crossbow or sling cannot be used with an enemy adjacent, and needs a target the attacker can see. `[FAQ 7.8.1]` Darts and javelins are thrown and can be used at any time.
+- Bows fire twice a round, darts three times; the rate, the range bands and the damage of each: `[FAQ 9.2.1]`. An attack looses every missile left this round at the one target, until it falls, and ends the turn.
+- THAC0 for a shot is the class figure, with dexterity's "React/Miss" for launchers and javelins instead of strength, 2 worse at medium range and 5 at long. `[FAQ 7.8.1]`, `[FAQ 7.5.4]` Strength adds nothing to the damage.
+- Skeletons take half from arrows, quarrels and darts as from edged weapons, full from sling stones. `[FAQ 10.2]`
+- Until the item list exists (milestone 8) a character keeps a hand weapon and a missile weapon both at hand, and the right one is used: readying is free in a fight anyway. `[Decision]`, `[FAQ 7.11.3]` Ammunition is counted.
 - Distance is counted with diagonals at 1.5: 12 west and 5 south is 14. `[FAQ 2.6]`
 - Friends in the line of fire do not get in the way. `[FAQ 7.8.1]`
 
@@ -176,27 +180,43 @@ Milestone 5.
 
 ## Spells in combat
 
-Milestone 5. A spell takes a number of initiative segments equal to its tabletop casting time divided by 3, rounded down, so most go off at once. A caster who takes any damage before the spell goes off loses it. `[FAQ 7.11.3]`, `[FAQ 8.1]` Spells themselves are in [camp-and-magic.md](camp-and-magic.md). Area spells and missiles use the same targeting cursor. `[DOS]` `045`, `143`
+A spell takes a number of initiative segments equal to its tabletop casting time divided by 3, rounded down, so most go off at once. A caster who takes any damage before the spell goes off loses it. `[FAQ 7.11.3]`, `[FAQ 8.1]` Spells themselves are in [camp-and-magic.md](camp-and-magic.md). Area spells and missiles use the same targeting cursor. `[DOS]` `045`, `143`
+
+- `CAST` opens a list of the spells in memory, each named once with the number held, and `CAST EXIT`. The list is a full screen on the combat screen's dark grey, like `VIEW`. `[Decision]`; the C64's has not been seen.
+- A spell on the caster or on everyone is cast at once. Any other is aimed with the `AIM` menu: `TARGET` shows while the figure or square under the box is in range and in sight. The squares an area spell would cover are marked on the map. `[Decision]`
+- A spell for several targets (Hold Person) takes them one `TARGET` at a time; `EXIT` casts it at those picked so far. Picking one twice says `ALREADY BEEN TARGETED`. `[FAQ]` code walk-through for the words
+- Leaving the aim menu with nothing picked keeps the spell.
+- A delayed spell says `BEGINS CASTING`; the caster's initiative drops by the delay (not below 1) and the spell goes off when its turn comes round again. Going off, it says `CASTS A SPELL`, `SPELL:` and the name. Hurt in between, the caster `LOSES THE SPELL` (our wording). `[FAQ 7.11.3]`, `[FAQ]` code walk-through
+- Results are told as `IS HIT FOR n POINTS OF DAMAGE`, `FALLS ASLEEP`, `IS HELD`, `IS CHARMED`, `IS UNAFFECTED`, `STARTS TO COUGH`, `CHOKES AND GAGS FROM NAUSEA`. `[FAQ]` code walk-through
+- The silenced and those coughing in a Stinking Cloud cannot cast. `[FAQ 8.2.2]`, `[FAQ 8.3.2]`
+- Every spell of levels 1 to 3 that can be cast in a fight is built (`src/combat/magic.ts`), with these gaps: Slow Poison does nothing until poison exists; Mirror Image only draws off spells aimed at the caster, as in the PC game without its patch `[FAQ 7.8.3]`; Detect Magic and Friends only matter outside a fight.
+- A charmed creature fights for the other side under the computer; a blow from its own side frees it. Charmed monsters still standing when the fight ends count for nothing. A charm on a party member ends when no monster is left. `[FAQ 7.2]`, the last `[Decision]`
+- Magic that outlasts the fight (Shield, Bless, Enlarge and the like) stays on the character with its minutes left. `[Decision]`
 
 ## Turning undead
 
-Milestone 5. Once per fight, with line of sight. Roll 1d20 against the table for the cleric's level and the undead's type; on success 1d12 undead are turned, weakest first. `T` turns without a roll, `D` destroys. Turned undead flee. `[FAQ 7.12]`
+Once per fight, with line of sight. Roll 1d20 against the table for the cleric's level and the undead's type; on success 1d12 undead are turned, weakest first. `T` turns without a roll, `D` destroys. Turned undead flee. `[FAQ 7.12]` The words are `TURNS UNDEAD...`, then `IS TURNED` or `IS DESTROYED` for each, or `NOTHING HAPPENS...`. `[FAQ]` code walk-through
 
 ## Morale
 
-Milestone 5. Player characters never check morale. Each monster group and each NPC has a morale rating from 0 to 100. Between rounds, a hostile group that has lost that percentage of its starting total hit points breaks; an NPC ally breaks on losing that share of its own. There is no dice roll. Bless adds 5, Curse takes 5, a charmed creature is at 100. `[FAQ 7.13]`
+Player characters never check morale. Each monster group and each NPC has a morale rating from 0 to 100. Between rounds, a hostile group that has lost that percentage of its starting total hit points breaks; an NPC ally breaks on losing that share of its own. There is no dice roll. Bless adds 5, Curse takes 5, a charmed creature is at 100. `[FAQ 7.13]`
 
 A creature that breaks either runs for the edge at full speed or surrenders. Only hostile monsters with intelligence 6 or more surrender. Monsters that got away give no experience or treasure; those that surrendered do. `[FAQ 7.13]` Seen: four goblin guards at 1 hit point each surrendered one after another with `SURRENDERS` and left the field. `[C64]`
 
+- The FAQ says the choice between running and giving up "depends on mobility". The remake's rule: a monster that is faster than everyone in the party still on their feet runs (`FLEES IN PANIC`); any other gives up if it has the wits, and runs if it has not. `[Decision]`
+- A fight is given its monsters' morale when it is set up; without one they fight to the end. The practice fights use 50. `[Decision]`
+- Whoever runs away gets no free blows at those passing, and takes none for leaving an enemy's side from enemies that are themselves running. `[Decision]`
+
 ## Computer control
 
-Milestone 5.
-
-- `QUICK` hands one character to the computer. `[C64]` Alt-Q does it for the whole party and Space takes control back on the PC. `[FAQ 2.6]` The remake needs its own keys for both. `[Decision]`
+- `QUICK` hands one character to the computer. `[C64]` Alt-Q does it for the whole party and Space takes control back on the PC. `[FAQ 2.6]` The remake uses the same keys: Alt-Q on the combat menu, Space while the computer is playing. Alt-M switches the party's magic on and off (`MAGIC ON`, `MAGIC OFF`); it starts off. `[Decision]`, the C64's keys are not known
 - A computer-run character with a readied bow shoots until engaged, then fights hand to hand; others charge. It uses readied magic items. With magic switched on it casts, but cancels area spells that would catch friends. It never guards or backstabs. `[Manual]` On the C64 a character on `QUICK` ended a turn with `GUARDING`.
 - Monsters and NPCs choose spells by an "AI priority" per spell, 0 to 7. `[FAQ 8.1]`
-- How the computer acts is in the "Combat AI" routines of `reference/faq/executable.md` (action control, spell and item choice, morale). Read them before milestone 5; where they do not settle the behaviour, design it and mark it `[Decision]`.
-- Until then a monster walks at the nearest enemy and attacks it, and guards when it cannot get closer (`src/combat/monsterTurn.ts`). `[Decision]`
+- The order of a computer turn is the PC game's: check morale; use an item (not built, milestone 8); let a spell begun earlier go off; turn undead if there are any to turn; pick a spell; attack, move or guard. `[FAQ]` code walk-through, "Combat AI"
+- Picking a spell: roll 1d7 for the lowest AI priority to consider, look at four spells from memory chosen at random, and from priority 7 down cast the first for which a target is found. `[FAQ 8.1]`, code walk-through
+- Targets for spells: never an area that catches its own side; at least one enemy in a Stinking Cloud and three in a Fireball `[FAQ 8.3.2]`, `[FAQ 8.3.3]`; healing goes to itself below half its hit points, otherwise to whoever has fewest `[FAQ]` code walk-through. Otherwise the nearest enemy the spell can do something to. `[Decision]`
+- A turn with nothing left to do ends on guard, unless the figure carries something to shoot with. `[FAQ]` code walk-through, "Combat AI finish round"
+- The walk-through does not say whom the computer attacks or how it walks. The remake: it strikes someone alongside (a helpless one first, then the weakest); with a missile weapon and nobody alongside it shoots the nearest enemy it can; otherwise it walks the shortest way round walls and figures to the nearest enemy it can reach, keeping out of a stinking cloud if it can. `[Decision]` (`src/combat/ai.ts`)
 
 ## After the fight
 
@@ -220,4 +240,7 @@ Until events bring encounters, a fight is reached from the title screen (`PRACTI
 - The party is healed before the fight and after one it lost. Experience won is kept.
 - A character with nothing readied is lent a weapon and armour for its class for the fight, since there are no shops yet.
 - Escape on the combat menu walks away from the fight with nothing changed.
-- The monsters are a band of kobolds, goblin guards or orcs.
+- A spell-caster with nothing in memory is lent spells: Sleep and Magic Missile, Cure Light Wounds and Bless.
+- Characters are also lent bows, slings or darts by class.
+- The monsters are a band picked by the dice: kobolds with archers, goblin guards, orcs, skeletons and zombies, hobgoblins with a magic-user, or an ogre with goblins. Their morale is 50.
+- Nobody is lost for good by running from a practice fight.

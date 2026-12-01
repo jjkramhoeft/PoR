@@ -24,6 +24,9 @@ export class AfterCombat implements GameState {
     if (result === "won") {
       this.title = "";
       this.lines = ["THE PARTY HAS WON !", "", `EACH SHARE IS ${award.share}`, "EXPERIENCE POINTS"];
+    } else if (result === "fled") {
+      this.title = "";
+      this.lines = ["THE PARTY HAS FLED"];
     } else {
       this.title = "THE END!";
       this.lines = wrapText("THE MONSTERS REJOICE FOR THE PARTY HAS BEEN DESTROYED", FULLSCREEN.text.cols - 4);
@@ -43,7 +46,7 @@ export class AfterCombat implements GameState {
     drawFrame(screen, FULLSCREEN.lines);
     if (this.title) screen.textCentre(1, this.title, C.White);
     // The won screen starts on row 6. [C64] The lost one is laid out as on DOS.
-    const top = this.result === "won" ? 6 : 4;
+    const top = this.result === "lost" ? 4 : 6;
     this.lines.forEach((line, i) => screen.text(1, top + i, line, C.Green));
     screen.fillRect(0, MENU_ROW * 8, 320, 8, C.Black);
     screen.text(0, MENU_ROW, "PRESS <RETURN> OR BUTTON TO CONTINUE", C.White);

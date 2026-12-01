@@ -5,8 +5,22 @@ import { type AlignmentId, CLASSES, type ClassId, classLabel } from "./classes";
 import { diceText } from "./dice";
 import { ARMOURS, BASE_MOVEMENT, FISTS, type Gear, WEAPONS, type WeaponDef } from "./items";
 import { type Gender, RACES, type RaceId } from "./races";
+import type { SpellId } from "./spells";
 
-export type Status = "okay" | "unconscious" | "dying" | "dead";
+export type Status = "okay" | "unconscious" | "dying" | "dead" | "gone";
+
+/**
+ * Magic at work on a character outside a fight: what it is, how many game
+ * minutes are left of it and the level it was cast at. In a fight these
+ * become the combatant's effects and are written back afterwards.
+ */
+export interface LastingEffect {
+  kind: string;
+  minutes: number;
+  level: number;
+  /** A number the effect carries, such as the strength Enlarge gives. */
+  n?: number;
+}
 
 /** Longest name the game accepts. [C64] */
 export const NAME_MAX = 15;
@@ -38,6 +52,12 @@ export interface Character {
   icon: IconLook;
   /** Readied weapon, armour and shield. A new character has none. */
   gear?: Gear;
+  /** A magic-user's spell book. Left out, it holds the four spells every magic-user starts with. */
+  book?: SpellId[];
+  /** The spells in memory, ready to cast; one entry per casting. */
+  memorised?: SpellId[];
+  /** Magic that is still at work. */
+  effects?: LastingEffect[];
 }
 
 export function hasClass(ch: Character, id: ClassId): boolean {
@@ -136,4 +156,9 @@ export function hitPointBonus(con: number, classId: ClassId): number {
 /** The word on the sheet's last line. */
 export function statusText(ch: Character): string {
   return ch.status === "okay" ? "OK" : ch.status.toUpperCase();
+}
+
+/** A kind of magic at work on the character, if it is. */
+export function effectOf(ch: Character, kind: string): LastingEffect | undefined {
+  return ch.effects?.find((e) => e.kind === kind);
 }

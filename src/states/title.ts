@@ -61,7 +61,7 @@ export class TitleState implements GameState {
     screen.clear(FULLSCREEN.background);
     drawFrame(screen, FULLSCREEN.lines);
     screen.textCentre(4, "ENGINE SHELL", C.White);
-    screen.textCentre(6, "MILESTONE 4", C.Cyan);
+    screen.textCentre(6, "MILESTONE 5", C.Cyan);
     screen.textCentre(7, "THE GAME HAS NO NAME YET", C.Green);
     this.menu.draw(screen, MENU_COL, MENU_ROW);
     screen.textCentre(20, "CURSOR KEYS AND RETURN, OR CLICK", C.Green);
