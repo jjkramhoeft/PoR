@@ -1,0 +1,70 @@
+{
+  "01-ssi-title": {
+    "note": "SSI title screen (boot past Nostalgia intro + notes). SPACE for credits.",
+    "saved": "2026-12-01 17:56"
+  },
+  "02-credits-menu": {
+    "note": "Credits with PLAY GAME / DEMO menu. P to play.",
+    "saved": "2026-12-01 17:57"
+  },
+  "03-codewheel-prompt": {
+    "note": "Code wheel prompt right after PLAY GAME (ENTER on credits).",
+    "saved": "2026-12-01 17:57"
+  },
+  "04-party-menu": {
+    "note": "Party creation menu (empty party) after code wheel answered.",
+    "saved": "2026-12-01 18:00"
+  },
+  "05-party-ready": {
+    "note": "Party of 6 with distinct portraits and icons (Brand F, Miro C, Ilsa MU, Fenn T, Torg F, Oswin C), level 1, party menu. Characters also on por-saves.d64.",
+    "saved": "2026-12-01 19:54"
+  },
+  "06-rolf-tour-start": {
+    "note": "First in-game screen: Rolf greets the party at the docks, start of the city tour.",
+    "saved": "2026-12-01 19:56"
+  },
+  "07-phlan-on-your-own": {
+    "note": "Tour ended, adventure menu (MOVE VIEW CAST AREA ENCAMP SEARCH LOOK) in civilised Phlan at 0,4 facing W.",
+    "saved": "2026-12-01 20:01"
+  },
+  "08-city-hall-inside": {
+    "note": "Just inside City Hall at 4,4 facing S (guarded door ahead). Current party.",
+    "saved": "2026-12-01 20:13"
+  },
+  "09-council-clerk": {
+    "note": "Council clerk's office (east of 4,5): commission dialogue starts. Current party.",
+    "saved": "2026-12-01 20:13"
+  },
+  "10-commissions-given": {
+    "note": "Clerk listed commissions (Slums, Sokal Keep, books). Party in clerk office, MOVE mode. Current party.",
+    "saved": "2026-12-01 20:17"
+  },
+  "11-slums-entered": {
+    "note": "Entered the Slums at 15,4 facing W after getting the commissions. Current party.",
+    "saved": "2026-12-01 20:17"
+  },
+  "11b-slums-goblins": {
+    "note": "Current party, Slums 11,2 facing W: goblins (\"seedy-looking goblins\", COMBAT WAIT FLEE ADVANCE) on the walk from 15,4 to the locked door; seems tied to game time. The party is unequipped (AC 10, no spell memorised): fighting here on QUICK lost the party. Equip, memorise Sleep and rest in Phlan first, or avoid.",
+    "saved": "2026-12-01 20:21"
+  },
+  "12-slums-locked-door": {
+    "note": "Slums 9,2 facing W: locked door prompt (BASH PICKLOCK QUIT). (OLDER party with default looks; the current party meets goblins at 11,2 first, see 11b)",
+    "saved": "2026-12-01 18:27"
+  },
+  "13-slums-rope-guild": {
+    "note": "Slums 6,10 facing S, just north of the old Rope Guild entry. (OLDER party with default looks; the current party meets goblins at 11,2 first, see 11b)",
+    "saved": "2026-12-01 18:28"
+  },
+  "14-first-encounter-orcs": {
+    "note": "Rope Guild: 'You bump into some orcs' (COMBAT WAIT FLEE PARLAY). (OLDER party with default looks; the current party meets goblins at 11,2 first, see 11b)",
+    "saved": "2026-12-01 18:29"
+  },
+  "15-portrait-editor": {
+    "note": "Portrait editor (CHANGE: HEAD BODY KEEP) for throwaway human fighter TEST, created from 05. Uses the older party; for editor tests only.",
+    "saved": "2026-12-01 19:09"
+  },
+  "16-icon-editor": {
+    "note": "Combat icon editor (ICON: PARTS COLOR SIZE EXIT) for throwaway character TEST. Uses the older party; for editor tests only.",
+    "saved": "2026-12-01 19:11"
+  }
+}

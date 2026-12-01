@@ -1,0 +1,16 @@
+# Copyrighted SSI/TSR material: kept locally, not published
+c64-emulator/*.crt
+c64-emulator/*.nfo
+c64-emulator/snapshots/*.vsf
+resources/pool_radiance_journal.pdf
+resources/pool_radiance_journal/
+
+# VICE emulator binaries (download separately, see readme.md)
+c64-emulator/GTK3VICE-3.9-win64/
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
