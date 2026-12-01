@@ -1,10 +1,11 @@
 import type { Game, GameState, Pointer } from "../core/game";
 import { Rng } from "../core/rng";
-import { DEMO_PARTY } from "../demo/party";
+import { demoParty } from "../demo/party";
 import { buildTestArea } from "../demo/testArea";
 import { drawFrame } from "../gfx/frame";
 import { C } from "../gfx/palette";
 import type { Screen } from "../gfx/screen";
+import { type Character, armourClass, hasClass, isCaster } from "../rules/character";
 import { EXPLORE, MENU_ROW } from "../ui/layout";
 import { MenuBar } from "../ui/menu";
 import { TextPager } from "../ui/text";
@@ -14,7 +15,7 @@ import { GameClock, SEARCH_MINUTES, STEP_MINUTES } from "../world/clock";
 import { stepForward, turnAround, turnLeft, turnRight } from "../world/movement";
 import { drawView3d } from "../world/view3d";
 import { TEST_WALLS, WALL_SETS } from "../world/walls";
-import { SheetDemo } from "./sheetDemo";
+import { CharacterSheet } from "./sheet";
 
 const INTRO =
   "THIS IS A TEST AREA FOR WALKING AROUND: A STREET, A SQUARE, A BRICK HALL, " +
@@ -45,6 +46,8 @@ const MOVE_KEYS: Readonly<Record<string, Move>> = {
 
 export interface ExploreOptions {
   area?: AreaData;
+  /** The characters who walk the area. Without one, a ready-made party of six. */
+  party?: readonly Character[];
   /** Decides the dice rolls; pass a seeded one to replay a walk in a test. */
   rng?: Rng;
 }
@@ -61,6 +64,7 @@ export class Explore implements GameState {
   private member = 0;
   private blinkMs = 0;
   private readonly rng: Rng;
+  private readonly party: readonly Character[];
   private readonly pager = new TextPager(EXPLORE.text.cols, EXPLORE.text.rows);
   private readonly menu: MenuBar;
   /** A question that has to be answered before anything else, such as what to do about a locked door. */
@@ -73,6 +77,7 @@ export class Explore implements GameState {
     this.area = new Area(options.area ?? buildTestArea());
     this.pos = { ...this.area.data.start };
     this.rng = options.rng ?? new Rng(Date.now());
+    this.party = options.party && options.party.length > 0 ? options.party : demoParty();
     const later = (what: string) => () => this.pager.set(`${what} COMES WITH A LATER MILESTONE.`);
     this.menu = new MenuBar([
       {
@@ -82,8 +87,8 @@ export class Explore implements GameState {
           this.pager.set("");
         },
       },
-      { label: "VIEW", action: () => this.game.push(new SheetDemo(this.game, DEMO_PARTY[this.member]!)) },
-      { label: "CAST", visible: () => DEMO_PARTY[this.member]!.caster, action: later("CASTING") },
+      { label: "VIEW", action: () => this.game.push(new CharacterSheet(this.game, this.party[this.member]!)) },
+      { label: "CAST", visible: () => isCaster(this.party[this.member]!), action: later("CASTING") },
       { label: "AREA", action: () => this.toggleOverhead() },
       { label: "ENCAMP", action: later("CAMPING") },
       {
@@ -174,7 +179,7 @@ export class Explore implements GameState {
       { label: "BASH", action: attempt(BASH_CHANCE, "THE DOOR BURSTS OPEN.", "THE DOOR HOLDS.") },
       {
         label: "PICKLOCK",
-        visible: () => DEMO_PARTY.some((ch) => ch.classes.includes("THIEF")),
+        visible: () => this.party.some((ch) => hasClass(ch, "thief")),
         action: attempt(PICK_CHANCE, "THE LOCK CLICKS OPEN.", "THE LOCK RESISTS."),
       },
       { label: "QUIT", action: () => this.dismissPrompt() },
@@ -205,8 +210,8 @@ export class Explore implements GameState {
       return;
     }
     if (key === "escape") this.game.pop();
-    else if (key === "up") this.member = (this.member + DEMO_PARTY.length - 1) % DEMO_PARTY.length;
-    else if (key === "down") this.member = (this.member + 1) % DEMO_PARTY.length;
+    else if (key === "up") this.member = (this.member + this.party.length - 1) % this.party.length;
+    else if (key === "down") this.member = (this.member + 1) % this.party.length;
     else this.menu.handleKey(key);
   }
 
@@ -236,7 +241,7 @@ export class Explore implements GameState {
       return;
     }
     const index = Math.floor((p.y - roster.firstY) / 8);
-    if (p.col >= roster.col && p.y >= roster.firstY && index < DEMO_PARTY.length) this.member = index;
+    if (p.col >= roster.col && p.y >= roster.firstY && index < this.party.length) this.member = index;
   }
 
   update(dtMs: number): void {
@@ -253,9 +258,9 @@ export class Explore implements GameState {
     screen.textPx(roster.col * 8, roster.headerY, "NAME", C.White);
     screen.textPx((roster.acEndCol - 1) * 8, roster.headerY, "AC", C.White);
     screen.textPx((roster.hpEndCol - 1) * 8, roster.headerY, "HP", C.White);
-    DEMO_PARTY.slice(0, roster.maxRows).forEach((ch, i) => {
+    this.party.slice(0, roster.maxRows).forEach((ch, i) => {
       const y = roster.firstY + i * 8;
-      const ac = String(ch.ac);
+      const ac = String(armourClass(ch));
       const hp = String(ch.hp);
       screen.textPx(roster.col * 8, y, ch.name, i === this.member ? C.White : C.Cyan);
       screen.textPx((roster.acEndCol - ac.length + 1) * 8, y, ac, C.Green);

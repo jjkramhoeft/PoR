@@ -241,6 +241,7 @@ Overhead map of the current block showing only major obstructions (walls, trees,
 - Starting gold is random, 30 to 180 gp.
 - Magic-users start with four 1st-level spells and learn one more per level.
 - Each character gets a portrait and an editable combat icon. **[S]**
+- **[C64]** Measured in VICE (`reference/c64/README.md`, "Character creation"): scores are the best of six 3d6 rolls, plus 1 to strength and constitution for the starting age, plus the racial adjustments, held inside the race's limits; starting age is fixed per race; a first-level hit die never comes up low; a new character is saved but is not put in the party. The class lists per race, the alignment lists and the starting THAC0 and AC figures are there too.
 
 ### 5.2 Level limits
 
@@ -653,7 +654,8 @@ The research run fetched 21 sources, extracted 85 claims and put the 25 most imp
 | Area view appearance | capture one in DOSBox, or MobyGames |
 | Wilderness tile size and map format | wish-goldbox `SQRDATA` notes |
 | Large-monster icon footprints | measure more combat captures |
-| THAC0 by class, saving throws, thief skills, turn undead, spell slots | journal page scans, then the Talonius source |
+| THAC0 above level 1, saving throws, thief skills, turn undead, spell slots | journal page scans, then the Talonius source (level-1 THAC0 was read off the C64) |
+| First-level hit points of multi-class characters (cleric/fighters came out low) | more C64 samples; the PC fan FAQ in `reference/Exhaustive-Game-Information/` |
 | Initiative dice, rear-attack modifier, natural 1 and 20, backstab to-hit bonus | Talonius source |
 | Fireball radius indoors versus outdoors | Talonius source, or test in DOSBox |
 | Monster AI and morale thresholds | Talonius source |

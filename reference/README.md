@@ -81,6 +81,14 @@ From https://dosdays.co.uk/topics/Games/game_poolrad.php : `sshot_1` to `sshot_1
 
 Strategy, tips and party building, researched 2026-12-01 mainly from SSI's clue book, rule book and Adventurer's Journal, with community advice tagged [C]. Every claim is cited.
 
+## Exhaustive-Game-Information/
+
+Stephen S. Lee's FAQ "Exhaustive Game Information" (PC version 1.3, CC BY-NC 4.0): maps of every area with encounters and treasure, full rules mechanics (THAC0, saves, initiative, morale, party strength), spells, items, a complete bestiary, data and save file formats, script opcodes and a bug list.
+
+- `PoR-Exhaustive-Game-Information.md`: the Markdown version to read and search. Built from v2.00 with a linked table of contents; maps and stat tables are in fixed-width blocks. Appendix A holds passages that are only in v1.50.
+- `walk-through.txt`: the original v2.00 plain text (April 2, 2026).
+- `PoR.pdf`: the older v1.50 (November 7, 2021).
+
 ## c64/ (own captures from the C64 cartridge in VICE)
 
 Native 320x200 captures, the code-wheel rune charts, and the C64 memory map, controls and early-game flow. Its own `README.md` indexes them. Save states for the same points are in `c64-emulator/snapshots/`.
@@ -95,4 +103,9 @@ Native 320x200 captures, the code-wheel rune charts, and the C64 memory map, con
 - Original documents, 600 PPI scans (rule book, Adventurer's Journal, clue book with area maps, PC reference card): https://archive.org/details/pool-of-radiance-docs
 - Rule book PDF: https://www.mocagh.org/ssi/pool-manual.pdf
 - Clue book: https://archive.org/details/Pool_of_Radiance_Clue_Book
+- GameBanshee Pool of Radiance pages (© GameBanshee.com, no reuse licence: link and cross-check only, do not copy text or maps). Version not stated, so prefer the Exhaustive Game Information FAQ (PC v1.3) where they disagree.
+  - Walkthrough index: https://www.gamebanshee.com/poolofradiance/walkthrough.php. One page per area, each with a numbered map image, encounters, treasure and quest rewards. Starts at the wilderness overview: https://www.gamebanshee.com/poolofradiance/walkthrough/overview.php
+  - Rules and data: bestiary https://www.gamebanshee.com/poolofradiance/bestiary.php, spells https://www.gamebanshee.com/poolofradiance/spells.php, races https://www.gamebanshee.com/poolofradiance/races.php, classes https://www.gamebanshee.com/poolofradiance/classes.php, attributes https://www.gamebanshee.com/poolofradiance/attributes.php
+  - Items: armor https://www.gamebanshee.com/poolofradiance/armor.php, melee weapons https://www.gamebanshee.com/poolofradiance/meleeweapons.php, ranged weapons https://www.gamebanshee.com/poolofradiance/rangedweapons.php, miscellaneous https://www.gamebanshee.com/poolofradiance/miscellaneous.php
+  - Companions (NPCs) https://www.gamebanshee.com/poolofradiance/companions.php, image gallery https://www.gamebanshee.com/poolofradiance/imagegallery.php
 - MobyGames gallery with C64, Amiga, Apple II, Macintosh, NES and PC-98 captures: https://www.mobygames.com/game/502/pool-of-radiance/screenshots/ (the site refuses automated downloads, so open it in a browser).

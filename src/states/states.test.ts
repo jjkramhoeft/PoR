@@ -29,7 +29,7 @@ function skipText(game: Game): void {
 
 describe("screens of the engine shell", () => {
   it("opens each screen from the title menu and returns with Escape", () => {
-    const expected = ["explore", "combat-demo", "sheet-demo", "font-demo"];
+    const expected = ["party", "explore", "combat-demo", "font-demo"];
     const game = start();
     for (const name of expected) {
       game.key("enter");
@@ -51,7 +51,7 @@ describe("screens of the engine shell", () => {
     skipText(game);
     expect(menuInk(game)).not.toBe(prompt);
     game.key("V");
-    expect(game.top?.name).toBe("sheet-demo");
+    expect(game.top?.name).toBe("sheet");
     game.key("E"); // EXIT
     expect(game.top?.name).toBe("explore");
   });
@@ -131,7 +131,7 @@ describe("exploring", () => {
     expect(state.position.facing).toBe(S);
     game.key("enter");
     game.key("V");
-    expect(game.top?.name).toBe("sheet-demo");
+    expect(game.top?.name).toBe("sheet");
   });
 
   it("stops at walls and at the edge of the map without spending time", () => {

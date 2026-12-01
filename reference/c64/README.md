@@ -24,6 +24,10 @@ Save states for every point below are in `c64-emulator/snapshots/` (see `index.j
 | `view3d-street.png` | The 3-D view (4x) at 0,4 in civilised Phlan, facing W, N, E and S: walls right beside and right in front of the party |
 | `view3d-plaza.png` | The 3-D view (4x) at 4,2, facing E, S, W and N: walls one and two squares away, and squares off to the side |
 | `area-view.png` | The `AREA` overhead view (6x) with the party at 5,3 |
+| `create-race.png`, `create-gender.png`, `create-roll.png`, `create-class-elf.png`, `create-alignment-thief.png`, `create-name.png`, `create-save.png` | The character-creation screens in order: race, gender, ability roll, class list (an elf's), alignment list (a thief's), name entry (15 letters typed), the finished sheet with `SAVE?` |
+| `party-view-pick.png`, `party-add-list.png` | Picking a party member (`VIEW WHICH CHARACTER?`) and the `ADD CHARACTER TO PARTY` list with two characters marked |
+| `modify-character.png` | `MODIFY CHARACTER`: the sheet without portrait, the score being changed in yellow |
+| `icon-size.png` | The combat-icon editor after `SIZE`: `SIZE: LARGE EXIT` |
 
 ## Early-game flow (C64)
 
@@ -48,6 +52,62 @@ Goblins at 11,2: walking 15,4 → 9,2 straight after getting the commissions (ga
 New characters start with no armour or bought weapons (AC 10 for an unarmoured fighter) and only their starting gold; nothing in creation or the tour equips them. A party taken from creation straight into the Slums and fought on `QUICK` lost to the goblins. Before the Slums: buy armour, shields and bows in Phlan, memorise Sleep in camp, and rest at the inn. See `../pool-of-radiance-strategy.md` for the reasoning and sources.
 
 Combat menu: `MOVE VIEW AIM TURN QUICK DONE` for the cleric Miro, `MOVE VIEW AIM QUICK DONE` for the thief Fenn, so `TURN` is presumably turn undead, offered to clerics only; `DONE` opens `GUARD DELAY QUIT SPEED EXIT`. `QUICK` hands the current character to the computer for the rest of the fight. Do not leave a whole level-1 party on `QUICK`.
+
+## Character creation (C64)
+
+Observed 2026-12-01 by rolling up about 40 throwaway characters and reading some 2,700 ability scores off the roll screen. Answering `NO` at `SAVE?` discards the character and returns to `PICK RACE` without touching the save disk, which is how this was done.
+
+Screens. All use the outer frame only; lists start on row 2 and the highlighted line is white, the rest green.
+
+- `PICK RACE`: `DWARF ELF GNOME HALF-ELF HALFLING HUMAN EXIT` at column 2; the prompt stands three rows under the list. `PICK GENDER`: `MALE FEMALE`.
+- Roll: `RACE x` and `GENDER x` on rows 2-3, the six scores on rows 5-10 with full names and the figures ending in column 16, then `ROLL AGAIN` / `KEEP` on rows 12-13.
+- `PICK CLASS`: the list starts at column 1, the prompt two rows under it. `PICK ALIGNMENT`: column 2 again.
+- `INPUT NAME OF CHARACTER` on row 2, the name typed on row 3 from column 2 with a block cursor; 15 characters at most, `DEL` rubs out.
+- Then the sheet, without portrait, with `SAVE?` at column 28 row 13 and `YES` / `NO` on rows 15-16. `YES` writes the character to the disk and goes on to the portrait and the icon editor; afterwards the screen is back at `PICK RACE`.
+- A new character is **not** in the party: after `EXIT` from `PICK RACE` the party menu still showed an empty party, and the character was in the `ADD CHARACTER TO PARTY` list.
+
+Class lists, in menu order:
+
+| Race | Classes offered |
+|---|---|
+| Human | cleric, fighter, magic-user, thief |
+| Dwarf, gnome, halfling | fighter, thief, fighter/thief |
+| Elf | fighter, magic-user, thief, fighter/magic-user, fighter/thief, fighter/magic-user/thief, magic-user/thief |
+| Half-elf | cleric, fighter, magic-user, thief, cleric/fighter, cleric/fighter/magic-user, cleric/magic-user, fighter/magic-user, fighter/thief, fighter/magic-user/thief, magic-user/thief |
+
+No roll seen was low enough to hide a class, so the rule that only qualifying classes are listed was not seen at work.
+
+Alignments are listed lawful good, lawful neutral, lawful evil, neutral good, true neutral, neutral evil, chaotic good, chaotic neutral, chaotic evil. Any combination with thief loses lawful good and chaotic good; any with cleric loses true neutral; fighters and magic-users get all nine.
+
+Starting age depends on race only: human 21, dwarf 51, elf 176, gnome 91, half-elf 41, halfling 34. Each is the first year of AD&D's "mature" age band for the race.
+
+Ability rolls:
+
+- Intelligence, wisdom and charisma (1,260 values, dwarf charisma left out) average 14.19, with 18 turning up 1.7% of the time and a single value under 10. That is the spread of the best of six 3d6 rolls (average 14.23, 18 at 2.7%), not of "best three of six dice" (18 at 6.2%).
+- Strength and constitution run one point higher for every race (human averages 14.9 and 15.2, 18 about 12% of the time). Read as the +1 strength, +1 constitution of a mature character. Inferred from the numbers, not seen in code.
+- Racial adjustments and limits match AD&D: dwarf constitution +1 (up to 19), charisma -1 (up to 16), dexterity up to 17; elf dexterity +1 (up to 19), constitution -1; halfling strength -1, dexterity +1. Female strength stops at 17 for dwarves and half-elves, 16 for elves, 15 for gnomes and 14 for halflings; male halflings stop at 17.
+- Halflings reached constitution 19 three times in 90 rolls; the PC fan FAQ in `reference/Exhaustive-Game-Information/` gives their limit as 18.
+
+What a new, unarmoured level-1 character shows:
+
+| Value | Seen |
+|---|---|
+| THAC0 | cleric and fighter 20, magic-user and thief 21, a multi-class character the best of its classes; one lower with strength 17 or 18 |
+| Damage | `1D2`, `1D2+1` at strength 16 and 17, `1D2+2` at 18 (a magic-user, so no percentile strength) |
+| AC | 10 with dexterity 11-13, 9 with 14 and 15, 8 with 16, 7 with 17, 6 with 18. The step at 14 is one point earlier than AD&D's table (three characters) |
+| Hit points | die plus constitution bonus (+1 at 15, +2 at 16; fighters +3 at 17 and +4 at 18, others stay at +2). The die itself was 9 or 10 for nine fighters, 7 or 8 for six clerics, 5 or 6 for six thieves and 4 for seven magic-users. The PC FAQ says the minimum is two thirds of the die, which is lower than anything seen here |
+| Multi-class hit points | dwarf fighter/thief (con 15) 8, gnome fighter/thief (con 17) 10, halfling fighter/thief (con 14) 7, elf fighter/magic-user/thief (con 15) 7, half-elf magic-user/thief (con 16) 6: all fit "average of the classes, rounded down". Half-elf cleric/fighters do not: 9, 9, 9 (con 16) and 11 (con 18), a point or two under that rule. Not understood |
+| Gold | tens of gold pieces inside the AD&D ranges: cleric 30-180, fighter 50-200, magic-user 20-80, thief 20-120. A fighter/thief had 180, so a multi-class character is not limited to its poorest class |
+| Level | `LEVEL 1` also for a fighter/magic-user/thief, not `1/1/1` |
+
+Sheet layout (text rows; the lines sit on the 8-pixel grid, one pixel higher than a glyph cell): name on row 1 in cyan; `MALE HUMAN AGE 21`, alignment and class on rows 3-5 in white; `STR` to `CHR` on rows 7-12 with `GOLD` at column 12 and its figure from column 21; `LEVEL n    EXP n` (white) on row 14; `HITPOINTS` (white) and the figure (green) on row 15; `AC` on row 17; `THACO n  DAMAGE xDy` on row 20; `OK` on row 22. The portrait box takes columns 27-39, rows 0-12, with the 88x88 picture at column 28, row 1. No movement or encumbrance line is shown for a character without equipment.
+
+Party menu details:
+
+- `VIEW CHARACTER` and the other commands that need a character replace the menu with the party list plus `EXIT`, the cursor line in white, and a question on the command line: `VIEW WHICH CHARACTER?`, `CHANGE CHARACTER STATS FOR ?`. The sheet opened from here offers only `VIEW: EXIT`.
+- `MODIFY CHARACTER` shows the sheet without portrait and `LEFT-, RIGHT+, RETURN OR BUTTON=KEEP`; up and down pick a score (drawn in yellow), left and right change it by one. It was left without keeping.
+- `ADD CHARACTER TO PARTY` lists every saved character from column 4, oldest first, with `EXIT` last and the title two rows under the list; `RETURN` puts a `*` in column 3.
+- Icon editor: `SIZE` gives `SIZE: LARGE EXIT` for a small figure and `SIZE: SMALL EXIT` for a large one. A chooser's command line reads `<CR>,BUTTON TO ACCEPT, <SP> TO ABORT`. Layout: `NEW` on row 1, its two poses in columns 4-6 and 10-12 of rows 3-5, `READY ACTION` on row 6; `OLD` on row 8 with poses on rows 10-12 and labels on row 13.
 
 ## 3-D view (C64)
 

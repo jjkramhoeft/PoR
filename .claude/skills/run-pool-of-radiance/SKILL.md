@@ -69,7 +69,8 @@ python por_party.py "DWARF:MALE:FIGHTER:LAWFUL GOOD:GRIM:STR:head=10,body=5,weap
 - Pick looks that suit the character: robes for magic-users, armour for fighters and clerics, a light tunic for thieves, a female head for a female character, an old or bearded head for a dwarf.
 - Portraits are matched against `looks/`; a printed "no exact match" warning means a part was not found, so check the capture.
 - Running a single process for the whole party matters: the no-repeat rule only spans one run. For later additions, pass `head=` explicitly.
-- Each character is written to the save disk as soon as it is created. To redo a party: `DROP CHARACTER` erases one from the disk with no confirmation (party members only; add a character first to drop it). Back up `por-saves.d64` before dropping.
+- To study the creation screens without changing the save disk, answer `NO` at `SAVE?`: the character is thrown away and the screen returns to `PICK RACE`. A new character does not join the party by itself; use `ADD CHARACTER TO PARTY`.
+- Each character is written to the save disk as soon as it is created (`SAVE?` `YES`). To redo a party: `DROP CHARACTER` erases one from the disk with no confirmation (party members only; add a character first to drop it). Back up `por-saves.d64` before dropping.
 
 ## Keys
 

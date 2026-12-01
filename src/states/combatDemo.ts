@@ -1,13 +1,15 @@
 import type { Game, GameState, Pointer } from "../core/game";
-import { FIGURE_SPRITE, drawWallTile, figureColours } from "../demo/art";
-import { DEMO_PARTY } from "../demo/party";
+import { iconColours, iconSprite } from "../art/icons";
+import { drawWallTile } from "../demo/art";
+import { demoParty } from "../demo/party";
 import { drawFrame } from "../gfx/frame";
 import { C } from "../gfx/palette";
 import type { Screen } from "../gfx/screen";
+import { armourClass, damageText, isCaster } from "../rules/character";
 import { COMBAT, MENU_ROW } from "../ui/layout";
 import { MenuBar } from "../ui/menu";
 import { wrapText } from "../ui/text";
-import { SheetDemo } from "./sheetDemo";
+import { CharacterSheet } from "./sheet";
 
 const N = COMBAT.tilesAcross;
 const WALLS = new Set(["0,1", "1,1", "2,1", "3,1", "0,6", "1,6", "2,6"]);
@@ -17,6 +19,7 @@ const MOVES = 9;
 /** The combat layout: tile map, info panel, status line and command line, with placeholder figures. */
 export class CombatDemo implements GameState {
   readonly name = "combat-demo";
+  private readonly party = demoParty();
   private readonly pos = START.map(([x, y]) => ({ x, y }));
   private active = 0;
   private moving = false;
@@ -37,9 +40,9 @@ export class CombatDemo implements GameState {
           this.message = "";
         },
       },
-      { label: "VIEW", action: () => this.game.push(new SheetDemo(this.game, DEMO_PARTY[this.active]!)) },
+      { label: "VIEW", action: () => this.game.push(new CharacterSheet(this.game, this.party[this.active]!)) },
       { label: "AIM", action: later("AIMING") },
-      { label: "CAST", visible: () => DEMO_PARTY[this.active]!.caster, action: later("CASTING") },
+      { label: "CAST", visible: () => isCaster(this.party[this.active]!), action: later("CASTING") },
       { label: "QUICK", action: later("COMPUTER CONTROL") },
       { label: "DONE", action: () => this.endTurn() },
     ]);
@@ -103,15 +106,17 @@ export class CombatDemo implements GameState {
     this.pos.forEach((p, i) => {
       const x = map.x + p.x * tile;
       const y = map.y + p.y * tile;
-      screen.blit(FIGURE_SPRITE, x, y, figureColours(DEMO_PARTY[i]!.icon));
+      const icon = this.party[i]!.icon;
+      // The figure whose turn it is strikes its action pose while it moves.
+      screen.blit(iconSprite(icon, i === this.active && this.moving ? "action" : "ready"), x, y, iconColours(icon));
       if (i === this.active) screen.strokeRect(x, y, tile, tile, C.White);
     });
 
-    const ch = DEMO_PARTY[this.active]!;
+    const ch = this.party[this.active]!;
     screen.text(info.col, 1, ch.name, C.Cyan);
     screen.text(info.col, 3, `HIT POINTS ${ch.hp}`, ch.hp < ch.hpMax ? C.Yellow : C.LightGreen);
-    screen.text(info.col, 5, `AC ${ch.ac}`, C.LightGreen);
-    screen.text(info.col, 7, ch.weapon, C.LightGreen);
+    screen.text(info.col, 5, `AC ${armourClass(ch)}`, C.LightGreen);
+    screen.text(info.col, 7, `DAMAGE ${damageText(ch)}`, C.LightGreen);
     wrapText(this.message, info.cols).forEach((line, i) => screen.text(info.col, 10 + i, line, C.White));
 
     if (this.moving) {

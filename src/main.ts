@@ -1,12 +1,23 @@
 import { Game } from "./core/game";
 import { translateKey } from "./core/input";
 import { CELL, SCREEN_H, SCREEN_W } from "./gfx/screen";
+import { LocalStore, MemoryStore } from "./party/roster";
+import { Session } from "./party/session";
 import { TitleState } from "./states/title";
 
 const canvas = document.getElementById("screen") as HTMLCanvasElement;
 const ctx = canvas.getContext("2d")!;
 const game = new Game();
-game.push(new TitleState(game));
+
+/** Saved characters live in the browser's local storage; without it they last for the visit. */
+function characterStore(): LocalStore | MemoryStore {
+  try {
+    return new LocalStore(window.localStorage);
+  } catch {
+    return new MemoryStore();
+  }
+}
+game.push(new TitleState(game, new Session({ store: characterStore() })));
 
 /**
  * Scale the 320x200 canvas by the largest whole number that fits the window.
