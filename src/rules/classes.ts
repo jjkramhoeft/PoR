@@ -26,7 +26,11 @@ export interface ClassDef {
   thac0: number;
   /** Starting gold: `count` dice of `sides`, times ten. [AD&D]; every C64 figure seen fits. */
   gold: { count: number; sides: number };
-  /** Lowest scores the class accepts. A roll below them hides the class. [AD&D] */
+  /**
+   * Lowest scores the class accepts. A roll below them hides the class.
+   * [FAQ 7.7]: 9 in the prime score and nothing else; the tabletop game's
+   * other minimums are not enforced.
+   */
   minimums: Partial<Record<AbilityId, number>>;
   /** Alignments the class may not take. [C64] */
   barred: readonly AlignmentId[];
@@ -49,7 +53,7 @@ export const CLASSES: Readonly<Record<ClassId, ClassDef>> = {
     hitDie: 10,
     thac0: 20,
     gold: { count: 5, sides: 4 },
-    minimums: { str: 9, con: 7 },
+    minimums: { str: 9 },
     barred: [],
     caster: false,
   },
@@ -58,7 +62,7 @@ export const CLASSES: Readonly<Record<ClassId, ClassDef>> = {
     hitDie: 4,
     thac0: 21,
     gold: { count: 2, sides: 4 },
-    minimums: { int: 9, dex: 6 },
+    minimums: { int: 9 },
     barred: [],
     caster: true,
   },

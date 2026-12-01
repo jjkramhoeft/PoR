@@ -63,21 +63,25 @@ export function rollFirstHitDie(sides: number, rng: Rng): number {
 }
 
 /**
- * Hit points of a new character: each class rolls its die and adds its
- * constitution bonus; a multi-class character gets the average, rounded
- * down. The averaging is [M]; the C64's cleric/fighters came out a point or
- * two lower than this, which is not understood yet.
+ * Hit points of a new character: each class rolls its die, the dice are
+ * averaged rounding down, and the best constitution bonus among the classes
+ * is added in full. [C64]: all 38 fighter/thieves, fighter/magic-users,
+ * magic-user/thieves and cleric/magic-users rolled fit this; a fighter/thief
+ * with constitution 18 has 11, where averaging the bonuses would give 10.
+ * Cleric/fighters and fighter/magic-user/thieves mostly came out one point
+ * lower than this, which is not understood (`docs/open-questions.md`).
  */
 export function rollHitPoints(classes: readonly ClassId[], con: number, rng: Rng): number {
-  let total = 0;
-  for (const c of classes) total += rollFirstHitDie(CLASSES[c].hitDie, rng) + hitPointBonus(con, c);
-  return Math.max(1, Math.floor(total / classes.length));
+  let dice = 0;
+  for (const c of classes) dice += rollFirstHitDie(CLASSES[c].hitDie, rng);
+  const bonus = Math.max(...classes.map((c) => hitPointBonus(con, c)));
+  return Math.max(1, Math.floor(dice / classes.length) + bonus);
 }
 
 /**
- * Starting gold: the dice of the richest class, times ten. Which class a
- * multi-class character rolls as was not established; the richest fits
- * every figure seen.
+ * Starting gold: the dice of the richest class, times ten. [C64]: all 80
+ * multi-class characters rolled had a multiple of ten within the richest
+ * class's range, some above what an average of the classes can reach.
  */
 export function rollGold(classes: readonly ClassId[], rng: Rng): number {
   const dice = classes

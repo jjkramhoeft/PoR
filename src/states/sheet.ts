@@ -55,7 +55,8 @@ export function drawSheet(screen: Screen, ch: Character, options: SheetOptions =
   screen.text(11, 15, String(ch.hp), ch.hp < ch.hpMax ? C.Yellow : C.Green);
 
   screen.text(1, 17, `AC ${armourClass(ch)}`, C.Green);
-  screen.text(1, 20, `THAC0 ${thac0(ch)}`, C.Green);
+  // The C64 sheet spells it with the letter O (`create-save.png`).
+  screen.text(1, 20, `THACO ${thac0(ch)}`, C.Green);
   screen.text(11, 20, `DAMAGE ${damageText(ch)}`, C.Green);
   screen.text(1, 22, statusText(ch), C.Green);
 }

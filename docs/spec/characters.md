@@ -2,13 +2,13 @@
 
 Milestone 3. Built in `src/rules/`, `src/party/`, `src/art/` and the creation, sheet, editor and party-menu states.
 
-The C64 facts here come from rolling up about 40 throwaway characters and reading some 2,700 ability scores off the roll screen (2026-12-01). The full tables for every level are in `reference/faq/mechanics.md`, sections 7.4 to 7.7.
+The C64 facts here come from rolling up about 40 throwaway characters and reading some 2,700 ability scores off the roll screen, and from 112 more characters rolled to the `SAVE?` sheet and thrown away to settle hit points, armour class and gold (both 2026-12-01). The full tables for every level are in `reference/faq/mechanics.md`, sections 7.4 to 7.7.
 
 ## The party
 
 - Up to 6 player characters, plus 2 places for NPCs. `[Manual]`
 - A new character is saved to the roster but is not in the party. It joins through `ADD CHARACTER TO PARTY`. `[C64]`
-- `DROP CHARACTER` erases a party member for good, without asking. `[C64]`
+- `DROP CHARACTER` erases a party member for good, without asking. `[C64]` The remake asks `ERASE name FOR GOOD?` first, with `NO` as the default. `[Decision]`
 - Loading a saved game deletes any character that had been removed from that party. `[FAQ 2.6]` The remake does not copy this. `[Decision]`
 
 ## Creation
@@ -37,7 +37,7 @@ Captures: `create-race.png`, `create-gender.png`, `create-roll.png`, `create-cla
 - Strength and constitution run one point higher for every race. Read as the +1 strength, +1 constitution of a "mature" character. `[C64]`, inferred.
 - Racial adjustments: dwarf constitution +1, charisma -1; elf dexterity +1, constitution -1; halfling strength -1, dexterity +1. `[C64]`, `[FAQ 7.6]`
 - Racial limits are in `[FAQ 7.6]`. Seen on the C64: female strength stops at 17 for dwarves and half-elves, 16 for elves, 15 for gnomes, 14 for halflings; male halflings stop at 17.
-- A fighter with strength 18 rolls a percentile for exceptional strength. `[FAQ 7.5.1]`
+- A fighter with strength 18 rolls a percentile for exceptional strength. `[FAQ 7.5.1]` So does a multi-class character with a fighter class: seen on half-elf cleric/fighters and an elf fighter/magic-user/thief. `[C64]`
 - Difference: halflings reached constitution 19 three times in 90 rolls on the C64; the FAQ gives 18 as their limit. The remake follows the C64.
 - Minimum scores for a class are checked only when the character is rolled. `[FAQ 7.5]`
 
@@ -66,13 +66,13 @@ Level 1, unarmoured, as shown on the C64 sheet. `[C64]`
 
 | Value | Rule |
 |---|---|
-| THAC0 | cleric and fighter 20, magic-user and thief 21; a multi-class character gets the best of its classes; one lower with strength 17 or 18 |
+| THAC0 | cleric and fighter 20, magic-user and thief 21; a multi-class character gets the best of its classes; one lower with strength 17 or 18, also with `18(5)` and `18(24)`; two lower with `18(59)` to `18(72)` |
 | Damage | `1D2`, `1D2+1` at strength 16 and 17, `1D2+2` at 18 |
-| AC | 10 with dexterity 11-13, 9 with 14 and 15, 8 with 16, 7 with 17, 6 with 18 |
+| AC | 10 with dexterity 11-13, 9 with 14 and 15, 8 with 16, 7 with 17, 6 with 18 and with an elf's 19 |
 | Hit points | one hit die plus the constitution bonus: +1 at 15, +2 at 16; fighters +3 at 17 and +4 at 18, others stay at +2 |
-| Hit die | cleric d8, fighter d10, magic-user d4, thief d6. The first die never came up low: 9 or 10 for nine fighters, 7 or 8 for six clerics, 5 or 6 for six thieves, 4 for seven magic-users |
-| Multi-class hit points | the average of the classes, rounded down |
-| Gold | tens of gold pieces: cleric 30-180, fighter 50-200, magic-user 20-80, thief 20-120 |
+| Hit die | cleric d8, fighter d10, magic-user d4, thief d6. The first die never came up low in 60 single-class characters: 9 or 10 for 21 fighters, 7 or 8 for 16 clerics, 5 or 6 for 12 thieves, 4 for 11 magic-users. The lower figure is the usual one: 9 for all of the last 12 fighters, 7 for 9 of the last 10 clerics |
+| Multi-class hit points | the classes' dice averaged, rounded down, plus the best constitution bonus among the classes in full (see below) |
+| Gold | tens of gold pieces: cleric 30-180, fighter 50-200, magic-user 20-80, thief 20-120. A multi-class character rolls as its richest class |
 | Level | `LEVEL 1`, also for a multi-class character |
 | Equipment | none: no armour and no weapons |
 | Spells | a magic-user knows Detect Magic, Read Magic, Shield and Sleep `[FAQ 7.7.3]` |
@@ -80,9 +80,26 @@ Level 1, unarmoured, as shown on the C64 sheet. `[C64]`
 Differences from the FAQ, where the remake follows the C64:
 
 - THAC0 at level 1 is 20 for every class in the FAQ; the C64 sheet shows 21 for magic-users and thieves.
-- The dexterity bonus to AC starts at 15 in the FAQ; the C64 gave AC 9 at dexterity 14 (three characters).
+- The dexterity bonus to AC starts at 15 in the FAQ; the C64 gave AC 9 at dexterity 14 to all 22 characters rolled with it.
 - The FAQ puts the lowest first-level hit die at two thirds of the die; every C64 roll was higher than that.
-- The FAQ averages a multi-class character's starting gold; a C64 fighter/thief had 180.
+- The FAQ averages a multi-class character's starting gold. On the C64 all 80 multi-class characters had a multiple of ten, and fighter/magic-user/thieves had up to 190 and fighter/magic-users up to 160, more than an average of their classes can reach.
+
+### Multi-class hit points
+
+80 multi-class characters were rolled on the C64. "Before constitution" is the hit points less the best constitution bonus among the classes; "dice" is the average of the usual single-class dice (cleric 7, fighter 9, magic-user 4, thief 5), rounded down. `[C64]`
+
+| Classes | Dice | Seen before constitution |
+|---|---|---|
+| Fighter/thief | 7 | 7 in 14 of 14 |
+| Fighter/magic-user | 6 | 6 in 7 of 8, 7 once |
+| Magic-user/thief | 4 | 4 in 7 of 8, 5 once |
+| Cleric/magic-user | 5 | 5 in 6 of 8, 6 twice |
+| Cleric/fighter | 8 | 7 in 24 of 30, 8 twice, 9 four times |
+| Fighter/magic-user/thief | 6 | 5 in 10 of 12, 6 twice |
+
+- The constitution bonus is not averaged. Fighter/thieves had 7, 8, 9, 10 and 11 hit points at constitution 14 and below, 15, 16, 17 and 18: the fighter's bonus in full. Cleric/fighters ran the same way from 7. Magic-user/thieves and cleric/magic-users stopped at +2.
+- The first four rows are the rule the remake uses. The odd higher figure is a die that came up at its top.
+- Cleric/fighters and fighter/magic-user/thieves came out one point under the rule most of the time. No rule tried explains all six rows; see [../open-questions.md](../open-questions.md). The remake gives these two combinations a point more than the C64 usually does.
 
 ## Levels and experience
 
@@ -109,7 +126,7 @@ Layout in text rows; the lines sit on the 8-pixel grid, one pixel higher than a 
 - Row 22: `OK` (the status).
 - The portrait box takes columns 27-39, rows 0-12, with the 88x88 picture at column 28, row 1.
 - A character without equipment shows no movement or encumbrance line.
-- A fighter with exceptional strength shows it as `18(25)`. `[DOS]`
+- A fighter with exceptional strength shows it as `18(72)`, and a percentile under ten without a leading zero: `18(5)`. `[C64]`
 
 `MODIFY CHARACTER` shows the sheet without the portrait and `LEFT-, RIGHT+, RETURN OR BUTTON=KEEP`. Up and down pick a score, drawn in yellow; left and right change it by one. It changes ability scores only. `[C64]` It is allowed only before the character's first level-up. `[Manual]`
 

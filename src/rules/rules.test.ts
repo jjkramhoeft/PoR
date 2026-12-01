@@ -41,12 +41,12 @@ describe("ability scores", () => {
     expect(strengthText(17)).toBe("17");
     expect(strengthText(18)).toBe("18");
     expect(strengthText(18, 42)).toBe("18(42)");
-    expect(strengthText(18, 7)).toBe("18(07)");
+    expect(strengthText(18, 7)).toBe("18(7)");
     expect(strengthText(18, 100)).toBe("18(00)");
   });
 
   it("improves armour class from dexterity 14 up, as the C64 does", () => {
-    expect([11, 13, 14, 15, 16, 17, 18].map(dexterityArmour)).toEqual([0, 0, -1, -1, -2, -3, -4]);
+    expect([11, 13, 14, 15, 16, 17, 18, 19].map(dexterityArmour)).toEqual([0, 0, -1, -1, -2, -3, -4, -4]);
     expect([3, 4, 5, 6, 7].map(dexterityArmour)).toEqual([4, 3, 2, 1, 0]);
   });
 
@@ -107,6 +107,12 @@ describe("classes and alignments", () => {
     const scores: Abilities = { str: 12, int: 12, wis: 8, dex: 12, con: 12, cha: 12 };
     expect(classOptions("human", scores).map((c) => classLabel(c))).toEqual(["FIGHTER", "MAGIC-USER", "THIEF"]);
     expect(classOptions("dwarf", { ...scores, dex: 8 }).map((c) => classLabel(c))).toEqual(["FIGHTER"]);
+  });
+
+  it("asks for 9 in the prime score and nothing else", () => {
+    const scores: Abilities = { str: 9, int: 9, wis: 9, dex: 9, con: 3, cha: 3 };
+    expect(classOptions("human", scores)).toHaveLength(4);
+    expect(classOptions("human", { ...scores, dex: 3 }).map((c) => classLabel(c))).toEqual(["CLERIC", "FIGHTER", "MAGIC-USER"]);
   });
 });
 
@@ -172,8 +178,20 @@ describe("a new character", () => {
     for (let i = 0; i < 100; i++) {
       expect([13, 14]).toContain(rollHitPoints(["fighter"], 18, rng));
       expect(rollHitPoints(["magic-user"], 11, rng)).toBe(4);
-      // Fighter 9-10 +1 and thief 5-6 +1, halved.
+      // Fighter 9-10 and thief 5-6, halved, plus 1.
       expect([8, 9]).toContain(rollHitPoints(["fighter", "thief"], 15, rng));
+    }
+  });
+
+  it("gives a multi-class character its best constitution bonus in full, as on the C64", () => {
+    const rng = new Rng(11);
+    for (let i = 0; i < 100; i++) {
+      // Dice average 7 (8 when both come up top); the fighter's +4 is not averaged with the thief's +2.
+      expect([11, 12]).toContain(rollHitPoints(["fighter", "thief"], 18, rng));
+      expect([9, 10]).toContain(rollHitPoints(["fighter", "magic-user"], 17, rng));
+      // No fighter: the bonus stops at +2.
+      expect([6, 7]).toContain(rollHitPoints(["magic-user", "thief"], 18, rng));
+      expect([5, 6]).toContain(rollHitPoints(["cleric", "magic-user"], 14, rng));
     }
   });
 

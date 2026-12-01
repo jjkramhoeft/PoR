@@ -22,6 +22,7 @@ Scripts beside this file (run them with plain `python`, not `python -I`: they ne
 | `vicectl.py` | start/stop VICE, warp, cycle-timed waits, screen text, screenshots, snapshots, key presses, code-wheel answer |
 | `por_party.py` | create characters with distinct portraits and combat icons; pick menu items by name (`choose`, `choose_bar`) |
 | `looks/` | reference crops of the 14 portrait heads and 12 bodies, used by `por_party.py` to pick parts by picture |
+| `por_roll.py` | roll throwaway characters and log their sheets (scores, hit points, gold, AC, THAC0) to a file, saving none |
 | `por_map.py` | print the current area's 16x16 wall map from RAM |
 | `por_walk.py` | walk the party to a cell (BFS over walls and doors, bashes locked doors) |
 

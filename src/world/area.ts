@@ -25,10 +25,19 @@ export function opposite(dir: Dir): Dir {
   return turn(dir, 2);
 }
 
-/** Door on a side. A plain door opens when walked into; a locked one has to be forced or picked. */
+/**
+ * Door on a side. A plain door opens when walked into; a barred one has to
+ * be forced or picked, and comes easy or hard to open. The four values are
+ * the map file's two bits per side. [FAQ 12.2.5.1]
+ */
 export const DOOR_NONE = 0;
 export const DOOR_CLOSED = 1;
 export const DOOR_LOCKED = 2;
+export const DOOR_LOCKED_HARD = 3;
+
+function barred(door: number | undefined): boolean {
+  return door === DOOR_LOCKED || door === DOOR_LOCKED_HARD;
+}
 
 /**
  * Override of what a side lets through. With PASS_AUTO the wall and door
@@ -125,7 +134,7 @@ export class Area {
     const block = this.data.block[at];
     if (block === PASS_OPEN) return "open";
     if (block === PASS_CLOSED) return "wall";
-    if (this.doors[at] === DOOR_LOCKED) return "locked";
+    if (barred(this.doors[at])) return "locked";
     if (this.doors[at] === DOOR_CLOSED) return "open";
     return this.data.walls[at] === 0 ? "open" : "wall";
   }
@@ -134,11 +143,11 @@ export class Area {
   unlock(x: number, y: number, dir: Dir): void {
     if (!this.inBounds(x, y)) return;
     const near = this.side(x, y, dir);
-    if (this.doors[near] === DOOR_LOCKED) this.doors[near] = DOOR_CLOSED;
+    if (barred(this.doors[near])) this.doors[near] = DOOR_CLOSED;
     const nx = x + DX[dir]!;
     const ny = y + DY[dir]!;
     if (!this.inBounds(nx, ny)) return;
     const far = this.side(nx, ny, opposite(dir));
-    if (this.doors[far] === DOOR_LOCKED) this.doors[far] = DOOR_CLOSED;
+    if (barred(this.doors[far])) this.doors[far] = DOOR_CLOSED;
   }
 }

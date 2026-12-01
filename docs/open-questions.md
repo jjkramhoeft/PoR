@@ -27,11 +27,8 @@ The remake follows the C64, but each of these rests on few samples. More samples
 | Milestone | Question |
 |---|---|
 | 3 | THAC0 at level 1 is 21 for magic-users and thieves on the C64 sheet, 20 in the FAQ's table. Is the whole table shifted, or only level 1? Needs a character trained to level 2 or more. |
-| 3 | AC improves from dexterity 14 on the C64 (three characters), from 15 in the FAQ. |
-| 3 | First-level hit dice never came up low on the C64; the FAQ gives a minimum of two thirds of the die. |
-| 3 | Half-elf cleric/fighters had 9, 9, 9 (constitution 16) and 11 (constitution 18) hit points, under "average of the best dice". The FAQ's rule, with dice that are not always high, would explain it. |
+| 3 | Hit points of a new cleric/fighter and fighter/magic-user/thief. Four other class combinations fit "dice averaged, plus the best constitution bonus"; these two usually come out one point lower (table in [spec/characters.md](spec/characters.md)). Averaging per class, a penalty for spell-casters and the FAQ's level-up rule were tried and each fails on at least one combination. Needs the C64 routine read in the monitor, or cleric/fighter/magic-users and more triple-class elves rolled with `por_roll.py`. |
 | 3 | Halflings reached constitution 19 on the C64; the FAQ's limit is 18. |
-| 3 | A C64 fighter/thief started with 180 gold; the FAQ averages the classes' gold. |
 | 3 | The class list is said to hide classes the roll does not qualify for. No roll was low enough to show it. |
 
 ## To read in the code walk-through

@@ -8,7 +8,7 @@ Milestone 2. Built in `src/world/` and `src/states/explore.ts`.
 - Walls lie on the edges between squares, not in the squares. Every square has four sides (N, E, S, W), each with its own wall type (0-15, 0 = no wall) and its own door. `[C64]`, `[FAQ 12.2]`
 - A wall is stored once from each side, so the two sides can differ. In the two city maps checked, the two sides agreed on 228 and 199 of 240 squares; the rest are one-sided building fronts. `[C64]`
 - A side can be walked through when its wall type is 0 or it has a door. `[C64]`
-- Doors come in four states: none, door, locked, wizard-locked. `[FAQ 12.2]` A locked door gives `BASH PICKLOCK QUIT`. `[C64]`
+- Each side has one of four door states: none, a door, a barred door that is easy to open, a barred door that is hard to open. `[FAQ 12.2.5.1]` A barred door gives `BASH PICKLOCK QUIT`. `[C64]` The chance to bash one is set by strength, with a column for easy doors and one for hard doors, and Knock always opens one. `[FAQ 7.5.1]`, `[FAQ 8]` Built: both kinds stop the party and open at the same stand-in odds until characters have the strength and thief rules behind them.
 - Every square carries an event number (0 = none) and a flag for being indoors. `[C64]`
 - The maps also have illusionary walls, secret doors and rubbled walls; the map legends in `reference/faq/areas/` mark them.
 - The maps of all areas are in `reference/faq/areas/`. The C64 game's own wall data can be dumped with `por_map.py` (see `c64-emulator/NOTES.md`) to check a map.

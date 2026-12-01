@@ -1,6 +1,7 @@
 import {
   type AreaData,
   DOOR_CLOSED,
+  DOOR_LOCKED,
   DOOR_NONE,
   DX,
   DY,
@@ -134,8 +135,8 @@ export class AreaBuilder {
 /**
  * An area as a text drawing, for tests and for checking a map by eye. Walls
  * are shown as seen from the square to their south or east: `-` and `|` are
- * walls, `D` a door, `L` a locked door and `~` an illusionary wall; `.` marks
- * squares under a roof.
+ * walls, `D` a door, `L` a barred door, `H` one that is hard to open and `~` an
+ * illusionary wall; `.` marks squares under a roof.
  */
 export function areaToText(data: AreaData): string {
   const side = (x: number, y: number, dir: Dir): string | undefined => {
@@ -145,7 +146,7 @@ export function areaToText(data: AreaData): string {
     if (data.block[i] === PASS_OPEN) return "~";
     if (data.doors[i] === DOOR_CLOSED) return "D";
     if (data.doors[i] === DOOR_NONE) return dir === N || dir === S ? "-" : "|";
-    return "L";
+    return data.doors[i] === DOOR_LOCKED ? "L" : "H";
   };
   const lines: string[] = [];
   for (let y = 0; y <= data.height; y++) {

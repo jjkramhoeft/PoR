@@ -5,6 +5,7 @@ import {
   Area,
   DOOR_CLOSED,
   DOOR_LOCKED,
+  DOOR_LOCKED_HARD,
   DX,
   DY,
   type Dir,
@@ -126,6 +127,19 @@ describe("Area", () => {
     expect(area.door(1, 2, N)).toBe(DOOR_CLOSED);
     expect(area.passage(1, 2, N)).toBe("open");
     expect(new Area(data).passage(1, 1, S)).toBe("locked");
+  });
+
+  it("bars the way at a hard-to-open door until it is unlocked", () => {
+    const b = new AreaBuilder("t", "T", 2, 1).box(0, 0, 1, 0, STONE);
+    b.wall(0, 0, E, STONE).door(0, 0, E, DOOR_LOCKED_HARD);
+    const data = b.build(SETTINGS);
+    expect(areaToText(data)).toBe(["+--+--+", "|  H  |", "+--+--+"].join("\n"));
+    const area = new Area(data);
+    expect(area.passage(0, 0, E)).toBe("locked");
+    expect(area.passage(1, 0, W)).toBe("locked");
+    area.unlock(0, 0, E);
+    expect(area.passage(0, 0, E)).toBe("open");
+    expect(area.door(1, 0, W)).toBe(DOOR_CLOSED);
   });
 
   it("has no walls off the map", () => {

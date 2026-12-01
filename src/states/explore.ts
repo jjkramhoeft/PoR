@@ -29,8 +29,9 @@ const MOVE_HINT = "I,J,K,M OR CURSOR KEYS, RETURN FOR MENU";
 const BLINK_MS = 250;
 
 /**
- * Chances of opening a locked door. Placeholders: the real odds depend on a
- * character's strength and thieving skill, which do not exist yet.
+ * Chances of opening a barred door. Placeholders: the real odds depend on a
+ * character's strength (the Open Doors columns of [FAQ 7.5.1], one for easy
+ * doors and one for hard ones) and thieving skill, which do not exist yet.
  */
 const BASH_CHANCE = 1 / 3;
 const PICK_CHANCE = 1 / 4;

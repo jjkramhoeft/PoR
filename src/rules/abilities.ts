@@ -57,23 +57,27 @@ export function strengthBonus(str: number, percent = 0): StrengthBonus {
   return { hit: 3, damage: 6 };
 }
 
-/** Strength as the sheet prints it: "17", "18" or "18(42)", with 100 shown as "18(00)". */
+/**
+ * Strength as the sheet prints it: "17", "18", "18(42)" or "18(5)", with no
+ * leading zero. [C64] 100 is shown as "18(00)", which has not been seen.
+ */
 export function strengthText(str: number, percent = 0): string {
   if (str !== 18 || percent <= 0) return String(str);
-  return `18(${String(percent % 100).padStart(2, "0")})`;
+  return `18(${percent >= 100 ? "00" : percent})`;
 }
 
 /**
  * Armour class adjustment for dexterity (negative is better).
  * [C64]: 11-13 gave AC 10, 14 and 15 gave 9, 16 gave 8, 17 gave 7, 18 gave 6.
- * The step at 14 is one point earlier than the AD&D table. Below 7: [AD&D].
+ * The step at 14 is one point earlier than the AD&D table. An elf's 19 gave
+ * 6 as well. Below 7: [AD&D].
  */
 export function dexterityArmour(dex: number): number {
   if (dex <= 3) return 4;
   if (dex <= 6) return 7 - dex;
   if (dex <= 13) return 0;
   if (dex <= 15) return -1;
-  return 14 - dex;
+  return Math.max(-4, 14 - dex);
 }
 
 /**
