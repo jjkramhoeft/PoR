@@ -93,6 +93,20 @@ export function dexterityReaction(dex: number): number {
 }
 
 /**
+ * The reaction adjustment for charisma, added to a parley's score for the
+ * character who speaks. Scores over 18 help no further. [FAQ 7.5.6]
+ */
+export function charismaReaction(cha: number): number {
+  if (cha <= 3) return 0;
+  if (cha <= 7) return (cha - 3) * 5;
+  if (cha <= 12) return 25;
+  if (cha <= 15) return 30 + (cha - 13) * 5;
+  if (cha === 16) return 50;
+  if (cha === 17) return 55;
+  return 60;
+}
+
+/**
  * Hit points added to every hit die for constitution. Only fighters gain
  * more than +2. [C64] for 15-18, [AD&D] below.
  */

@@ -225,8 +225,9 @@ A creature that breaks either runs for the edge at full speed or surrenders. Onl
 3. The experience screen: a black screen with the outer frame, `THE PARTY HAS WON !` on row 6, `EACH SHARE IS n` on row 8 and `EXPERIENCE POINTS` on row 9, all green from column 1, and `PRESS <RETURN> OR BUTTON TO CONTINUE` in white on the command line. There is no line per character. `[C64]` `combat-experience.png`
 4. The treasure screen follows (see [events.md](events.md)).
 
-- Everyone in the party takes a share, but only those who are OK keep it. `[FAQ 7.4]` Monster experience values: `reference/faq/bestiary.md`. Monsters killed while charmed give nothing. `[FAQ 7.4]`
-- The share shown after the goblin fight was 22, for six goblin guards (14 each in the bestiary) and a party of six with two unconscious. The FAQ's rule gives 14. Treasure may be counted in, or the unconscious left out; see [../open-questions.md](../open-questions.md). The remake follows the FAQ.
+- The share is the experience of the monsters beaten and of the money they leave, divided among the party members who are OK at the end. `[C64]` The share shown after the goblin fight was 22, for six goblin guards (14 each in the bestiary) leaving 84 silver (0.05 each), and a party of six with two unconscious: (84 + 4.2) / 4 = 22. Leaving the money out gives 21, and sharing among all six gives 14, which is the FAQ's rule ("everyone takes a share, but only those who are OK keep it" `[FAQ 7.4]`). The C64 is followed; it rests on this one fight.
+- Monster experience values: `reference/faq/bestiary.md`. Monsters killed while charmed give nothing. `[FAQ 7.4]`
+- The bestiary gives a goblin guard 18 silver; six of them left 84, which is 14 each. `[C64]`, `[FAQ 10.2]` The remake uses the bestiary's figures until the monsters are gone through one by one (milestone 10).
 - A lost fight ends with `THE END!` and `THE MONSTERS REJOICE FOR THE PARTY HAS BEEN DESTROYED`. `[DOS]` `042`
 
 ## Area-specific rules

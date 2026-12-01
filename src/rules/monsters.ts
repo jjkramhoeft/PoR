@@ -1,5 +1,6 @@
 import { type Dice, dice } from "./dice";
 import type { MissileId } from "./items";
+import type { Coins, ItemId } from "./money";
 import type { Saves } from "./saves";
 import type { SpellId } from "./spells";
 import type { UndeadKind } from "./turning";
@@ -70,6 +71,9 @@ export interface MonsterDef {
   /** Spells in memory and the level they are cast at. */
   spells?: readonly SpellId[];
   casterLevel?: number;
+  /** Money it carries, and the gear it leaves behind. [FAQ 10.2] */
+  coins?: Partial<Coins>;
+  items?: readonly ItemId[];
   /** Which figure stands for it on the combat map (`art/monsterIcons.ts`). */
   icon: string;
 }
@@ -98,18 +102,19 @@ const monsters = {
   kobold: {
     id: "kobold", name: "KOBOLD", race: "monstrous humanoid", moral: "evil", hitDice: 0, hp: 3, movement: 6, large: false,
     int: 6, dex: 10, thac0: 21, ac: 7, acRear: 9, attacks: 1, damage: dice(1, 6), saves: WEAK, exp: 8,
-    weapon: "SHORT SWORD", icon: "kobold",
+    weapon: "SHORT SWORD", coins: { copper: 16 }, items: ["short-sword"], icon: "kobold",
   },
   "kobold-leader": {
     id: "kobold-leader", name: "KOBOLD LEADER", race: "monstrous humanoid", moral: "evil", hitDice: 0, hp: 4, movement: 6,
     large: false, int: 10, dex: 12, thac0: 19, ac: 6, acRear: 9, attacks: 1, damage: dice(1, 6), saves: FIGHTER_1, exp: 16,
-    weapon: "SHORT SWORD", missile: "short-bow", ammo: 20, icon: "kobold-archer",
+    weapon: "SHORT SWORD", missile: "short-bow", ammo: 20, coins: { copper: 32, silver: 2 },
+    items: ["short-bow", "short-sword", "shield", "studded-leather"], icon: "kobold-archer",
   },
   goblin: {
     // Movement 9 as counted on the C64; the FAQ's bestiary gives 6.
     id: "goblin", name: "GOBLIN GUARD", race: "monstrous humanoid", moral: "evil", hitDice: 0, hp: 4, movement: 9, large: false,
     int: 10, dex: 10, thac0: 19, ac: 6, acRear: 9, attacks: 1, damage: dice(1, 6), saves: FIGHTER_1, exp: 14,
-    weapon: "SHORT SWORD", icon: "goblin",
+    weapon: "SHORT SWORD", coins: { silver: 18 }, items: ["short-sword", "shield", "studded-leather"], icon: "goblin",
   },
   orc: {
     id: "orc", name: "ORC", race: "monstrous humanoid", moral: "evil", hitDice: 1, hp: 5, movement: 9, large: false,
@@ -118,11 +123,11 @@ const monsters = {
   hobgoblin: {
     id: "hobgoblin", name: "HOBGOBLIN", race: "monster", moral: "evil", hitDice: 2, hp: 6, movement: 9, large: false,
     int: 10, dex: 10, thac0: 18, ac: 5, acRear: 7, attacks: 1, damage: dice(1, 8), saves: FIGHTER_1, exp: 32,
-    weapon: "LONG SWORD", icon: "hobgoblin",
+    weapon: "LONG SWORD", coins: { copper: 18, gold: 7 }, items: ["long-sword"], icon: "hobgoblin",
   },
   ogre: {
     id: "ogre", name: "OGRE", race: "monstrous humanoid", moral: "evil", hitDice: 5, hp: 21, movement: 9, large: true,
-    int: 6, dex: 10, thac0: 15, ac: 5, acRear: 7, attacks: 1, damage: dice(1, 10), saves: FIGHTER_5, exp: 195, icon: "ogre",
+    int: 6, dex: 10, thac0: 15, ac: 5, acRear: 7, attacks: 1, damage: dice(1, 10), saves: FIGHTER_5, exp: 195, coins: { gold: 5 }, icon: "ogre",
   },
   skeleton: {
     id: "skeleton", name: "SKELETON", race: "undead", moral: "neutral", hitDice: 1, hp: 5, movement: 12, large: false,

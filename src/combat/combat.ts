@@ -11,6 +11,7 @@ import {
 import type { Character } from "../rules/character";
 import { dice, rollDice } from "../rules/dice";
 import { rangePenalty } from "../rules/items";
+import { type Coins, type ItemId, addCoins, coinExperience, noCoins } from "../rules/money";
 import { type SaveKind, savePasses } from "../rules/saves";
 import { SPELLS, type SpellDef, type SpellId, castingDelay } from "../rules/spells";
 import { UNDEAD_KINDS, turnOutcome, turnsMany } from "../rules/turning";
@@ -92,13 +93,17 @@ export interface CombatOptions {
   morale?: number;
   /** True between walls, where a fireball spreads to seven squares across. [FAQ 8.3.3] */
   indoors?: boolean;
+  /** Treasure the fight is over, besides what the monsters carry. */
+  loot?: { coins: Coins; items: ItemId[] };
 }
 
 export interface Award {
-  /** Experience of all monsters defeated. */
+  /** Experience of all monsters defeated and of the money they leave. */
   total: number;
-  /** What each party member's share comes to; those not OK lose theirs. */
+  /** What each share comes to: the total divided among the party members who are OK. */
   share: number;
+  /** What a won fight leaves lying: the beaten monsters' money and gear and the fight's own treasure. */
+  loot: { coins: Coins; items: ItemId[] };
   /** What each character who is OK gained, with any bonus for a high prime score. */
   gains: Map<Character, number>;
 }
@@ -929,17 +934,35 @@ export class Combat {
   /**
    * Close a fight: bandage the dying, write hit points, condition, spells
    * and lasting magic back to the party's characters and share out the
-   * experience. Everyone in the party takes a share, but only those who
-   * are OK keep it. [FAQ 7.4] Monsters that ran away are worth nothing,
-   * nor are those that went down while charmed; those that surrendered
-   * count. [FAQ 7.13] A party that runs loses for good whoever it left
-   * lying on the field. [FAQ 7.2]
+   * experience.
+   *
+   * The total is the beaten monsters' experience and that of the money
+   * they leave, and it is shared among the party members who are OK at
+   * the end. [C64]: six goblin guards (14 each) with 84 silver between
+   * them gave a share of 22 to a party of six with two unconscious, which
+   * is (84 + 4.2) / 4. The FAQ has everyone take a share and the fallen
+   * lose theirs, which would have given 14. [FAQ 7.4]
+   *
+   * Monsters that ran away are worth nothing, nor are those that went
+   * down while charmed; those that surrendered count. [FAQ 7.13] A party
+   * that runs loses for good whoever it left lying on the field. [FAQ 7.2]
    */
   settle(): Award {
     let total = 0;
+    const loot = { coins: noCoins(), items: [] as ItemId[] };
+    if (this.result === "won" && this.options.loot) {
+      addCoins(loot.coins, this.options.loot.coins);
+      loot.items.push(...this.options.loot.items);
+    }
     for (const c of this.combatants) {
       const beaten = c.state !== "active" && c.state !== "fled";
-      if (c.home === "monsters" && beaten && !c.downAsAlly) total += c.exp;
+      if (c.home === "monsters" && beaten && !c.downAsAlly) {
+        total += c.exp;
+        if (this.result === "won" && c.monster) {
+          addCoins(loot.coins, c.monster.coins ?? {});
+          loot.items.push(...(c.monster.items ?? []));
+        }
+      }
       if (c.state === "dying" && this.result === "won") {
         c.hp = 0;
         c.state = "unconscious";
@@ -947,7 +970,9 @@ export class Combat {
       }
     }
     const party = this.combatants.filter((c) => c.home === "party");
-    const share = this.result === "won" && party.length > 0 ? Math.floor(total / party.length) : 0;
+    total = Math.floor(total + coinExperience(loot.coins));
+    const standing = party.filter((c) => c.state === "active" && c.side === "party").length;
+    const share = this.result === "won" && standing > 0 ? Math.floor(total / standing) : 0;
     const gains = new Map<Character, number>();
     for (const c of party) {
       const ch = c.character;
@@ -971,7 +996,7 @@ export class Combat {
         gains.set(ch, gain);
       }
     }
-    return { total, share, gains };
+    return { total, share, gains, loot };
   }
 }
 

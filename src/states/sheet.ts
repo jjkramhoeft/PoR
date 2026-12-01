@@ -15,6 +15,7 @@ import {
   strengthOf,
   thac0,
 } from "../rules/character";
+import { COIN_KINDS, COIN_NAMES, purseOf } from "../rules/money";
 import { abilityRange } from "../rules/races";
 import { FULLSCREEN, MENU_ROW } from "../ui/layout";
 import { MENU_COLOURS, MenuBar } from "../ui/menu";
@@ -47,8 +48,15 @@ export function drawSheet(screen: Screen, ch: Character, options: SheetOptions =
     const value = id === "str" ? strengthOf(ch) : String(ch.abilities[id]);
     screen.text(1, 7 + i, `${ABILITY_SHORT[id]} ${value}`, id === options.highlight ? C.Yellow : C.Green);
   });
-  screen.text(12, 7, "GOLD", C.Green);
-  screen.text(21, 7, String(ch.gold), C.Green);
+  // Every kind of money the character has, gold always. [Decision] for the kinds not yet seen on the C64.
+  const purse = purseOf(ch);
+  let moneyRow = 7;
+  for (const kind of COIN_KINDS) {
+    if (kind !== "gold" && purse[kind] === 0) continue;
+    screen.text(12, moneyRow, COIN_NAMES[kind], C.Green);
+    screen.text(21, moneyRow, String(purse[kind]), C.Green);
+    moneyRow++;
+  }
 
   const level = `LEVEL ${levelText(ch)}`;
   screen.text(1, 14, level, C.White);

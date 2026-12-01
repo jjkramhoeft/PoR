@@ -43,6 +43,9 @@ The images are copyrighted game imagery (SSI / TSR), kept to study layout and be
 | `camp-display.png` | `DISPLAY` for one character: `OSWIN IS AFFECTED BY:`, `PRESS ANY KEY TO CONTINUE` | camp-and-magic |
 | `camp-alter.png`, `camp-alter-order.png` | `ALTER:ORDER DROP SPEED ICON PICS EXIT`, and `ORDER` asking `WHO TAKES POSITION #1?` with `EXIT` under the names | camp-and-magic |
 | `camp-save.png`, `camp-save-slots.png` | `SAVE`: `SAVE GAME  EXIT`, then the cartridge's own `SELECT SLOT: DISK EF1 EF2 EF3` | camp-and-magic |
+| `treasure-take-money.png`, `treasure-take-amount.png` | `TAKE` `MONEY`: `TREASURE AVAILABLE` with ` SILVER   84`, `EXIT` and `WEIGHT LEFT YOU CAN CARRY :1580`; then `TAKE HOW MUCH SILVER 0` on the command line | events |
+| `treasure-take-items.png` | `TAKE` `ITEMS`: the goblins' gear as a full-screen list with `EXIT`, `ITEMS: NEXT TAKE EXIT` | events |
+| `treasure-left.png` | `EXIT` with treasure left: `THERE IS STILL TREASURE LEFT`, `GO BACK  LEAVE TREASURE` | events |
 | `codewheel-espruar.png`, `codewheel-dethek.png`, `codewheel-answers.png` | the code wheel's rune glyphs with their letters and numbers, and all 36 challenges with their answers. Not part of the remake; see `c64-emulator/NOTES.md` | none |
 
 When adding a capture, add its row here and name the spec file it informs.

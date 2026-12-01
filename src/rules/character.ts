@@ -5,6 +5,7 @@ import { type AlignmentId, CLASSES, type ClassId, classLabel } from "./classes";
 import { diceText } from "./dice";
 import { ARMOURS, BASE_MOVEMENT, FISTS, type Gear, WEAPONS, type WeaponDef } from "./items";
 import { type Gender, RACES, type RaceId } from "./races";
+import { type Coins, type OwnedItem, loadMovement } from "./money";
 import type { SpellId } from "./spells";
 
 export type Status = "okay" | "unconscious" | "dying" | "dead" | "gone";
@@ -58,6 +59,10 @@ export interface Character {
   memorised?: SpellId[];
   /** Magic that is still at work. */
   effects?: LastingEffect[];
+  /** Money other than gold: copper, silver, electrum, platinum, gems and jewelry. */
+  purse?: Partial<Coins>;
+  /** The pack: things carried but not readied, sixteen at most. */
+  items?: OwnedItem[];
   /** Spells chosen to be memorised at the next rest, in the order they will come. */
   learning?: SpellId[];
   /** Minutes of rest already spent on the spells being memorised. */
@@ -155,10 +160,14 @@ export function damageText(ch: Character): string {
   return diceText(weaponOf(ch).damage, damageBonus(ch));
 }
 
-/** Squares moved in a combat round: 12, or less in heavy armour. [FAQ 7.10], [FAQ 9.2.2] */
+/**
+ * Squares moved in a combat round: 12, or less in heavy armour or under a
+ * heavy load, whichever holds the character back more. [FAQ 7.10],
+ * [FAQ 9.2.2]
+ */
 export function movement(ch: Character): number {
   const armour = ch.gear?.armour ? ARMOURS[ch.gear.armour].maxMove : BASE_MOVEMENT;
-  return Math.min(BASE_MOVEMENT, armour);
+  return Math.min(BASE_MOVEMENT, armour, loadMovement(ch));
 }
 
 /** Level in one class, 0 if the character does not have it. */

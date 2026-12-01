@@ -4,6 +4,8 @@
  * its own wall type and door, so a wall can look different from either side.
  */
 
+import type { AreaEvents } from "../events/script";
+
 /** Compass directions, clockwise from north. Also the index of a square's side. */
 export type Dir = 0 | 1 | 2 | 3;
 export const N: Dir = 0;
@@ -84,6 +86,8 @@ export interface AreaData {
   start: Position;
   /** How safely the party rests here; left out, nothing disturbs it. [FAQ 12.4.2] */
   rest?: { quietMinutes: number; interruptChance: number };
+  /** The area's events: scripts, the squares that set them off, random encounters. */
+  events?: AreaEvents;
 }
 
 /** What happens when the party tries to leave a square through one side. */

@@ -538,7 +538,7 @@ describe("going down", () => {
 });
 
 describe("the end of a fight", () => {
-  it("shares the experience among the whole party but pays only those who are OK", () => {
+  it("shares the experience among the party members who are OK", () => {
     const a = hero("A", ["fighter"], { abilities: { ...hero("X").abilities, str: 16 } });
     const b = hero("B", ["cleric"], { hp: 1 });
     const c = hero("C", ["fighter", "thief"], { abilities: { ...hero("X").abilities, str: 18, dex: 18 } });
@@ -566,12 +566,12 @@ describe("the end of a fight", () => {
     expect(f.result).toBe("won");
 
     const award = f.settle();
-    // Two orcs at 16 each, three in the party.
-    expect(award).toMatchObject({ total: 32, share: 10 });
-    expect(a.exp).toBe(11); // strength 16: a tenth more
+    // Two orcs at 16 each, shared by the two who are still on their feet. [C64]
+    expect(award).toMatchObject({ total: 32, share: 16 });
+    expect(a.exp).toBe(17); // strength 16: a tenth more
     expect(b.exp).toBe(0);
     expect(b).toMatchObject({ hp: 0, status: "unconscious" });
-    expect(c.exp).toBe(10); // two classes: no bonus
+    expect(c.exp).toBe(16); // two classes: no bonus
     expect(a.status).toBe("okay");
   });
 

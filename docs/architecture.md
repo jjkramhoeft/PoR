@@ -1,6 +1,6 @@
 # Architecture
 
-How the browser game is put together, and why. It describes the code as it stands after milestone 6 and the choices already made for what comes next.
+How the browser game is put together, and why. It describes the code as it stands after milestone 7 and the choices already made for what comes next.
 
 ## Stack
 
@@ -31,8 +31,9 @@ TypeScript, built with Vite, tested with Vitest. No runtime dependencies. One `<
 | `src/combat/` | the battlefield, the combatants, the fight engine, laying a fight out; spell areas, spell effects, the computer's play | 4, 5 |
 | `src/party/` | the roster of saved characters, the party picked from it, the session shared by the screens | 3 |
 | `src/save/` | the saved game, its ten slots, out to a file and back | 6 |
+| `src/events/` | event scripts as data, the runner that goes through them, the journal | 7 |
 | `src/art/` | portraits and combat icons, the default look of a new character, the monsters' figures | 3, 4 |
-| `src/states/` | the screens: title, exploration, creation, sheet, icon editor, party menu, combat, the screen after a fight, the camp, the spell book, a list picker, a page of text, and the font demo | 1-6 |
+| `src/states/` | the screens: title, exploration (with the events' side of it), creation, sheet, icon editor, party menu, combat, the screen after a fight, treasure, the camp, the spell book, a list picker, a page of text, and the font demo | 1-7 |
 | `src/demo/` | placeholder content: a test area, a ready-made party, the practice fight, stand-in art | until 10 |
 
 Tests sit beside the code they test.
@@ -59,10 +60,12 @@ Explore → Camp (save, view, magic, rest, alter) → SpellBook, Picker, TextScr
 Title → Picker (saved games) → Explore
 ```
 
+Explore (event) → Combat → AfterCombat → Treasure → back to the event
+```
+
 To come:
 
 ```
-Explore → Event → Encounter → Combat → AfterCombat → Treasure → back
 Explore → Shop / Temple / Training hall / Clerk / Inn / Tavern
 Explore ⇄ Wilderness
 ```
@@ -120,11 +123,20 @@ Built in milestone 6.
 - **A saved game** (`save/saveGame.ts`) is one JSON document: the party (its own copies), the clock, the area's id and the position, the door tables of areas visited, the event flags, the settings and the seed of the dice. `SaveStore` keeps ten of them, A to J, in anything with `getItem` and `setItem`; the browser gives it local storage. `Explore.toSave()` makes one and `new Explore(game, { restore })` goes on from one. Areas are found by id through `world/areas.ts`.
 - **`Session`** carries the roster, the dice, the save store, the settings and, in the browser, file access for handing a slot out or reading one in.
 
+## Events, encounters and treasure
+
+Built in milestone 7.
+
+- **Scripts** (`events/script.ts`) are plain data: an event is a list of steps, a step is an object with a `do`. Numbers can come from flags, dice or Party Strength; tests branch on flags, chances and the party. An area carries its scripts, the squares that set them off, its random encounters and its entry and interrupted-rest events in `AreaData.events`.
+- **`EventRunner`** (`events/runner.ts`) keeps a stack of step lists and goes through them until a step needs the player. It then calls the host and waits; the host calls back with the answer. The encounter (surprise, the menu, the monsters' answers, flight, the five ways of speaking) is logic of the runner; the host only shows text, offers choices and runs fights. The runner knows nothing of screens, so scripts are tested with a host that answers from a list.
+- **`Explore` is the host.** It shows event text in its pager, choices as a `MenuBar` or a list in the text window, pictures by name (`art/pictures.ts`), and turns a fight into `CombatScreen` → `AfterCombat` → `TreasureScreen`. Flags live on `Explore` and go into the saved game; an event in progress is not saved (saving is from camp only).
+- **Money and things** (`rules/money.ts`): seven kinds of coins, a catalogue of items with weights and values, the pack (`items` on the character), what can be carried and how a load slows. `gear` is still what a character fights with; the pack and `gear` are joined by `READY` in milestone 8.
+- **Loot**: `Combat.settle()` gathers the beaten monsters' money and gear and the fight's own treasure into the award, counts the money's experience in, and divides among those who are OK.
+- **The journal** (`events/journal.ts`) is a registry of texts by number; entries met are flags.
+
 ## Planned
 
 Decisions taken for the milestones ahead. Each becomes a section above once built.
-
-**Events (7).** An event is a list of steps (text, picture, choice, encounter, treasure, flag tests, moves between areas), interpreted by one small runner. The step list is derived from the original's instruction set in [spec/events.md](spec/events.md). Flags are named, not numbered.
 
 **Content tables (7-10).** Monsters, items and spells as typed tables, filled from `reference/faq/bestiary.md`, `items.md` and `spells.md`. Areas as `AreaData` plus an event list and encounter tables.
 

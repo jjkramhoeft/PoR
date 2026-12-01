@@ -19,7 +19,9 @@ Needs Node.js. From the project root:
 
 Characters you create are kept in the browser's local storage. `PARTY AND CHARACTERS` on the start screen rolls them up and picks the party. A new character is saved first and joins the party through `ADD CHARACTER TO PARTY`, as in the C64 game.
 
-`PRACTICE FIGHT` on the start screen, or `F` while walking the test area, puts the party (or a ready-made one) against a band of monsters. It stands in for real encounters until milestone 7: the party is healed first and lent weapons, armour and spells, and Escape on the combat menu leaves the fight. In a fight, `QUICK` lets the computer play a character, Alt-Q the whole party and Space takes it back; Alt-M lets characters on `QUICK` cast spells.
+`PRACTICE FIGHT` on the start screen, or `F` while walking the test area, puts the party (or a ready-made one) against a band of monsters. It is for trying fights out: the party is healed first and lent weapons, armour and spells, and Escape on the combat menu leaves the fight. In a fight, `QUICK` lets the computer play a character, Alt-Q the whole party and Space takes it back; Alt-M lets characters on `QUICK` cast spells.
+
+The test area has a few placeholder events to walk into: goblins guarding the west end of the street (fight them or talk), a notice east of the start, a fountain in the square, a chest to `SEARCH` for in the first shed, a trap and a voice in the keep, and wandering monsters. `J` opens the journal.
 
 `ENCAMP` in the test area opens the camp: memorise spells (`MAGIC`, `MEMORIZE`), rest, change the marching order, and save the game to one of ten slots. `LOAD SAVED GAME` on the start screen goes on with a saved game, and can hand a slot out as a file or read one in.
 
@@ -33,7 +35,7 @@ Each milestone is committed as `milestoneN`. Milestones 1 to 9 build the engine 
 4. [x] **Combat core**: initiative, movement, melee, facing and rear attacks, guard and delay, dying and bandaging, experience screen.
 5. [x] **Combat complete**: ranged attacks, spells and area templates, morale, fleeing, quick (computer) control, monster AI.
 6. [x] **Camp and magic**: rest, memorise, scribe, natural healing, interrupted rest, save and load.
-7. [ ] **Events and encounters**: declarative event scripts, encounter menu, parlay, treasure screen, journal overlay.
+7. [x] **Events and encounters**: declarative event scripts, encounter menu, parlay, treasure screen, journal overlay.
 8. [ ] **Town services**: commission ledger and clerk, shops, temple, training hall, inn, tavern, hirelings.
 9. [ ] **Overland travel**: wilderness view, eight-direction movement, site entry.
 10. [ ] **Content**: early, middle and late game, built area by area (`docs/spec/areas.md`).

@@ -2,6 +2,7 @@ import { C } from "../gfx/palette";
 import { type AreaData, DOOR_LOCKED, E, N, S, W } from "../world/area";
 import { AreaBuilder } from "../world/builder";
 import { BRICK, STONE, TIMBER } from "../world/walls";
+import { TEST_EVENTS } from "./testEvents";
 
 /**
  * A placeholder area for trying out exploration; it is not game content.
@@ -55,5 +56,6 @@ export function buildTestArea(): AreaData {
     start: { x: 8, y: 1, facing: S },
     // Eight quiet hours, then a small chance at every tick that something turns up.
     rest: { quietMinutes: 480, interruptChance: 2 },
+    events: TEST_EVENTS,
   });
 }
