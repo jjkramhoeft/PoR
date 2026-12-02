@@ -114,8 +114,10 @@ export function restore(ch: Character, amount: number): number {
 export interface RestRules {
   /** Minutes the party may rest before anything can disturb it. */
   quietMinutes: number;
-  /** Chance in a hundred, at every tick after that, that the rest is interrupted. */
+  /** Chance in a hundred that the rest is interrupted, each time it is checked after that. */
   interruptChance: number;
+  /** Minutes between checks: 480 in the wilderness, 120 in the Slums. Every tick if left out. [FAQ 6] */
+  every?: number;
 }
 
 /** A rest nothing disturbs. */
@@ -154,7 +156,8 @@ export function restTick(party: readonly Character[], progress: RestProgress, ru
     for (const ch of party) restore(ch, 1);
     result.healed = true;
   }
-  if (rules.interruptChance > 0 && progress.rested > rules.quietMinutes) {
+  const due = !rules.every || progress.rested % rules.every === 0;
+  if (rules.interruptChance > 0 && progress.rested > rules.quietMinutes && due) {
     result.interrupted = rng.int(1, 100) <= rules.interruptChance;
   }
   return result;

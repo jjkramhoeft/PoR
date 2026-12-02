@@ -83,6 +83,12 @@ export interface EncounterStep {
   morale?: number;
   /** What each way of speaking leads to. Without it, talking leads to a fight. */
   parlay?: Partial<Record<Attitude, Step[]>>;
+  /**
+   * For monsters met at random: how ready they are to talk and what each
+   * way of speaking is worth to them. A way of speaking with no steps of
+   * its own is then scored by the FAQ's sum. [FAQ 6.13.2]
+   */
+  talk?: { receptive: number; modifiers: Record<Attitude, number> };
   /** Treasure besides what the monsters carry. */
   treasure?: Treasure;
   /** Steps after a fight is won. */
@@ -134,6 +140,8 @@ export type Step =
   | { do: "move"; area?: string; x: number; y: number; facing?: Dir }
   /** Step the party back to the square it came from. */
   | { do: "back" }
+  /** Go back to where the party was before it last changed areas: out of a lair, back onto the map. */
+  | { do: "return" }
   /** A shop: arms and armour, or general goods. */
   | { do: "shop"; stock: "arms" | "general" }
   /** A temple and its cures. */

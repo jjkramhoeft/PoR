@@ -19,7 +19,7 @@ import {
 /** The settings of an area that are not drawn on its grid. */
 export type AreaSettings = Pick<
   AreaData,
-  "wallSet" | "sky" | "ground" | "ceiling" | "floor" | "areaMapAllowed" | "rest" | "events"
+  "wallSet" | "sky" | "ground" | "ceiling" | "floor" | "areaMapAllowed" | "rest" | "events" | "lair"
 > & { start: Position };
 
 /**

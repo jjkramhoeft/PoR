@@ -37,6 +37,8 @@ export interface SavedGame {
   areaId: string;
   position: Position;
   searching: boolean;
+  /** Where the party was before it last changed areas, for coming out of a lair onto the map again. */
+  cameFrom?: { areaId: string; position: Position };
   /** Door tables of the areas visited, as they stand now: doors forced open stay open. */
   doors: Record<string, number[]>;
   /** Progress flags and counters set by events. */

@@ -1,6 +1,7 @@
 import { drawPicture } from "../art/pictures";
 import type { Award } from "../combat/combat";
-import { fieldFromArea, setUpFight } from "../combat/setup";
+import { DX8, DY8, type Dir8 } from "../combat/battlefield";
+import { type FieldPlan, fieldFromArea, setUpFight, wildField } from "../combat/setup";
 import type { Game, GameState, Pointer } from "../core/game";
 import { Rng } from "../core/rng";
 import { demoParty } from "../demo/party";
@@ -9,12 +10,12 @@ import { startTestFight } from "../demo/testFight";
 import { hireling } from "../events/commissions";
 import { journalFlag, journalReference, journalSeen, journalText } from "../events/journal";
 import { type EventHost, EventRunner, type FightResult, type FightSpec } from "../events/runner";
-import type { SquareEvent, Step, Trigger } from "../events/script";
+import type { AreaEvents, SquareEvent, Step, Trigger } from "../events/script";
 import { drawFrame } from "../gfx/frame";
 import { C } from "../gfx/palette";
 import type { Screen } from "../gfx/screen";
 import { type Character, hasClass, isCaster } from "../rules/character";
-import { type Coins, type ItemId, SHOP_STOCK, changeUp, coinCount, noCoins, pay } from "../rules/money";
+import { type Coins, type ItemId, SHOP_STOCK, changeUp, coinCount, noCoins, partyStrength, pay } from "../rules/money";
 import { SAFE_REST, passTime } from "../rules/rest";
 import { SAVE_VERSION, type SaveStore, type SavedGame, type Settings, defaultSettings } from "../save/saveGame";
 import { EXPLORE, FULLSCREEN, MENU_ROW } from "../ui/layout";
@@ -23,9 +24,18 @@ import { WhoPrompt, drawRoster } from "../ui/roster";
 import { TextPager, wrapText } from "../ui/text";
 import { Area, type AreaData, DIR_LETTERS, type Dir, type Position } from "../world/area";
 import { drawAreaMap } from "../world/areaMap";
-import { areaById } from "../world/areas";
+import { areaById, overlandById } from "../world/areas";
 import { GameClock, SEARCH_MINUTES, STEP_MINUTES } from "../world/clock";
 import { stepForward, turnAround, turnLeft, turnRight } from "../world/movement";
+import {
+  OVERLAND_STEP_MINUTES,
+  Overland,
+  type OverlandData,
+  drawOverland,
+  overlandSquareAt,
+  wildDisturbance,
+  wildStep,
+} from "../world/overland";
 import { drawView3d } from "../world/view3d";
 import { TEST_WALLS, WALL_SETS } from "../world/walls";
 import { AfterCombat } from "./afterCombat";
@@ -48,6 +58,14 @@ const INTRO =
   "MEMORISES SPELLS AND SAVES THE GAME. J OPENS THE JOURNAL.";
 
 const MOVE_HINT = "I,J,K,M OR CURSOR KEYS, RETURN FOR MENU";
+const TREK_HINT = "CURSOR KEYS OR 1-9, RETURN FOR MENU";
+
+/** Steps on the overland map: the cursor keys, and the number pad's layout for all eight directions. [Decision] */
+const TREK_KEYS: Readonly<Record<string, Dir8>> = {
+  up: 0, right: 2, down: 4, left: 6,
+  "8": 0, "9": 1, "6": 2, "3": 3, "2": 4, "1": 5, "4": 6, "7": 7,
+  pageup: 1, pagedown: 3, end: 5, home: 7,
+};
 const CONTINUE = "PRESS <RETURN> OR BUTTON TO CONTINUE";
 /** Half a blink of the party marker in the overhead view. */
 const BLINK_MS = 250;
@@ -73,6 +91,8 @@ const MOVE_KEYS: Readonly<Record<string, Move>> = {
 
 export interface ExploreOptions {
   area?: AreaData;
+  /** Start on an overland map instead of in an area. */
+  overland?: OverlandData;
   /** The characters who walk the area. Without one, a ready-made party of six. */
   party?: Character[];
   /** Decides the dice rolls; pass a seeded one to replay a walk in a test. */
@@ -118,6 +138,10 @@ export class Explore implements GameState, EventHost {
   party: Character[];
   private readonly onPartyChanged: () => void;
   private readonly saves: SaveStore | undefined;
+  /** The overland map the party is on, when it is not in an area. */
+  private wilds: Overland | undefined;
+  /** Where the party was before it last changed areas. */
+  private cameFrom: { areaId: string; position: Position } | undefined;
   /** Door tables of areas the party has left, by area id. */
   private readonly doors: Record<string, number[]>;
   /** A question put to the roster, such as whom a spell is for. */
@@ -154,10 +178,17 @@ export class Explore implements GameState, EventHost {
     this.clock = new GameClock(saved?.minutes ?? 0);
     this.flags = { ...(saved?.flags ?? {}) };
     this.doors = { ...(saved?.doors ?? {}) };
+    const wild = options.overland ?? (saved ? overlandById(saved.areaId) : undefined);
+    if (wild) {
+      this.wilds = new Overland(wild);
+      this.pos = { ...wild.start, facing: 0 };
+    }
     if (saved) {
       this.party = saved.party;
-      if (this.area.inBounds(saved.position.x, saved.position.y)) this.pos = { ...saved.position };
+      const there = this.wilds ?? this.area;
+      if (there.inBounds(saved.position.x, saved.position.y)) this.pos = { ...saved.position };
       this.search = saved.searching;
+      this.cameFrom = saved.cameFrom;
       const doors = saved.doors[this.area.data.id];
       if (doors) this.area.restoreDoors(doors);
     }
@@ -176,7 +207,8 @@ export class Explore implements GameState, EventHost {
           this.game.push(new CharacterSheet(this.game, this.party[this.member]!, { party: this.party, onChanged: this.onPartyChanged })),
       },
       { label: "CAST", visible: () => isCaster(this.party[this.member]!), action: () => this.cast() },
-      { label: "AREA", action: () => this.toggleOverhead() },
+      // The overland map has no overhead view of its own: it is one already. [DOS] `119`
+      { label: "AREA", visible: () => !this.wilds, action: () => this.toggleOverhead() },
       { label: "ENCAMP", action: () => this.encamp() },
       {
         label: "SEARCH",
@@ -218,10 +250,21 @@ export class Explore implements GameState, EventHost {
     return this.overhead;
   }
 
-  /** The status line under the roster: facing, time, position and the search mark. */
+  /** The status line under the roster: facing, time, position and the search mark. On the overland map there is no facing. */
   get status(): string {
     const { x, y, facing } = this.pos;
-    return `${DIR_LETTERS[facing]} ${this.clock} ${x},${y}${this.search ? " SEARCH" : ""}`;
+    const where = `${this.clock} ${x},${y}${this.search ? " SEARCH" : ""}`;
+    return this.wilds ? where : `${DIR_LETTERS[facing]} ${where}`;
+  }
+
+  /** True while the party is on the overland map. */
+  get overland(): boolean {
+    return this.wilds !== undefined;
+  }
+
+  /** What the party is in, an area or the overland map: its id, its events and how safely it rests there. */
+  private get place(): { id: string; events?: AreaEvents; rest?: { quietMinutes: number; interruptChance: number; every?: number } } {
+    return this.wilds?.data ?? this.area.data;
   }
 
   /** The text window's current lines. */
@@ -247,7 +290,7 @@ export class Explore implements GameState, EventHost {
     const bar = this.eventBar ?? this.prompt;
     if (bar) return [bar.prompt, ...bar.visible.map((i) => i.label)].filter((w) => w.length > 0).join(" ");
     if (this.eventList) return "";
-    if (this.moving) return MOVE_HINT;
+    if (this.moving) return this.wilds ? TREK_HINT : MOVE_HINT;
     return this.menu.visible.map((i) => i.label).join(" ");
   }
 
@@ -271,8 +314,9 @@ export class Explore implements GameState, EventHost {
       savedAt: Date.now(),
       party: JSON.parse(JSON.stringify(this.party)) as Character[],
       minutes: this.clock.minutes,
-      areaId: this.area.data.id,
+      areaId: this.place.id,
       position: { ...this.pos },
+      cameFrom: this.cameFrom,
       searching: this.search,
       doors: { ...this.doors, [this.area.data.id]: this.area.doorTable },
       flags: { ...this.flags },
@@ -293,7 +337,7 @@ export class Explore implements GameState, EventHost {
         clock: this.clock,
         rng: this.rng,
         settings: this.settings,
-        rest: this.area.data.rest,
+        rest: this.place.rest,
         saves: this.saves,
         makeSave: () => this.toSave(),
         onPartyChanged: this.onPartyChanged,
@@ -304,9 +348,12 @@ export class Explore implements GameState, EventHost {
 
   /** What disturbs a rest: the area's own event for it, its random encounter, or a practice band where it has neither. */
   private restInterrupted(): void {
-    const events = this.area.data.events;
+    const events = this.place.events;
     const event = events?.restInterrupted ?? events?.random?.event;
-    if (!event || !this.startEvent(event)) this.practiceFight();
+    if (event && this.startEvent(event)) return;
+    // In the wilderness it is the monsters of that part of the map, never a lair. [FAQ 6.13.2]
+    const steps = this.wilds ? wildDisturbance(this.wilds, this.pos.x, partyStrength(this.party), this.rng) : undefined;
+    if (!steps || !this.startSteps(steps)) this.practiceFight();
   }
 
   /** CAST from the adventure menu: a spell from the chosen character's memory. */
@@ -368,6 +415,29 @@ export class Explore implements GameState, EventHost {
     else this.forward();
   }
 
+  /**
+   * A step on the overland map, in one of eight directions. It takes
+   * twelve hours. Open water, and a stretch that is not yet passable,
+   * stop the party where it stands. [FAQ 6.13.2], [FAQ 7.3]
+   */
+  private trek(dir: Dir8): void {
+    const wilds = this.wilds!;
+    const x = this.pos.x + DX8[dir]!;
+    const y = this.pos.y + DY8[dir]!;
+    this.pager.set("");
+    this.blinkMs = 0;
+    if (!wilds.passable(x, y, this.flags)) return;
+    this.prev = { ...this.pos };
+    this.pos = { x, y, facing: this.pos.facing };
+    this.pass(OVERLAND_STEP_MINUTES);
+    this.arrive();
+  }
+
+  /** The battlefield for a fight where the party stands: made from the map around it, or open country. */
+  private fieldHere(): FieldPlan {
+    return this.wilds ? wildField(this.rng) : fieldFromArea(this.area, this.pos);
+  }
+
   private forward(): void {
     const step = stepForward(this.area, this.pos);
     if (step.blockedBy === "locked") {
@@ -388,7 +458,7 @@ export class Explore implements GameState, EventHost {
   private practiceFight(): void {
     this.pager.set("");
     startTestFight(this.game, this.party, this.rng, {
-      plan: fieldFromArea(this.area, this.pos),
+      plan: this.fieldHere(),
       settings: this.settings,
       onDone: (_result, minutes) => {
         this.pass(minutes);
@@ -429,15 +499,15 @@ export class Explore implements GameState, EventHost {
 
   /** Make the runner for the area's scripts and run its entry event. */
   private loadEvents(): void {
-    const events = this.area.data.events;
-    this.runner = events ? new EventRunner(this, events.scripts) : undefined;
+    const events = this.place.events;
+    this.runner = new EventRunner(this, events?.scripts ?? {});
     if (events?.entry) this.startEvent(events.entry);
   }
 
   /** The event a square holds for a trigger, if any. */
   private squareEvent(on: Trigger): SquareEvent | undefined {
     const { x, y } = this.pos;
-    return this.area.data.events?.squares?.find(
+    return this.place.events?.squares?.find(
       (s) => s.on === on && x >= s.x && x <= (s.x2 ?? s.x) && y >= s.y && y <= (s.y2 ?? s.y),
     );
   }
@@ -458,14 +528,19 @@ export class Explore implements GameState, EventHost {
    * encounter may come up. [C64], [FAQ 12.3.1]
    */
   private arrive(): void {
-    const events = this.area.data.events;
-    if (!events || !this.runner) return;
+    const events = this.place.events;
     const queue: string[] = [];
     const enter = this.squareEvent("enter");
     if (enter) queue.push(enter.event);
     const search = this.search ? this.squareEvent("search") : undefined;
     if (search) queue.push(search.event);
-    if (queue.length === 0 && this.randomDue()) queue.push(events.random!.event);
+    if (queue.length === 0 && this.wilds) {
+      // On the overland map the part of the map decides what is met. [FAQ 6.13.2]
+      const steps = wildStep(this.wilds, this.pos.x, partyStrength(this.party), this.rng);
+      if (steps) this.startSteps(steps);
+      return;
+    }
+    if (queue.length === 0 && events && this.randomDue()) queue.push(events.random!.event);
     const next = (): void => {
       const event = queue.shift();
       if (event && this.party.some((ch) => ch.status === "okay")) this.startEvent(event, next);
@@ -475,11 +550,18 @@ export class Explore implements GameState, EventHost {
 
   /** Whether a random encounter comes up at this step: the area's chance, greater while searching, until its quota is met. [FAQ 6] */
   private randomDue(): boolean {
-    const random = this.area.data.events?.random;
+    const random = this.place.events?.random;
     if (!random) return false;
     if (random.counter && random.quota !== undefined && (this.flags[random.counter] ?? 0) >= random.quota) return false;
     const chance = random.chance + (this.search ? (random.searching ?? 0) : 0);
     return this.rng.int(1, random.outOf) <= chance;
+  }
+
+  /** Run steps made up on the spot, such as an encounter in the wilderness. */
+  private startSteps(steps: Step[]): boolean {
+    if (!this.runner) return false;
+    this.eventText = "";
+    return this.runner.startSteps(steps, () => (this.shown = null));
   }
 
   // What follows is the event runner's side of the screen: `EventHost`.
@@ -526,11 +608,11 @@ export class Explore implements GameState, EventHost {
 
   private openFight(spec: FightSpec, done: (result: FightResult) => void): void {
     const { x, y } = this.pos;
-    const combat = setUpFight(fieldFromArea(this.area, this.pos), this.party, spec.monsters, this.rng, {
+    const combat = setUpFight(this.fieldHere(), this.party, spec.monsters, this.rng, {
       surprised: spec.surprised,
       distance: spec.distance,
       morale: spec.morale,
-      indoors: this.area.indoor(x, y),
+      indoors: !this.wilds && this.area.indoor(x, y),
       loot: { coins: spec.coins, items: spec.items },
     });
     this.game.push(
@@ -632,20 +714,39 @@ export class Explore implements GameState, EventHost {
     else this.pause(done);
   }
 
+  /**
+   * Put the party on another square, in this place or another: an area or
+   * an overland map, by id. Going into a lair forgets what was done there
+   * before, so its monsters and treasure are back. [FAQ 6.14]
+   */
   travel(area: string | undefined, x: number, y: number, facing: Dir | undefined): void {
-    if (area && area !== this.area.data.id) {
-      const data = areaById(area);
-      if (!data) return;
-      this.doors[this.area.data.id] = this.area.doorTable;
-      this.area = new Area(data);
-      const doors = this.doors[area];
-      if (doors) this.area.restoreDoors(doors);
+    if (area && area !== this.place.id) {
+      const wild = overlandById(area);
+      const data = wild ? undefined : areaById(area);
+      if (!wild && !data) return;
+      this.cameFrom = { areaId: this.place.id, position: { ...this.pos } };
+      if (!this.wilds) this.doors[this.area.data.id] = this.area.doorTable;
       this.overhead = false;
-      this.runner = this.area.data.events ? new EventRunner(this, this.area.data.events.scripts) : undefined;
+      if (wild) this.wilds = new Overland(wild);
+      else {
+        this.wilds = undefined;
+        this.area = new Area(data!);
+        const doors = this.doors[area];
+        if (doors) this.area.restoreDoors(doors);
+        if (data!.lair) {
+          for (const flag of Object.keys(this.flags)) if (flag.startsWith(`${area}.`)) delete this.flags[flag];
+        }
+      }
+      this.runner = new EventRunner(this, this.place.events?.scripts ?? {});
     }
-    if (!this.area.inBounds(x, y)) return;
+    if (!(this.wilds ?? this.area).inBounds(x, y)) return;
     this.pos = { x, y, facing: facing ?? this.pos.facing };
     this.prev = { ...this.pos };
+  }
+
+  returnToPlace(): void {
+    const back = this.cameFrom;
+    if (back) this.travel(back.areaId, back.position.x, back.position.y, back.position.facing);
   }
 
   back(): void {
@@ -715,6 +816,12 @@ export class Explore implements GameState, EventHost {
       return;
     }
     if (this.moving) {
+      if (this.wilds) {
+        const dir = TREK_KEYS[key];
+        if (dir !== undefined) this.trek(dir);
+        else if (key === "enter" || key === "escape") this.moving = false;
+        return;
+      }
       const move = MOVE_KEYS[key];
       if (move) this.move(move);
       else if (key === "enter" || key === "escape") this.moving = false;
@@ -764,6 +871,17 @@ export class Explore implements GameState, EventHost {
     const { picture, roster } = EXPLORE;
     const vx = p.x - picture.x;
     const vy = p.y - picture.y;
+    if (this.wilds && vx >= 0 && vy >= 0 && vx < picture.w && vy < picture.h) {
+      // On the overland map a click on a square next to the party steps onto it.
+      const at = overlandSquareAt(picture, this.pos, p.x, p.y);
+      const dx = at ? at.x - this.pos.x : 0;
+      const dy = at ? at.y - this.pos.y : 0;
+      if (at && Math.abs(dx) <= 1 && Math.abs(dy) <= 1 && (dx !== 0 || dy !== 0)) {
+        const dir = ([0, 1, 2, 3, 4, 5, 6, 7] as Dir8[]).find((d) => DX8[d] === dx && DY8[d] === dy);
+        if (dir !== undefined) this.trek(dir);
+      }
+      return;
+    }
     if (vx >= 0 && vy >= 0 && vx < picture.w && vy < picture.h) {
       // The picture is a direction pad: sides turn, the middle walks, its foot turns about.
       const third = picture.w / 3;
@@ -794,7 +912,8 @@ export class Explore implements GameState, EventHost {
     const { picture, status, text } = EXPLORE;
     const pictured = this.shown !== null && drawPicture(screen, picture, this.shown);
     if (!pictured) {
-      if (this.overhead) drawAreaMap(screen, picture, this.area, this.pos, this.blinkMs < BLINK_MS);
+      if (this.wilds) drawOverland(screen, picture, this.wilds, this.pos, this.blinkMs < BLINK_MS);
+      else if (this.overhead) drawAreaMap(screen, picture, this.area, this.pos, this.blinkMs < BLINK_MS);
       else drawView3d(screen, picture, this.area, this.pos, WALL_SETS[this.area.data.wallSet] ?? TEST_WALLS);
     }
 
@@ -811,7 +930,7 @@ export class Explore implements GameState, EventHost {
     else if (this.eventBar) this.eventBar.draw(screen);
     else if (this.eventList || this.timer) this.promptLine(screen, "");
     else if (this.prompt) this.prompt.draw(screen);
-    else if (this.moving) this.promptLine(screen, MOVE_HINT);
+    else if (this.moving) this.promptLine(screen, this.wilds ? TREK_HINT : MOVE_HINT);
     else this.menu.draw(screen);
   }
 

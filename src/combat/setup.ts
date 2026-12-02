@@ -39,9 +39,27 @@ export interface FieldPlan {
   facing: Dir;
 }
 
-/** An open field for fights in the wilderness and for tests. */
+/** An open field for tests and practice fights. */
 export function openField(facing: Dir = N): FieldPlan {
   return { field: new Battlefield(), home: { x: HOME_X * SQUARE + 2, y: HOME_Y * SQUARE + 2 }, facing };
+}
+
+/**
+ * A battlefield in the wilderness: open ground with trees and rocks
+ * scattered over it, none of them near where the two sides start. [DOS]
+ * `140`, `143` for the look; where they stand is the dice's. [Decision]
+ */
+export function wildField(rng: Rng, facing: Dir = N): FieldPlan {
+  const plan = openField(facing);
+  plan.field.outdoor = true;
+  const { home, field } = plan;
+  for (let i = 0; i < 40; i++) {
+    const x = rng.int(0, field.w - 1);
+    const y = rng.int(0, field.h - 1);
+    if (Math.abs(x - home.x) <= 6 && Math.abs(y - home.y) <= 8) continue;
+    field.set(x, y, WALL);
+  }
+  return plan;
 }
 
 /**

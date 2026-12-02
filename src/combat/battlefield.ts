@@ -59,6 +59,8 @@ export function directionTo(from: Point, to: Point): Dir8 {
 
 export class Battlefield {
   readonly tiles: Uint8Array;
+  /** True for open country, where what stands in the way is trees and rocks rather than walls. */
+  outdoor = false;
 
   constructor(
     readonly w = FIELD_W,

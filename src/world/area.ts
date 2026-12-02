@@ -88,6 +88,8 @@ export interface AreaData {
   rest?: { quietMinutes: number; interruptChance: number };
   /** The area's events: scripts, the squares that set them off, random encounters. */
   events?: AreaEvents;
+  /** True for a lair: its flags are forgotten each time it is entered, so its monsters and treasure are there again. [FAQ 6.14] */
+  lair?: boolean;
 }
 
 /** What happens when the party tries to leave a square through one side. */

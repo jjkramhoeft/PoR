@@ -806,7 +806,10 @@ export class CombatScreen implements GameState {
         const fx = x0 + vx;
         const fy = y0 + vy;
         if (!field.inBounds(fx, fy)) screen.fillRect(px, py, tile, tile, C.Black);
-        else if (field.isWall(fx, fy)) drawWallTile(screen, px, py, tile);
+        else if (field.isWall(fx, fy)) {
+          if (field.outdoor) drawTreeTile(screen, px, py, (fx * 7 + fy * 3) % 3 === 0);
+          else drawWallTile(screen, px, py, tile);
+        }
         else if (this.combat.inCloud({ x: fx, y: fy })) drawCloudTile(screen, px, py, tile);
       }
     }
@@ -889,6 +892,20 @@ export class CombatScreen implements GameState {
 function moveLine(c: Combatant | undefined): string {
   const left = c ? Math.min(c.moveLeft, movementOf(c) * 2) : 0;
   return `MOVE/ATTACK, MOVE LEFT = ${Math.floor(left / 2)}`;
+}
+
+/** What stands in the way in open country: a tree, or now and then a rock. Placeholder art. */
+function drawTreeTile(screen: Screen, x: number, y: number, rock: boolean): void {
+  if (rock) {
+    screen.fillRect(x + 4, y + 10, 16, 10, C.LightGrey);
+    screen.fillRect(x + 7, y + 7, 10, 3, C.LightGrey);
+    screen.fillRect(x + 6, y + 18, 14, 2, C.Grey);
+    return;
+  }
+  screen.fillRect(x + 10, y + 14, 4, 8, C.Brown);
+  screen.fillRect(x + 4, y + 6, 16, 9, C.Green);
+  screen.fillRect(x + 7, y + 2, 10, 4, C.Green);
+  screen.fillRect(x + 8, y + 8, 3, 2, C.LightGreen);
 }
 
 /** A square of stinking cloud: a scatter of green on the floor. Placeholder art. */

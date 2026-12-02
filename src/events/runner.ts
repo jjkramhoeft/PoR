@@ -63,6 +63,8 @@ export interface EventHost {
   travel(area: string | undefined, x: number, y: number, facing: Dir | undefined): void;
   /** Step back to the square the party came from. */
   back(): void;
+  /** Go back to the place the party was in before it last changed areas. */
+  returnToPlace(): void;
   /** Open a place of business; `done` is called when the party leaves it. */
   service(step: Extract<Step, { do: "shop" | "temple" | "training" | "inn" }>, done: () => void): void;
   /** Ask who pays a price in gold and take it; `done` hears whether it was paid. */
@@ -118,6 +120,15 @@ export class EventRunner {
   start(event: string, onEnd?: () => void): boolean {
     const steps = this.scripts[event];
     if (!steps || this.running) return false;
+    this.frames = [{ steps, at: 0 }];
+    this.onEnd = onEnd;
+    this.run();
+    return true;
+  }
+
+  /** Run a list of steps that is not one of the area's named events, such as an encounter made up on the spot. */
+  startSteps(steps: readonly Step[], onEnd?: () => void): boolean {
+    if (this.running) return false;
     this.frames = [{ steps, at: 0 }];
     this.onEnd = onEnd;
     this.run();
@@ -310,6 +321,9 @@ export class EventRunner {
       case "back":
         host.back();
         return false;
+      case "return":
+        host.returnToPlace();
+        return false;
       case "move":
         host.travel(step.area, step.x, step.y, step.facing);
         return false;
@@ -358,6 +372,7 @@ export class EventRunner {
         if (!m) return false;
         // What follows in the parlay steps is dropped: the meeting is over.
         this.dropMeeting();
+        host.picture(null);
         this.push(m.step.left);
         return false;
       }
@@ -507,13 +522,13 @@ export class EventRunner {
   /**
    * What the monsters do when the party picks a command, where the script
    * does not say: they fight if attacked or waited for, unless they are
-   * the ones surprised, in which case waiting lets them slip away; they
+   * the ones surprised and the party is not, in which case waiting lets them slip away; they
    * let the party come closer and are willing to hear it. [FAQ 6.13.2]
    */
   private response(m: Meeting, command: "combat" | "wait" | "flee" | "advance" | "parlay"): Response {
     const scripted = m.step.responses?.[command];
     if (scripted) return scripted;
-    if (command === "wait") return m.surprise >= 2 ? "flee" : "combat";
+    if (command === "wait") return m.surprise === 2 ? "flee" : "combat";
     if (command === "advance") return "same";
     if (command === "parlay") return "parlay";
     return "combat";
@@ -573,9 +588,19 @@ export class EventRunner {
   private parlay(m: Meeting): void {
     this.host.choose(undefined, ATTITUDES.map((a) => a.toUpperCase()), false, (i) => {
       const attitude: Attitude = ATTITUDES[i]!;
-      const steps = m.step.parlay?.[attitude];
+      let steps = m.step.parlay?.[attitude];
+      const { talk, name } = m.step;
+      if (!steps && talk) {
+        // Monsters met at random are won over or not by the FAQ's sum. Its words. [FAQ 6.13.2]
+        const outcome = parleyOutcome(talk.receptive, talk.modifiers[attitude], this.host.leader(), this.host.rng);
+        if (outcome === "truce") {
+          steps = [{ do: "text", text: `YOU CONVINCE THE ${name} THAT COMBAT IS NOT NECESSARY AND YOU GO ON YOUR WAY.`, clear: true }, { do: "leave" }];
+        } else if (outcome === "leave") {
+          steps = [{ do: "text", text: `THE ${name} FALL FOR YOUR SPARKLING PERSONALITY AND WANDER AWAY WITHOUT A FIGHT.`, clear: true }, { do: "leave" }];
+        }
+      }
       this.waiting = false;
-      // A way of speaking the script has no answer to leads to a fight.
+      // A way of speaking with no answer to it leads to a fight.
       this.frames.push({ steps: steps ?? [{ do: "fight" }], at: 0, encounter: m });
       this.run();
     });

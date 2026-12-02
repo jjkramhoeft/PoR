@@ -95,6 +95,9 @@ class FakeHost implements EventHost {
   back(): void {
     this.log.push("<back>");
   }
+  returnToPlace(): void {
+    this.log.push("<return>");
+  }
   changed(): void {}
   destroyed(): void {
     this.log.push("<destroyed>");
@@ -276,7 +279,7 @@ describe("encounters", () => {
     };
     const nice = run(goblins(talk), (h) => (h.answers = ["PARLAY", "NICE"]));
     expect(nice.lastChoice).toEqual(["HAUGHTY", "SLY", "NICE", "MEEK", "ABUSIVE"]);
-    expect(nice.log.slice(2)).toEqual(["<PARLAY>", "<NICE>", "FRIENDS", "GONE", "AFTER"]);
+    expect(nice.log.slice(2)).toEqual(["<PARLAY>", "<NICE>", "FRIENDS", "<picture null>", "GONE", "AFTER"]);
     const sly = run(goblins(talk), (h) => (h.answers = ["PARLAY", "SLY"]));
     expect(sly.log.slice(2)).toEqual(["<PARLAY>", "<SLY>", "LIARS", "<fight>", "WON", "AFTER"]);
     // A way of speaking the script has no answer to leads to a fight.
