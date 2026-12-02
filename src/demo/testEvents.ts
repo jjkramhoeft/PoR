@@ -1,17 +1,66 @@
+import { type Commission, clerkSteps, registerHireling } from "../events/commissions";
 import { registerJournal } from "../events/journal";
 import type { AreaEvents, EncounterStep, Step } from "../events/script";
 import { dice } from "../rules/dice";
+import { demoParty } from "./party";
 
 /**
  * Events for the test grounds, to try the event steps out: text and
  * pictures, choices along the command line and as a list, an encounter
  * with a parley, treasure to be searched for, a trap, a journal entry and
- * wandering monsters. Placeholders in our own words, not game content.
+ * wandering monsters, and a small town: an armoury, a general store, a
+ * temple, a training hall with two for hire, an inn, a tavern and a
+ * clerk with commissions. Placeholders in our own words, not game
+ * content; the shop's and the inn's greetings are the C64's.
  */
 
 registerJournal({
   1: "THIS IS WHERE AN ENTRY OF THE ADVENTURER'S JOURNAL WOULD BE READ. THE GAME NAMES THE ENTRY; THE REMAKE SHOWS ITS TEXT AND KEEPS IT IN THE JOURNAL, WHICH J OPENS.",
 });
+
+registerJournal({ 1: "A STRANGER TELLS A LONG TALE OF A DRAGON THAT NOBODY ELSE HAS SEEN.", 2: "THE TALK IS OF GOBLINS ON THE WEST ROAD." }, true);
+
+/** Two for hire at the test hall: a fighter and a cleric, a level up on a new party. Placeholders. */
+function forHire(name: string, from: number, hp: number): void {
+  registerHireling(name.toLowerCase(), () => {
+    const ch = demoParty()[from]!;
+    return { ...ch, name, hp, hpMax: hp, levels: [2], gold: 0, gear: { weapon: from === 0 ? "long-sword" : "mace", armour: "chain-mail", shield: true } };
+  });
+}
+forHire("GARRIK", 0, 16);
+forHire("SISTER MAEVE", 1, 12);
+
+/** The clerk's work in the test grounds. Placeholders in our own words. */
+const COMMISSIONS: Commission[] = [
+  {
+    id: "street",
+    title: "CLEAR THE WEST STREET",
+    terms: "'GOBLINS HOLD THE WEST END OF THE STREET. SEE THEM OFF AND THE COUNCIL WILL PAY.'",
+    done: { flag: "guards" },
+    thanks: "'THE WEST STREET IS OPEN AGAIN. THE COUNCIL THANKS YOU.'",
+    reward: { coins: { gold: 100 }, experience: 50 },
+  },
+  {
+    id: "chest",
+    title: "FIND THE LOST CHEST",
+    terms: "'A CHEST WENT MISSING FROM THE SHEDS IN THE EAST. FIND IT.'",
+    offered: { flag: "commission.street", atLeast: 1 },
+    done: { flag: "chest" },
+    thanks: "'SO THAT IS WHERE IT WAS. KEEP WHAT WAS IN IT, AND THIS BESIDES.'",
+    reward: { coins: { platinum: 10 } },
+  },
+];
+
+/** A place of business asks before it lets the party in, as the shops of New Phlan do. [C64] `shop-arms.png` */
+function business(picture: string, greeting: string, enter: Step, daytimeOnly = false): Step[] {
+  const ask: Step[] = [
+    { do: "picture", picture },
+    { do: "text", text: greeting, clear: true },
+    { do: "ask", prompt: "", yes: [enter, { do: "text", text: "", clear: true }], no: [{ do: "text", text: "", clear: true }] },
+  ];
+  if (!daytimeOnly) return ask;
+  return [{ do: "if", test: { daytime: true }, then: ask, else: [{ do: "text", text: "THE DOOR IS SHUT FOR THE NIGHT.", clear: true }] }];
+}
 
 /** A wandering band: its size follows the party's strength, as the Slums' do. [FAQ 6] */
 function band(name: string, monster: "kobold" | "goblin" | "orc", over: number, text: string): EncounterStep {
@@ -78,6 +127,51 @@ const guards: Step[] = [
 const scripts: Record<string, Step[]> = {
   wanderers,
   guards,
+  armoury: business("shop", "THE SHOP SPECIALIZES IN ARMS AND ARMOR. 'CAN I SHOW YOU OUR WARES?'", { do: "shop", stock: "arms" }, true),
+  store: business("shop", "A GENERAL STORE. 'CAN I SHOW YOU OUR WARES?'", { do: "shop", stock: "general" }, true),
+  temple: business("temple", "A QUIET TEMPLE. 'DO YOU SEEK HEALING?'", { do: "temple" }),
+  hall: business("hall", "'WE TRAIN ALL COMERS HERE. DO YOU WANT TO TRAIN?'", { do: "training", classes: ["cleric", "fighter", "magic-user", "thief"], hirelings: ["garrik", "sister maeve"] }),
+  inn: [
+    { do: "picture", picture: "inn" },
+    { do: "text", text: "'IT WILL COST YOU 1 PLATINUM PIECE TO REST HERE.  DO YOU WANT TO STAY?'", clear: true },
+    {
+      do: "ask",
+      prompt: "",
+      yes: [{ do: "pay", gold: 5, paid: [{ do: "inn" }, { do: "text", text: "", clear: true }], refused: [{ do: "text", text: "'NO COIN, NO BED.'", clear: true }] }],
+      no: [{ do: "text", text: "", clear: true }],
+    },
+  ],
+  tavern: [
+    { do: "picture", picture: "tavern" },
+    // A pickpocket is at work 26 times in 256. [FAQ 6.2.2]
+    {
+      do: "if",
+      test: { chance: 26, outOf: 256 },
+      then: [{ do: "rob", percent: 20, itemChance: 5 }, { do: "text", text: "SOMEONE BRUSHES PAST YOU IN THE CROWD. YOUR PURSES FEEL LIGHTER.", clear: true }, { do: "pause" }],
+    },
+    { do: "text", text: "A NOISY TAVERN.", clear: true },
+    {
+      do: "menu",
+      options: [
+        {
+          label: "GAMBLE",
+          then: [
+            {
+              do: "wager",
+              lose: 30,
+              win: 20,
+              lost: [{ do: "text", text: "THE WHEEL STOPS ON RED. YOUR STAKE IS GONE.", clear: true }],
+              won: [{ do: "text", text: "THE WHEEL STOPS ON GREEN. YOU DOUBLE YOUR STAKE.", clear: true }],
+              kept: [{ do: "text", text: "THE WHEEL STOPS ON BLACK. YOU KEEP YOUR STAKE.", clear: true }],
+            },
+          ],
+        },
+        { label: "LISTEN", then: [{ do: "tale", of: 2 }] },
+        { label: "LEAVE", then: [{ do: "text", text: "", clear: true }] },
+      ],
+    },
+  ],
+  clerk: [{ do: "picture", picture: "clerk" }, ...clerkSteps(COMMISSIONS)],
   notice: [
     { do: "if", test: { flag: "notice" }, then: [{ do: "stop" }] },
     { do: "set", flag: "notice", to: 1 },
@@ -141,6 +235,13 @@ export const TEST_EVENTS: AreaEvents = {
     { x: 14, y: 3, on: "search", event: "chest" },
     { x: 1, y: 9, on: "enter", event: "trap" },
     { x: 9, y: 14, on: "enter", event: "voice" },
+    { x: 7, y: 3, on: "enter", event: "armoury" },
+    { x: 10, y: 3, on: "enter", event: "store" },
+    { x: 11, y: 6, on: "enter", event: "temple" },
+    { x: 14, y: 2, on: "enter", event: "hall" },
+    { x: 4, y: 10, on: "enter", event: "inn" },
+    { x: 8, y: 10, on: "enter", event: "tavern" },
+    { x: 1, y: 14, on: "enter", event: "clerk" },
   ],
   // The Slums' street figures: 1 in 14 at each step, 4 more in 14 while searching. [FAQ 6]
   random: { chance: 1, searching: 4, outOf: 14, event: "wanderers", counter: "wandered", quota: 5 },

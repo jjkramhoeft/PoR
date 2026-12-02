@@ -40,6 +40,8 @@ export interface CampContext {
   /** The saved games, and the game as it stands, for `SAVE`. Without them `SAVE` is not offered. */
   saves?: SaveStore;
   makeSave?: () => SavedGame;
+  /** Called when the camp is left by `EXIT`. */
+  onClose?: () => void;
   /** Called after the camp has closed because the rest was interrupted. */
   onInterrupted?: () => void;
   /** Called when something about the party changed that is worth keeping. */
@@ -152,11 +154,11 @@ export class Camp implements GameState {
     this.campBar = new MenuBar(
       [
         { label: "SAVE", visible: () => ctx.saves !== undefined && ctx.makeSave !== undefined, action: () => this.setMode("save") },
-        { label: "VIEW", action: () => this.game.push(new CharacterSheet(this.game, me())) },
+        { label: "VIEW", action: () => this.game.push(new CharacterSheet(this.game, me(), { party: this.ctx.party, onChanged: this.ctx.onPartyChanged })) },
         { label: "MAGIC", action: () => this.setMode("magic") },
         { label: "REST", action: () => this.openRest("camp") },
         { label: "ALTER", action: () => this.setMode("alter") },
-        { label: "EXIT", action: () => this.game.pop() },
+        { label: "EXIT", action: () => this.leave() },
       ],
       "ENCAMP:",
     );
@@ -472,10 +474,15 @@ export class Camp implements GameState {
     if (key === "up") this.member = (this.member + this.ctx.party.length - 1) % this.ctx.party.length;
     else if (key === "down") this.member = (this.member + 1) % this.ctx.party.length;
     else if (key === "escape") {
-      if (this.mode === "camp") this.game.pop();
+      if (this.mode === "camp") this.leave();
       else if (this.mode === "speed" || this.mode === "pics") this.setMode("alter");
       else this.setMode("camp");
     } else this.bar()?.handleKey(key);
+  }
+
+  private leave(): void {
+    this.game.pop();
+    this.ctx.onClose?.();
   }
 
   private closeNotice(): void {

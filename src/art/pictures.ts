@@ -57,8 +57,72 @@ function monster(screen: Screen, r: Rect, name: string): void {
   }
 }
 
+/** A room with a counter across it, and on the wall behind it whatever the place deals in. */
+function room(wall: number, draw: (screen: Screen, r: Rect) => void): (screen: Screen, r: Rect) => void {
+  return (screen, r) => {
+    screen.fillRect(r.x, r.y, r.w, 56, wall);
+    screen.fillRect(r.x, r.y + 56, r.w, r.h - 56, C.DarkGrey);
+    screen.fillRect(r.x + 6, r.y + 50, r.w - 12, 12, C.Brown);
+    screen.fillRect(r.x + 6, r.y + 50, r.w - 12, 2, C.Orange);
+    draw(screen, r);
+  };
+}
+
+const shop = room(C.Grey, (screen, r) => {
+  // A sword, a shield and an axe on the wall.
+  screen.fillRect(r.x + 18, r.y + 12, 2, 28, C.White);
+  screen.fillRect(r.x + 14, r.y + 34, 10, 2, C.Yellow);
+  screen.fillRect(r.x + 36, r.y + 14, 16, 20, C.Red);
+  screen.strokeRect(r.x + 36, r.y + 14, 16, 20, C.Yellow);
+  screen.fillRect(r.x + 66, r.y + 12, 2, 28, C.Brown);
+  screen.fillRect(r.x + 60, r.y + 12, 8, 8, C.LightGrey);
+});
+
+const temple = room(C.Blue, (screen, r) => {
+  // An altar with two candles under a window.
+  screen.fillRect(r.x + 36, r.y + 8, 16, 22, C.Yellow);
+  screen.fillRect(r.x + 43, r.y + 8, 2, 22, C.Blue);
+  screen.fillRect(r.x + 36, r.y + 18, 16, 2, C.Blue);
+  for (const dx of [20, 64]) {
+    screen.fillRect(r.x + dx, r.y + 36, 3, 14, C.White);
+    screen.fillRect(r.x + dx, r.y + 32, 3, 4, C.Yellow);
+  }
+});
+
+const hall = room(C.Brown, (screen, r) => {
+  // A practice dummy and a rack of staves.
+  screen.fillRect(r.x + 40, r.y + 14, 8, 8, C.Yellow);
+  screen.fillRect(r.x + 36, r.y + 22, 16, 20, C.Orange);
+  screen.fillRect(r.x + 28, r.y + 26, 32, 3, C.Orange);
+  for (let i = 0; i < 4; i++) screen.fillRect(r.x + 10 + i * 4, r.y + 10, 2, 38, C.LightGrey);
+});
+
+const tavern = room(C.Orange, (screen, r) => {
+  // Barrels behind the counter and mugs on it.
+  for (const dx of [12, 36, 60]) {
+    screen.fillRect(r.x + dx, r.y + 22, 18, 26, C.Brown);
+    screen.fillRect(r.x + dx, r.y + 28, 18, 2, C.Black);
+    screen.fillRect(r.x + dx, r.y + 40, 18, 2, C.Black);
+  }
+  for (const dx of [24, 52]) screen.fillRect(r.x + dx, r.y + 44, 6, 6, C.White);
+});
+
+const clerk = room(C.LightGrey, (screen, r) => {
+  // Shelves of ledgers and a scroll on the desk.
+  for (let row = 0; row < 3; row++) {
+    for (let i = 0; i < 9; i++) screen.fillRect(r.x + 10 + i * 8, r.y + 8 + row * 13, 6, 10, [C.Red, C.Blue, C.Green][(i + row) % 3]!);
+  }
+  screen.fillRect(r.x + 34, r.y + 46, 20, 4, C.White);
+});
+
 const PICTURES: Readonly<Record<string, (screen: Screen, rect: Rect) => void>> = {
   camp: drawCampPicture,
+  shop,
+  temple,
+  hall,
+  tavern,
+  inn: tavern,
+  clerk,
   chest,
   notice,
   fountain,

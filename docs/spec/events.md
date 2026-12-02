@@ -43,12 +43,17 @@ How the remake's steps are named, and what is not built yet:
 | `journal` | a journal entry or tavern tale (below) |
 | `move`, `back` | put the party on another square or in another area; step back to where it came from |
 | `call`, `stop` | run another event of the area; end the event |
+| `shop`, `temple`, `training`, `inn` | open a place of business (see [town.md](town.md)) and go on when the party leaves it |
+| `pay` | ask `WHO WILL PAY?` and take a price in gold |
+| `rob`, `wager`, `tale` | theft, a bet by the leader, a tavern tale |
+
+A `menu` option may carry a test and is then only offered while it holds; the clerk's list of commissions is made that way. A test `daytime` is true from 0:00 to 14:00, when shops and City Hall are open. `[FAQ 7.3]`
 
 Numbers in a script can be plain, a flag's value, a dice roll, or a share of Party Strength, which the original scales its encounters by. `[FAQ 7.14]`
 
 - An area's events are: its scripts by name; the squares that set them off, each `enter` or `search`; its random encounters; an entry event; and an event for an interrupted rest. Of the original's five entry points, "before the camp menu opens" has no counterpart yet: where resting is allowed is still a setting of the area. `[FAQ 12.3.1]`
 - Stepping onto a square runs its `enter` event, then its `search` event if `SEARCH` is on. `LOOK` runs the `search` event and takes ten minutes; with nothing there it says `YOU LOOK AROUND AND FIND NOTHING.` `[C64]` for the triggers, our words for the message
-- Not built: asking for a number or a word, picking a party member, `ROB`, casting a spell on the party, adding an NPC (milestone 8), and treasure by the original's numbered lists and random magic items (milestone 10).
+- Not built: asking for a word, picking a party member for anything but paying, casting a spell on the party, an NPC joining by the story, and treasure by the original's numbered lists and random magic items (milestone 10).
 - An event cannot be left with Escape, and walking waits until it is over. `[Decision]`
 
 ## Encounters
@@ -119,7 +124,7 @@ The remake follows this. Its own choices: `[Decision]`
 - A coin weighs one; items weigh what `[FAQ 9.2]` gives. A character can carry what its strength allows without being slowed and 988 more at most. `[FAQ 7.5.1]` Beyond the allowance movement drops to 9, 6 and 3. `[FAQ 7.10]`
 - A character carries sixteen things at most; arrows and the like share a place. `[FAQ 7.10]`
 - Money found in a fight counts for experience: 1 for a gold piece, 5 for platinum, 0.5, 0.05 and 0.005 for the smaller coins, 250 for a gem and 2200 for a piece of jewelry. `[FAQ 9.1]` It is added to the monsters' experience before the shares are worked out (see [combat.md](combat.md)).
-- The pack holds what is taken. Readying and using things from it comes with the shops (milestone 8); until then what a character fights with is still the `gear` of the practice fights.
+- The pack holds what is taken; readying is in [characters.md](characters.md).
 - Treasure gives experience too. A magic item with a plus is worth 400 per plus; other items have values of their own. `[FAQ 7.4]`, `[FAQ 9.3]`
 - Hired NPCs take their share of money before the party sees it. `[FAQ 4.2]`
 - Items, their values and where each magic item is found: `reference/faq/items.md`.

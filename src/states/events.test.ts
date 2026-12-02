@@ -380,6 +380,6 @@ describe("the test grounds", () => {
     expect(explore.position).toMatchObject({ x: 10, y: 1 });
     expect(explore.flags.notice).toBe(1);
     expect(explore.message.join(" ")).toContain("READ JOURNAL ENTRY 1");
-    expect(new Area(explore.area.data).data.events?.squares).toHaveLength(6);
+    expect(new Area(explore.area.data).data.events?.squares).toHaveLength(13);
   });
 });

@@ -29,6 +29,10 @@ class FakeHost implements EventHost {
   rng = new Scripted();
   searching = false;
   facing: Dir = 0;
+  minutes = 0;
+  /** Whether the party pays when asked, and the number it types. */
+  pays = true;
+  typed = 0;
   log: string[] = [];
   /** Answers to choices, by label, in the order they will be asked. */
   answers: string[] = [];
@@ -72,6 +76,18 @@ class FakeHost implements EventHost {
     this.flags[journalFlag(entry, tale)] = 1;
     this.log.push(journalReference(entry, tale));
     done();
+  }
+  service(step: { do: string }, done: () => void): void {
+    this.log.push(`<${step.do}>`);
+    done();
+  }
+  whoPays(gold: number, done: (paid: boolean) => void): void {
+    this.log.push(`<pay ${gold}>`);
+    done(this.pays);
+  }
+  amount(prompt: string, done: (n: number) => void): void {
+    this.log.push(`<${prompt}>`);
+    done(this.typed);
   }
   travel(area: string | undefined, x: number, y: number): void {
     this.log.push(`<travel ${area ?? "here"} ${x},${y}>`);
@@ -333,7 +349,7 @@ describe("money and what can be carried", () => {
     giveItem(ch, "arrow", 20);
     giveItem(ch, "arrow", 20);
     expect(ch.items).toEqual([{ id: "arrow", count: 40 }]);
-    expect(itemLabel(ch.items![0]!)).toBe("40 ARROWS");
+    expect(itemLabel(ch.items![0]!)).toBe("40 ARROW(S)");
     for (let i = 0; i < 15; i++) expect(giveItem(ch, "dagger")).toBe(true);
     expect(giveItem(ch, "dagger")).toBe(false);
     expect(giveItem(ch, "arrow", 1)).toBe(true);

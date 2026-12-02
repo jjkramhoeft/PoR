@@ -46,6 +46,12 @@ The images are copyrighted game imagery (SSI / TSR), kept to study layout and be
 | `treasure-take-money.png`, `treasure-take-amount.png` | `TAKE` `MONEY`: `TREASURE AVAILABLE` with ` SILVER   84`, `EXIT` and `WEIGHT LEFT YOU CAN CARRY :1580`; then `TAKE HOW MUCH SILVER 0` on the command line | events |
 | `treasure-take-items.png` | `TAKE` `ITEMS`: the goblins' gear as a full-screen list with `EXIT`, `ITEMS: NEXT TAKE EXIT` | events |
 | `treasure-left.png` | `EXIT` with treasure left: `THERE IS STILL TREASURE LEFT`, `GO BACK  LEAVE TREASURE` | events |
+| `shop-arms.png`, `shop-menu.png` | the arms shop at 8,11: `THE SHOP SPECIALIZES IN ARMS AND ARMOR. 'CAN I SHOW YOU OUR WARES?'` with `YES NO`, then `BUY VIEW POOL APPRAISE EXIT` | town |
+| `shop-buy.png` | `BUY`: the first page of goods with prices, `ITEMS: NEXT BUY EXIT` | town |
+| `sheet-items-menu.png`, `sheet-with-item.png` | the sheet in a shop: `PLATINUM 23`, `GOLD 4`, `VIEW:ITEMS TRADE DROP EXIT`; and with a quarter staff readied, named above `THACO` | characters |
+| `items-list.png`, `items-readied.png` | the item list: `EQUIPPED ITEM`, ` NO  QUARTER STAFF`, `READY TRADE DROP HALVE JOIN SELL ID EXIT`; and `READY` with its highlight and `EXIT` row | characters |
+| `hall-ask.png`, `hall-menu.png` | the clerics' training hall at 5,0: `'WE TRAIN ONLY CLERICS HERE. DO YOU WANT TO TRAIN?'`, then the party menu with `TRAIN CHARACTER` | town |
+| `inn-ask.png`, `inn-who-pays.png` | an inn at 2,14: `'IT WILL COST YOU 1 PLATINUM PIECE TO REST HERE.  DO YOU WANT TO STAY?'`, then `WHO WILL PAY?` | town |
 | `codewheel-espruar.png`, `codewheel-dethek.png`, `codewheel-answers.png` | the code wheel's rune glyphs with their letters and numbers, and all 36 challenges with their answers. Not part of the remake; see `c64-emulator/NOTES.md` | none |
 
 When adding a capture, add its row here and name the spec file it informs.

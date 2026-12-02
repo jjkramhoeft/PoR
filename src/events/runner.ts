@@ -3,7 +3,7 @@ import { charismaReaction } from "../rules/abilities";
 import { experienceGain } from "../rules/attack";
 import { type Character, movement } from "../rules/character";
 import { rollDice } from "../rules/dice";
-import { COIN_KINDS, type Coins, type ItemId, noCoins, partyStrength } from "../rules/money";
+import { COIN_KINDS, type Coins, type ItemId, giveCoins, itemWeight, noCoins, partyStrength, purseOf, removeItem } from "../rules/money";
 import { MONSTERS, type MonsterDef } from "../rules/monsters";
 import { characterSaves, raceSaveBonus, savePasses, SAVE_KINDS } from "../rules/saves";
 import type { Dir } from "../world/area";
@@ -45,6 +45,8 @@ export interface EventHost {
   readonly rng: Rng;
   readonly searching: boolean;
   readonly facing: Dir;
+  /** Game minutes since the adventure began. */
+  readonly minutes: number;
   /** The character the party is led by: the one chosen on the roster. */
   leader(): Character;
   /** Write text to the window under the picture. */
@@ -61,6 +63,12 @@ export interface EventHost {
   travel(area: string | undefined, x: number, y: number, facing: Dir | undefined): void;
   /** Step back to the square the party came from. */
   back(): void;
+  /** Open a place of business; `done` is called when the party leaves it. */
+  service(step: Extract<Step, { do: "shop" | "temple" | "training" | "inn" }>, done: () => void): void;
+  /** Ask who pays a price in gold and take it; `done` hears whether it was paid. */
+  whoPays(gold: number, done: (paid: boolean) => void): void;
+  /** Ask for a number on the command line. */
+  amount(prompt: string, done: (n: number) => void): void;
   /** Hit points, experience or belongings have changed. */
   changed(): void;
   /** Nobody in the party is left standing. */
@@ -150,6 +158,7 @@ export class EventRunner {
     }
     if ("chance" in t) return host.rng.int(1, t.outOf ?? 100) <= this.num(t.chance);
     if ("searching" in t) return host.searching;
+    if ("daytime" in t) return host.minutes % 1440 < 14 * 60;
     if ("facing" in t) return host.facing === t.facing;
     if ("partyHas" in t) {
       return host.party.some((ch) => ch.status === "okay" && (ch.race === t.partyHas || ch.classes.includes(t.partyHas as never)));
@@ -233,13 +242,47 @@ export class EventRunner {
       case "picture":
         host.picture(step.picture);
         return false;
-      case "menu":
+      case "menu": {
+        // Options with a condition are only offered while it holds.
+        const options = step.options.filter((o) => !o.when || this.test(o.when));
+        if (options.length === 0) return false;
         wait();
-        host.choose(step.prompt, step.options.map((o) => o.label), step.vertical === true, (i) => {
+        host.choose(step.prompt, options.map((o) => o.label), step.vertical === true, (i) => {
           this.waiting = false;
-          this.push(step.options[i]?.then);
+          this.push(options[i]?.then);
           this.run();
         });
+        return true;
+      }
+      case "shop":
+      case "temple":
+      case "training":
+      case "inn":
+        wait();
+        host.service(step, () => this.resume());
+        return true;
+      case "pay":
+        wait();
+        host.whoPays(step.gold, (paid) => {
+          this.waiting = false;
+          this.push(paid ? step.paid : step.refused);
+          this.run();
+        });
+        return true;
+      case "rob":
+        this.rob(step.percent, step.itemChance);
+        return false;
+      case "wager":
+        wait();
+        host.amount("WAGER HOW MUCH GOLD", (n) => {
+          this.waiting = false;
+          this.push(this.wager(step, n));
+          this.run();
+        });
+        return true;
+      case "tale":
+        wait();
+        host.journal(host.rng.int(1, step.of), true, () => this.resume());
         return true;
       case "ask":
         wait();
@@ -328,6 +371,46 @@ export class EventRunner {
       this.frames.length = i;
       return;
     }
+  }
+
+  /**
+   * Theft: every character loses a share of each kind of money, and each
+   * thing in its pack may go: light things (under 25 coins) with the
+   * chance given, middling ones (up to 255) with 50 less and heavy ones
+   * with 90 less. [FAQ 12.3.3] Readied things are not spared.
+   */
+  private rob(percent: number, itemChance: number): void {
+    const { host } = this;
+    for (const ch of host.party) {
+      const purse = purseOf(ch);
+      for (const kind of COIN_KINDS) giveCoins(ch, kind, -Math.floor((purse[kind] * percent) / 100));
+      for (let i = (ch.items ?? []).length - 1; i >= 0; i--) {
+        const weight = itemWeight(ch.items![i]!);
+        const chance = itemChance - (weight > 255 ? 90 : weight >= 25 ? 50 : 0);
+        if (chance > 0 && host.rng.int(1, 100) <= chance) removeItem(ch, i);
+      }
+    }
+    host.changed();
+  }
+
+  /** A wager by the leader: the stake is lost, doubled or kept. Returns the steps that follow. */
+  private wager(step: Extract<Step, { do: "wager" }>, asked: number): Step[] | undefined {
+    const { host } = this;
+    const ch = host.leader();
+    const stake = Math.min(asked, ch.gold);
+    if (stake <= 0) return step.kept;
+    const roll = host.rng.int(1, 100);
+    if (roll <= step.lose) {
+      giveCoins(ch, "gold", -stake);
+      host.changed();
+      return step.lost;
+    }
+    if (roll <= step.lose + step.win) {
+      giveCoins(ch, "gold", stake);
+      host.changed();
+      return step.won;
+    }
+    return step.kept;
   }
 
   private damage(step: Extract<Step, { do: "damage" }>): void {

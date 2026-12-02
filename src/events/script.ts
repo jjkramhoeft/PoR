@@ -1,3 +1,4 @@
+import type { ClassId } from "../rules/classes";
 import type { Dice } from "../rules/dice";
 import type { Coins, ItemId } from "../rules/money";
 import type { MonsterId } from "../rules/monsters";
@@ -29,6 +30,8 @@ export type Test =
   /** True `chance` times in `outOf`. */
   | { chance: Num; outOf?: number }
   | { searching: true }
+  /** True from sunrise at 0:00 to sunset at 14:00, when shops and City Hall are open. [FAQ 7.3] */
+  | { daytime: true }
   | { facing: Dir }
   /** True if anyone in the party is of the race or class named. */
   | { partyHas: string }
@@ -98,7 +101,7 @@ export type Step =
   /** Show a picture in the picture window; `null` gives the view of the map back. */
   | { do: "picture"; picture: string | null }
   /** A choice along the command line, or as a list in the text window. */
-  | { do: "menu"; prompt?: string; vertical?: boolean; options: { label: string; then: Step[] }[] }
+  | { do: "menu"; prompt?: string; vertical?: boolean; options: { label: string; then: Step[]; when?: Test }[] }
   /** `YES NO` on the command line. */
   | { do: "ask"; prompt: string; yes: Step[]; no?: Step[] }
   | { do: "set"; flag: string; to: Num }
@@ -131,6 +134,22 @@ export type Step =
   | { do: "move"; area?: string; x: number; y: number; facing?: Dir }
   /** Step the party back to the square it came from. */
   | { do: "back" }
+  /** A shop: arms and armour, or general goods. */
+  | { do: "shop"; stock: "arms" | "general" }
+  /** A temple and its cures. */
+  | { do: "temple" }
+  /** A training hall for the classes named, with the hirelings on offer there, by id. */
+  | { do: "training"; classes: ClassId[]; hirelings?: string[] }
+  /** A camp nothing disturbs: the room of an inn. */
+  | { do: "inn" }
+  /** Ask `WHO WILL PAY?` and take a price in gold from the one picked. */
+  | { do: "pay"; gold: number; paid: Step[]; refused?: Step[] }
+  /** Theft: everyone loses a share of their money, and things by their weight. [FAQ 12.3.3] */
+  | { do: "rob"; percent: number; itemChance: number }
+  /** A wager: the leader stakes gold, loses it `lose` times in a hundred and wins as much again `win` times. [FAQ 6.2.2] */
+  | { do: "wager"; lose: number; win: number; lost?: Step[]; won?: Step[]; kept?: Step[] }
+  /** A tavern tale: one of the journal's, by the dice. */
+  | { do: "tale"; of: number }
   /** Inside an encounter's parlay: fight the monsters met after all. */
   | { do: "fight" }
   /** Inside an encounter's parlay: the monsters go their way. */

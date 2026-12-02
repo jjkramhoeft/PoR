@@ -57,7 +57,7 @@ Commands on a turn. The C64 menu for the unequipped test party read `MOVE VIEW A
 | `MOVE` | moves, and attacks by moving into an enemy |
 | `VIEW` | opens the character sheet without its portrait, on the combat screen's dark grey, with `VIEW: EXIT` `[C64]` |
 | `AIM` | picks a target (below). Also the way to look around the battlefield |
-| `USE` | uses a readied item. Comes with the item list (milestone 8) |
+| `USE` | uses a readied item. Not built: it comes with the things that can be used (milestone 10) |
 | `CAST` | casts a memorised spell (below). Shown only to a character with a spell in memory that can be cast now |
 | `TURN` | turns undead. Shown only to a cleric who has not turned in this fight |
 | `QUICK` | hands this character to the computer (below) |
@@ -149,7 +149,7 @@ A thief in no armour heavier than leather, with a club, dagger or one-handed swo
 - Bows fire twice a round, darts three times; the rate, the range bands and the damage of each: `[FAQ 9.2.1]`. An attack looses every missile left this round at the one target, until it falls, and ends the turn.
 - THAC0 for a shot is the class figure, with dexterity's "React/Miss" for launchers and javelins instead of strength, 2 worse at medium range and 5 at long. `[FAQ 7.8.1]`, `[FAQ 7.5.4]` Strength adds nothing to the damage.
 - Skeletons take half from arrows, quarrels and darts as from edged weapons, full from sling stones. `[FAQ 10.2]`
-- Until the item list exists (milestone 8) a character keeps a hand weapon and a missile weapon both at hand, and the right one is used: readying is free in a fight anyway. `[Decision]`, `[FAQ 7.11.3]` Ammunition is counted.
+- A character keeps a hand weapon and a missile weapon both at hand, and the right one is used: readying is free in a fight anyway. `[Decision]`, `[FAQ 7.11.3]` Ammunition is counted, and what is shot is gone from the pack after the fight. The item list cannot be opened during a fight yet.
 - Distance is counted with diagonals at 1.5: 12 west and 5 south is 14. `[FAQ 2.6]`
 - Friends in the line of fire do not get in the way. `[FAQ 7.8.1]`
 
@@ -212,7 +212,7 @@ A creature that breaks either runs for the edge at full speed or surrenders. Onl
 - `QUICK` hands one character to the computer. `[C64]` Alt-Q does it for the whole party and Space takes control back on the PC. `[FAQ 2.6]` The remake uses the same keys: Alt-Q on the combat menu, Space while the computer is playing. Alt-M switches the party's magic on and off (`MAGIC ON`, `MAGIC OFF`); it starts off. `[Decision]`, the C64's keys are not known
 - A computer-run character with a readied bow shoots until engaged, then fights hand to hand; others charge. It uses readied magic items. With magic switched on it casts, but cancels area spells that would catch friends. It never guards or backstabs. `[Manual]` On the C64 a character on `QUICK` ended a turn with `GUARDING`.
 - Monsters and NPCs choose spells by an "AI priority" per spell, 0 to 7. `[FAQ 8.1]`
-- The order of a computer turn is the PC game's: check morale; use an item (not built, milestone 8); let a spell begun earlier go off; turn undead if there are any to turn; pick a spell; attack, move or guard. `[FAQ]` code walk-through, "Combat AI"
+- The order of a computer turn is the PC game's: check morale; use an item (not built); let a spell begun earlier go off; turn undead if there are any to turn; pick a spell; attack, move or guard. `[FAQ]` code walk-through, "Combat AI"
 - Picking a spell: roll 1d7 for the lowest AI priority to consider, look at four spells from memory chosen at random, and from priority 7 down cast the first for which a target is found. `[FAQ 8.1]`, code walk-through
 - Targets for spells: never an area that catches its own side; at least one enemy in a Stinking Cloud and three in a Fireball `[FAQ 8.3.2]`, `[FAQ 8.3.3]`; healing goes to itself below half its hit points, otherwise to whoever has fewest `[FAQ]` code walk-through. Otherwise the nearest enemy the spell can do something to. `[Decision]`
 - A turn with nothing left to do ends on guard, unless the figure carries something to shoot with. `[FAQ]` code walk-through, "Combat AI finish round"

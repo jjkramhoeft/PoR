@@ -10,7 +10,7 @@ import {
   usesShield,
   weaponOf,
 } from "../rules/character";
-import { CLASSES } from "../rules/classes";
+import { classThac0 as thac0At } from "../rules/levels";
 import { dexterityArmour } from "../rules/abilities";
 import type { Dice } from "../rules/dice";
 import { ARMOURS, MISSILES, type MissileDef } from "../rules/items";
@@ -224,12 +224,13 @@ export function fromCharacter(id: number, ch: Character): Combatant {
   const elf = ch.race === "elf";
   const elfBlade = elf && (ch.gear?.weapon === "short-sword" || ch.gear?.weapon === "long-sword");
   const elfBow = elf && (ch.gear?.missile ?? "").endsWith("bow");
-  const classThac0 = Math.min(...ch.classes.map((c) => CLASSES[c].thac0));
+  const classThac0 = Math.min(...ch.classes.map((c, i) => thac0At(c, ch.levels[i] ?? 1)));
   return combatant(id, {
     name: ch.name,
     side: "party",
     character: ch,
-    control: "player",
+    // Hirelings are the computer's to play. [FAQ 4.2]
+    control: ch.npc ? "computer" : "player",
     hp: ch.hp,
     hpMax: ch.hpMax,
     thac0: thac0(ch) - (elfBlade ? 1 : 0),

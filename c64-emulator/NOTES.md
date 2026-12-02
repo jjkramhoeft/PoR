@@ -18,6 +18,12 @@ Nostalgia intro (`SPACE`), release notes (`RUN/STOP`), SSI title (`SPACE`), cred
 - Combat: `MOVE` and `AIM` `MANUAL` take the digits `1` to `8` for the eight directions, clockwise from north (`1` N, `2` NE, `3` E, `4` SE, `5` S, `6` SW, `7` W, `8` NW). Cursor keys and `I J K M` do nothing there. `RETURN` is the button.
 - Combat messages pass quickly at the default game speed (2). `DONE`, `SPEED`, `SLOWER` up to 9 makes each message stay about 3.8 emulated seconds. Poll the screen in slices of 0.05 s at normal speed to catch them.
 
+## Walking to places in New Phlan
+
+- `por_walk.py X Y` stops at every event message. Shops, halls and inns are entered by walking onto their square: the arms shop at 8,11 from 7,11, the clerics' hall at 5,0 from 5,1, an inn at 2,14 from 3,14. Press `RETURN` at a message and walk on.
+- A shop leaves the party on its own square when it is left; a training hall is left with `BEGIN ADVENTURING`.
+- Buying changes the save state only, not the save disk.
+
 ## Saving
 
 - `ENCAMP`, `SAVE`, `SAVE GAME` asks `SELECT SLOT: DISK EF1 EF2 EF3`. This prompt is the EasyFlash release's: `DISK` writes the saved game to the disk in drive 8 (`por-saves.d64`), the others to the cartridge's flash. Picking `DISK` saves at once, with no further question, and returns to the camp menu.

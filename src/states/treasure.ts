@@ -15,7 +15,8 @@ import {
   coinCount,
   giveCoins,
   giveItem,
-  purseOf,
+  poolMoney,
+  shareMoney,
   weightLeft,
 } from "../rules/money";
 import { EXPLORE, FULLSCREEN, MENU_ROW } from "../ui/layout";
@@ -61,9 +62,13 @@ export class TreasureScreen implements GameState {
     readonly coins: Coins,
     readonly items: ItemId[],
     private readonly onClose: () => void,
+    /** With `moneyOnly` the screen is just the list of money: a shop's `TAKE` from the pool. */
+    private readonly options: { moneyOnly?: boolean; member?: number } = {},
   ) {
+    this.member = options.member ?? 0;
+    if (options.moneyOnly) this.mode = "money";
     this.topBar = new MenuBar([
-      { label: "VIEW", action: () => this.game.push(new CharacterSheet(this.game, this.selected)) },
+      { label: "VIEW", action: () => this.game.push(new CharacterSheet(this.game, this.selected, { party: this.party })) },
       { label: "TAKE", visible: () => this.anythingLeft, action: () => this.setMode("take") },
       { label: "POOL", action: () => this.setMode("pool") },
       // SHARE goes once there is no money left to deal out. [C64]
@@ -177,8 +182,14 @@ export class TreasureScreen implements GameState {
       }
     }
     this.typed = "";
-    this.mode = coinCount(this.coins) > 0 ? "money" : "top";
     this.index = Math.min(this.index, this.kinds.length);
+    if (coinCount(this.coins) > 0) this.mode = "money";
+    else this.leaveMoney();
+  }
+
+  private leaveMoney(): void {
+    if (this.options.moneyOnly) this.close();
+    else this.mode = "top";
   }
 
   /** Take the highlighted item, if the character has a free place for it and can bear its weight. */
@@ -197,36 +208,13 @@ export class TreasureScreen implements GameState {
     this.index = Math.min(this.index, this.pageItems.length);
   }
 
-  /** POOL: everyone's money goes on the heap. [Manual] */
   private pool(): void {
-    for (const ch of this.party) {
-      const purse = purseOf(ch);
-      for (const kind of COIN_KINDS) {
-        this.coins[kind] += purse[kind];
-        giveCoins(ch, kind, -purse[kind]);
-      }
-    }
+    poolMoney(this.coins, this.party);
     this.mode = "top";
   }
 
-  /**
-   * SHARE: the heap is dealt out evenly, kind by kind, among those in
-   * the party who are alive; what does not divide goes to the first in
-   * line, so nothing is left. [Manual]; the odd coins are a [Decision].
-   */
   private share(): void {
-    const takers = this.party.filter((ch) => ch.status !== "dead" && ch.status !== "gone");
-    if (takers.length === 0) return;
-    for (const kind of COIN_KINDS) {
-      const each = Math.floor(this.coins[kind] / takers.length);
-      let odd = this.coins[kind] - each * takers.length;
-      for (const ch of takers) {
-        const amount = each + (odd > 0 ? 1 : 0);
-        if (odd > 0) odd--;
-        if (amount > 0) giveCoins(ch, kind, amount);
-      }
-      this.coins[kind] = 0;
-    }
+    shareMoney(this.coins, this.party);
     this.topBar.select(this.topBar.items[0]!);
   }
 
@@ -248,10 +236,10 @@ export class TreasureScreen implements GameState {
         const rows = this.kinds.length + 1;
         if (key === "up") this.index = (this.index + rows - 1) % rows;
         else if (key === "down") this.index = (this.index + 1) % rows;
-        else if (key === "escape") this.mode = "top";
+        else if (key === "escape") this.leaveMoney();
         else if (key === "enter" || key === "space") {
           // EXIT goes back to the first menu. [C64]
-          if (this.index >= this.kinds.length) this.mode = "top";
+          if (this.index >= this.kinds.length) this.leaveMoney();
           else {
             this.typed = "";
             this.mode = "amount";

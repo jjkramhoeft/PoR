@@ -14,11 +14,13 @@ import {
   statusText,
   strengthOf,
   thac0,
+  weaponOf,
 } from "../rules/character";
-import { COIN_KINDS, COIN_NAMES, purseOf } from "../rules/money";
+import { COIN_NAMES, coinCount, purseOf } from "../rules/money";
 import { abilityRange } from "../rules/races";
 import { FULLSCREEN, MENU_ROW } from "../ui/layout";
 import { MENU_COLOURS, MenuBar } from "../ui/menu";
+import { ItemList, MoneyScreen } from "./items";
 
 /** The character sheet's frame with the portrait box in the top right corner. [C64] */
 const PORTRAIT_LINES: FrameLine[] = [...FULLSCREEN.lines, ...rectLines(27, 0, 39, 12)];
@@ -48,10 +50,11 @@ export function drawSheet(screen: Screen, ch: Character, options: SheetOptions =
     const value = id === "str" ? strengthOf(ch) : String(ch.abilities[id]);
     screen.text(1, 7 + i, `${ABILITY_SHORT[id]} ${value}`, id === options.highlight ? C.Yellow : C.Green);
   });
-  // Every kind of money the character has, gold always. [Decision] for the kinds not yet seen on the C64.
+  // Every kind of money the character has, the dearest first, gold always. [C64] showed platinum above gold;
+  // the order of the rest is a [Decision].
   const purse = purseOf(ch);
   let moneyRow = 7;
-  for (const kind of COIN_KINDS) {
+  for (const kind of ["platinum", "gold", "electrum", "silver", "copper", "gems", "jewelry"] as const) {
     if (kind !== "gold" && purse[kind] === 0) continue;
     screen.text(12, moneyRow, COIN_NAMES[kind], C.Green);
     screen.text(21, moneyRow, String(purse[kind]), C.Green);
@@ -65,6 +68,8 @@ export function drawSheet(screen: Screen, ch: Character, options: SheetOptions =
   screen.text(11, 15, String(ch.hp), ch.hp < ch.hpMax ? C.Yellow : C.Green);
 
   screen.text(1, 17, `AC ${armourClass(ch)}`, C.Green);
+  // The readied weapon is named on the row above THAC0. [C64] `sheet-with-item.png`
+  if (weaponOf(ch).name) screen.text(1, 19, weaponOf(ch).name, C.Green);
   // The C64 sheet spells it with the letter O (`create-save.png`).
   screen.text(1, 20, `THACO ${thac0(ch)}`, C.Green);
   screen.text(11, 20, `DAMAGE ${damageText(ch)}`, C.Green);
@@ -74,6 +79,16 @@ export function drawSheet(screen: Screen, ch: Character, options: SheetOptions =
 function hintLine(screen: Screen, words: string): void {
   screen.fillRect(0, MENU_ROW * 8, 320, 8, C.Black);
   screen.text(0, MENU_ROW, words, C.Green);
+}
+
+export interface SheetViewOptions {
+  /** Opened in a fight: no portrait, the combat screen's grey, and only `EXIT`. */
+  combat?: boolean;
+  /** The party, where the character's things and money can be handled: on the road, in camp, in a shop. */
+  party?: readonly Character[];
+  /** True in a shop, where things can also be sold. */
+  shop?: boolean;
+  onChanged?: () => void;
 }
 
 /**
@@ -87,9 +102,28 @@ export class CharacterSheet implements GameState {
   constructor(
     private readonly game: Game,
     readonly character: Character,
-    private readonly options: { combat?: boolean } = {},
+    private readonly options: SheetViewOptions = {},
   ) {
-    this.menu = new MenuBar([{ label: "EXIT", action: () => this.game.pop() }], "VIEW:");
+    const { party } = options;
+    const others = () => (party ?? []).filter((ch) => ch !== character);
+    const rich = () => coinCount(purseOf(character)) > 0;
+    const money = (action: "TRADE" | "DROP") => () =>
+      this.game.push(new MoneyScreen(this.game, character, others(), action, options.onChanged));
+    // `VIEW:ITEMS TRADE DROP EXIT` for a character with things; with none, `VIEW: EXIT`. [C64] `sheet-items-menu.png`
+    this.menu = new MenuBar(
+      [
+        {
+          label: "ITEMS",
+          visible: () => party !== undefined && (character.items ?? []).length > 0,
+          action: () =>
+            this.game.push(new ItemList(this.game, character, { party: party ?? [], shop: options.shop, onChanged: options.onChanged })),
+        },
+        { label: "TRADE", visible: () => party !== undefined && rich() && others().length > 0, action: money("TRADE") },
+        { label: "DROP", visible: () => party !== undefined && rich(), action: money("DROP") },
+        { label: "EXIT", action: () => this.game.pop() },
+      ],
+      "VIEW:",
+    );
   }
 
   onKey(key: string): void {

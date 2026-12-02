@@ -1,6 +1,6 @@
 # Architecture
 
-How the browser game is put together, and why. It describes the code as it stands after milestone 7 and the choices already made for what comes next.
+How the browser game is put together, and why. It describes the code as it stands after milestone 8 and the choices already made for what comes next.
 
 ## Stack
 
@@ -33,7 +33,7 @@ TypeScript, built with Vite, tested with Vitest. No runtime dependencies. One `<
 | `src/save/` | the saved game, its ten slots, out to a file and back | 6 |
 | `src/events/` | event scripts as data, the runner that goes through them, the journal | 7 |
 | `src/art/` | portraits and combat icons, the default look of a new character, the monsters' figures | 3, 4 |
-| `src/states/` | the screens: title, exploration (with the events' side of it), creation, sheet, icon editor, party menu, combat, the screen after a fight, treasure, the camp, the spell book, a list picker, a page of text, and the font demo | 1-7 |
+| `src/states/` | the screens: title, exploration (with the events' side of it), creation, sheet, the list of things, icon editor, party menu, combat, the screen after a fight, treasure, the camp, the spell book, shop and temple, training hall, a list picker, a page of text, and the font demo | 1-8 |
 | `src/demo/` | placeholder content: a test area, a ready-made party, the practice fight, stand-in art | until 10 |
 
 Tests sit beside the code they test.
@@ -58,12 +58,15 @@ Explore → Camp (save, view, magic, rest, alter) → SpellBook, Picker, TextScr
 Title → Picker (saved games) → Explore
 Explore (event) → Combat → AfterCombat → Treasure → back to the event
 Explore → Picker (journal) → TextScreen
+Explore (event) → Shop / Temple → Sheet → ItemList
+Explore (event) → TrainingHall → Picker (new spell, hiring)
+Explore (event) → Camp (the room of an inn)
+Sheet → ItemList, MoneyScreen
 ```
 
 To come:
 
 ```
-Explore → Shop / Temple / Training hall / Clerk / Inn / Tavern
 Explore ⇄ Wilderness
 ```
 
@@ -96,7 +99,7 @@ Explore ⇄ Wilderness
 Built in milestones 4 and 5: turn order, movement, melee and going down; then missiles, spells, turning undead, morale, fleeing and the computer's choices.
 
 - **Rules** (`rules/attack.ts`, `rules/dice.ts`) are functions of numbers and dice: whether a roll hits, initiative, surprise, attacks in a round, whether a blow lands on the back, the backstab multiplier, the experience bonus.
-- **Gear** (`rules/items.ts`) is a table of melee weapons, missile weapons and armour and a `gear` field on the character: a hand weapon, something to shoot with its ammunition, one armour, a shield. It stands in for the item list, which comes with treasure and shops. Armour class, damage and movement on the sheet are worked out from it.
+- **Gear** (`rules/items.ts`) is the tables of hand weapons, missile weapons and armour, and a `gear` field on the character: a hand weapon, something to shoot with its ammunition, one armour, a shield. Armour class, damage and movement are worked out from it. Since milestone 8 `gear` is itself worked out from the things readied in the pack (`syncGear` in `rules/money.ts`); the practice fight and tests may still set it directly.
 - **Monsters** (`rules/monsters.ts`) are rows with the figures in play, what kind of creature each is, its saving throws and any spells. Ten kinds are filled in for the practice fights.
 - **Spells** (`rules/spells.ts`) are rows too: class, level, range, what it is aimed at, duration, casting time, how keen the computer is on it, and an `effect` key. What an effect does in a fight is one `switch` in `combat/magic.ts`. A character has `memorised` (one entry per casting) and, for magic-users, a `book`.
 - **Effects**: magic at work on a combatant is a list of `{ kind, rounds, level }`. The rules ask `has(c, "bless")` where it matters (to hit, armour class, saving throws, movement). At the end of a fight what is left goes to the character's `effects`, in minutes.
@@ -131,6 +134,17 @@ Built in milestone 7.
 - **Money and things** (`rules/money.ts`): seven kinds of coins, a catalogue of items with weights and values, the pack (`items` on the character), what can be carried and how a load slows. `gear` is still what a character fights with; the pack and `gear` are joined by `READY` in milestone 8.
 - **Loot**: `Combat.settle()` gathers the beaten monsters' money and gear and the fight's own treasure into the award, counts the money's experience in, and divides among those who are OK.
 - **The journal** (`events/journal.ts`) is a registry of texts by number; entries met are flags.
+
+## Town services
+
+Built in milestone 8.
+
+- **The catalogue** (`rules/money.ts`): `ITEMS` is built from the weapon, missile and armour tables plus a few other things, each with a weight, a price and, for arrows and the like, the bundle a shop sells. `canUse` holds the classes' limits, `toggleReady` the readying, `sellPrice`, `changeUp`, `gemValue` and `jewelryRange` the shop's arithmetic.
+- **`ItemList`** and **`MoneyScreen`** (`states/items.ts`) are the character's things and the handing over of money, reached from the sheet when it is opened with the party (`SheetViewOptions`).
+- **`Shop`** (`states/shop.ts`) is a shop when it is given goods and a temple when it is not. It holds the pool of money.
+- **`TrainingHall`** (`states/hall.ts`) trains and hires. The rules of levels are in `rules/levels.ts`: thresholds, caps, THAC0 by level, hit points gained.
+- **Services are event steps** (`shop`, `temple`, `training`, `inn`, `pay`, `rob`, `wager`, `tale`): the runner asks the host for the service and goes on when the party leaves, so a script decides what leads up to a place and what follows. The inn is the camp with a safe rest.
+- **Commissions and hirelings** (`events/commissions.ts`): `clerkSteps` makes a clerk's visit out of a list of commissions; hirelings are registered by id and named by a `training` step. A hireling is a `Character` with `npc` set, which the fight hands to the computer.
 
 ## Planned
 

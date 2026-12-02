@@ -6,19 +6,20 @@ import { Rng } from "../core/rng";
 import { demoParty } from "../demo/party";
 import { buildTestArea } from "../demo/testArea";
 import { startTestFight } from "../demo/testFight";
+import { hireling } from "../events/commissions";
 import { journalFlag, journalReference, journalSeen, journalText } from "../events/journal";
 import { type EventHost, EventRunner, type FightResult, type FightSpec } from "../events/runner";
-import type { SquareEvent, Trigger } from "../events/script";
+import type { SquareEvent, Step, Trigger } from "../events/script";
 import { drawFrame } from "../gfx/frame";
 import { C } from "../gfx/palette";
 import type { Screen } from "../gfx/screen";
 import { type Character, hasClass, isCaster } from "../rules/character";
-import { type Coins, type ItemId, coinCount, noCoins } from "../rules/money";
-import { passTime } from "../rules/rest";
+import { type Coins, type ItemId, SHOP_STOCK, changeUp, coinCount, noCoins, pay } from "../rules/money";
+import { SAFE_REST, passTime } from "../rules/rest";
 import { SAVE_VERSION, type SaveStore, type SavedGame, type Settings, defaultSettings } from "../save/saveGame";
 import { EXPLORE, FULLSCREEN, MENU_ROW } from "../ui/layout";
 import { ListMenu, MenuBar } from "../ui/menu";
-import { type WhoPrompt, drawRoster } from "../ui/roster";
+import { WhoPrompt, drawRoster } from "../ui/roster";
 import { TextPager, wrapText } from "../ui/text";
 import { Area, type AreaData, DIR_LETTERS, type Dir, type Position } from "../world/area";
 import { drawAreaMap } from "../world/areaMap";
@@ -30,7 +31,9 @@ import { TEST_WALLS, WALL_SETS } from "../world/walls";
 import { AfterCombat } from "./afterCombat";
 import { Camp, castFromMemory } from "./camp";
 import { CombatScreen } from "./combat";
+import { TrainingHall } from "./hall";
 import { Picker } from "./picker";
+import { Shop } from "./shop";
 import { CharacterSheet } from "./sheet";
 import { TextScreen } from "./textScreen";
 import { TreasureScreen } from "./treasure";
@@ -130,6 +133,8 @@ export class Explore implements GameState, EventHost {
   private eventBar: MenuBar | undefined;
   private eventList: EventList | undefined;
   private pauseDone: (() => void) | undefined;
+  /** A number being typed on the command line for an event. */
+  private entry: { prompt: string; typed: string; done: (n: number) => void } | undefined;
   private shown: string | null = null;
   /** Something that happens by itself after a moment, such as the combat screen opening. */
   private timer: { ms: number; then: () => void } | undefined;
@@ -165,7 +170,11 @@ export class Explore implements GameState, EventHost {
           this.pager.set("");
         },
       },
-      { label: "VIEW", action: () => this.game.push(new CharacterSheet(this.game, this.party[this.member]!)) },
+      {
+        label: "VIEW",
+        action: () =>
+          this.game.push(new CharacterSheet(this.game, this.party[this.member]!, { party: this.party, onChanged: this.onPartyChanged })),
+      },
       { label: "CAST", visible: () => isCaster(this.party[this.member]!), action: () => this.cast() },
       { label: "AREA", action: () => this.toggleOverhead() },
       { label: "ENCAMP", action: () => this.encamp() },
@@ -194,6 +203,10 @@ export class Explore implements GameState, EventHost {
 
   get facing(): Dir {
     return this.pos.facing;
+  }
+
+  get minutes(): number {
+    return this.clock.minutes;
   }
 
   leader(): Character {
@@ -230,6 +243,7 @@ export class Explore implements GameState, EventHost {
   get commandLine(): string {
     if (this.pager.hasMore || this.pauseDone) return CONTINUE;
     if (this.who) return this.who.prompt;
+    if (this.entry) return `${this.entry.prompt} ${this.entry.typed || "0"}`;
     const bar = this.eventBar ?? this.prompt;
     if (bar) return [bar.prompt, ...bar.visible.map((i) => i.label)].filter((w) => w.length > 0).join(" ");
     if (this.eventList) return "";
@@ -561,6 +575,55 @@ export class Explore implements GameState, EventHost {
     );
   }
 
+  /** A shop, a temple, a training hall or the room of an inn: its own screen, and back here when it is left. */
+  service(step: Extract<Step, { do: "shop" | "temple" | "training" | "inn" }>, done: () => void): void {
+    const { party, rng } = this;
+    const onChanged = this.onPartyChanged;
+    const onClose = () => {
+      onChanged();
+      done();
+    };
+    if (step.do === "shop") this.game.push(new Shop(this.game, { party, rng, stock: SHOP_STOCK[step.stock], onClose, onChanged }));
+    else if (step.do === "temple") this.game.push(new Shop(this.game, { party, rng, onClose, onChanged }));
+    else if (step.do === "training") {
+      const hirelings = (step.hirelings ?? []).map(hireling).filter((make) => make !== undefined);
+      this.game.push(new TrainingHall(this.game, { party, rng, classes: step.classes, hirelings, onClose, onChanged }));
+    } else {
+      // An inn is the one safe place to rest in town: the camp, with nothing to disturb it. [FAQ 6.2.2]
+      this.game.push(
+        new Camp(this.game, {
+          party,
+          clock: this.clock,
+          rng,
+          settings: this.settings,
+          rest: SAFE_REST,
+          saves: this.saves,
+          makeSave: () => this.toSave(),
+          onPartyChanged: onChanged,
+          onClose,
+        }),
+      );
+    }
+  }
+
+  /** `WHO WILL PAY?`, answered from the roster. [C64] `inn-who-pays.png` One who cannot pay pays nothing. */
+  whoPays(gold: number, done: (paid: boolean) => void): void {
+    this.who = new WhoPrompt("WHO WILL PAY?", this.party, ["EXIT"], (pick) => {
+      this.who = undefined;
+      if (typeof pick === "string" || !pay(pick, gold)) {
+        done(false);
+        return;
+      }
+      changeUp(pick);
+      this.onPartyChanged();
+      done(true);
+    });
+  }
+
+  amount(prompt: string, done: (n: number) => void): void {
+    this.entry = { prompt, typed: "", done };
+  }
+
   journal(entry: number, tale: boolean, done: () => void): void {
     this.flags[journalFlag(entry, tale)] = 1;
     this.say(journalReference(entry, tale), false);
@@ -626,6 +689,16 @@ export class Explore implements GameState, EventHost {
     }
     if (this.pauseDone) {
       if (key === "enter" || key === "space") this.answerPause();
+      return;
+    }
+    if (this.entry) {
+      const entry = this.entry;
+      if (/^[0-9]$/.test(key) && entry.typed.length < 6) entry.typed += key;
+      else if (key === "backspace") entry.typed = entry.typed.slice(0, -1);
+      else if (key === "enter" || key === "escape") {
+        this.entry = undefined;
+        entry.done(key === "enter" ? Number(entry.typed || "0") : 0);
+      }
       return;
     }
     if (this.eventBar) {
@@ -734,6 +807,7 @@ export class Explore implements GameState, EventHost {
 
     if (this.who) return;
     if (this.pager.hasMore || this.pauseDone) this.promptLine(screen, CONTINUE);
+    else if (this.entry) this.promptLine(screen, this.commandLine);
     else if (this.eventBar) this.eventBar.draw(screen);
     else if (this.eventList || this.timer) this.promptLine(screen, "");
     else if (this.prompt) this.prompt.draw(screen);

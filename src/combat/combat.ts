@@ -11,7 +11,7 @@ import {
 import type { Character } from "../rules/character";
 import { dice, rollDice } from "../rules/dice";
 import { rangePenalty } from "../rules/items";
-import { type Coins, type ItemId, addCoins, coinExperience, noCoins } from "../rules/money";
+import { type Coins, type ItemId, addCoins, coinExperience, noCoins, spendAmmo } from "../rules/money";
 import { type SaveKind, savePasses } from "../rules/saves";
 import { SPELLS, type SpellDef, type SpellId, castingDelay } from "../rules/spells";
 import { UNDEAD_KINDS, turnOutcome, turnsMany } from "../rules/turning";
@@ -113,6 +113,9 @@ export interface Cloud {
   squares: Point[];
   rounds: number;
 }
+
+/** The morale of a hireling: the share of its own hit points it will lose before it runs. [Decision], after [FAQ 7.13] */
+export const NPC_MORALE = 50;
 
 /** Cost of a step in half squares: a diagonal counts one and a half. [FAQ 2.6] */
 export function stepCost(dir: Dir8): number {
@@ -362,6 +365,14 @@ export class Combat {
    * adds 5 and Curse takes 5. There is no dice roll. [FAQ 7.13]
    */
   private checkMorale(): void {
+    // A hireling breaks on its own account, once it has lost half its hit points; it then runs. [FAQ 7.13]
+    for (const c of this.combatants) {
+      if (!c.character?.npc || c.state !== "active" || c.fleeing || has(c, "bless")) continue;
+      if ((c.hpMax - c.hp) * 100 >= NPC_MORALE * c.hpMax) {
+        c.fleeing = true;
+        this.note(c, ["IS FORCED TO FLEE"]);
+      }
+    }
     if (this.broken || this.options.morale === undefined) return;
     const all = this.combatants.filter((c) => c.home === "monsters");
     const standing = all.filter((c) => c.state === "active" && c.side === "monsters");
@@ -983,7 +994,10 @@ export class Combat {
       else if (this.result === "fled") ch.status = "gone";
       else ch.status = c.state as Character["status"];
       if (ch.memorised) ch.memorised = [...c.spells];
-      if (ch.gear?.missile) ch.gear.ammo = c.ammo;
+      if (ch.gear?.missile) {
+        ch.gear.ammo = c.ammo;
+        spendAmmo(ch, c.ammo);
+      }
       // What is left of lasting magic goes with the character; a fight's own conditions end with it.
       const passing = ["asleep", "held", "nauseous", "coughing", "charmed", "blink", "unprayer", "prayer"];
       const lasting = c.effects.filter((e) => !passing.includes(e.kind));

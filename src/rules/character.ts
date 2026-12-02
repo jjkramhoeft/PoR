@@ -5,6 +5,7 @@ import { type AlignmentId, CLASSES, type ClassId, classLabel } from "./classes";
 import { diceText } from "./dice";
 import { ARMOURS, BASE_MOVEMENT, FISTS, type Gear, WEAPONS, type WeaponDef } from "./items";
 import { type Gender, RACES, type RaceId } from "./races";
+import { classThac0 } from "./levels";
 import { type Coins, type OwnedItem, loadMovement } from "./money";
 import type { SpellId } from "./spells";
 
@@ -63,6 +64,8 @@ export interface Character {
   purse?: Partial<Coins>;
   /** The pack: things carried but not readied, sixteen at most. */
   items?: OwnedItem[];
+  /** True for a hireling: the computer plays it, and it keeps what it is given. [FAQ 4.2] */
+  npc?: boolean;
   /** Spells chosen to be memorised at the next rest, in the order they will come. */
   learning?: SpellId[];
   /** Minutes of rest already spent on the spells being memorised. */
@@ -143,11 +146,11 @@ export function armourClassRear(ch: Character): number {
 }
 
 /**
- * THAC0 as the sheet shows it: the best of the character's classes, less
- * the strength bonus. Level 1 only until training exists. [C64]
+ * THAC0 as the sheet shows it: the best of the character's classes at
+ * their levels, less the strength bonus. [C64], [FAQ 7.8.1]
  */
 export function thac0(ch: Character): number {
-  return Math.min(...ch.classes.map((c) => CLASSES[c].thac0)) - strength(ch).hit;
+  return Math.min(...ch.classes.map((c, i) => classThac0(c, ch.levels[i] ?? 1))) - strength(ch).hit;
 }
 
 /** Points of damage strength adds to a blow. */

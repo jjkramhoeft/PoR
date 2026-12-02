@@ -169,7 +169,29 @@ Captures: `party-view-pick.png`, `party-add-list.png`.
 - Coins: 200 copper = 20 silver = 2 electrum = 1 gold = 1/5 platinum. Gems and jewellery also count as money. `[Manual]`
 - Everything carried has a weight in coins. A character carries up to the limit for its strength at full movement (12), and up to 988 coins more at reduced movement: 9, 6 or 3. `[FAQ 7.10]`, table in `[FAQ 7.5.1]`
 - Body armour sets a highest movement of its own: 12 for leather and padded, 9 for studded, ring, chain and banded, 6 for scale, splint and plate. `[FAQ 9.2.2]` The slower of load and armour applies. `[Decision]` The FAQ says "the greater of" the two, and the code walk-through names the two routines without saying how they combine (see [../open-questions.md](../open-questions.md)).
-- A character has a pack of things carried (`items`), gold, and a purse for the other kinds of money (`src/rules/money.ts`). Both count towards its load. Things are taken into the pack on the treasure screen (see [events.md](events.md)).
-- What a character fights with is still a separate `gear`: a hand weapon, something to shoot with its ammunition, one armour and a shield, from which the sheet works out AC, damage and movement (`src/rules/items.ts`). Characters made in the game have none; the practice fight lends some. Readying things from the pack replaces this with the shops (milestone 8). `[Decision]`
+- A character has a pack of things carried (`items`), gold, and a purse for the other kinds of money (`src/rules/money.ts`). Both count towards its load. Things come into the pack on the treasure screen and in shops.
+- What a character fights with (`gear`: a hand weapon, something to shoot with its ammunition, one armour, a shield) is worked out from the things marked as readied in the pack. The sheet takes AC, damage and movement from it. The practice fight still lends a `gear` directly to characters with nothing readied. `[Decision]`
+
+### The list of things
+
+`[C64]` `sheet-items-menu.png`, `items-list.png`, `items-readied.png`, `sheet-with-item.png`, seen in a shop
+
+- The sheet's command line is `VIEW:ITEMS TRADE DROP EXIT` for a character with something; for one with nothing it was `VIEW: EXIT`.
+- `ITEMS` opens a full screen: the name, a header `EQUIPPED ITEM` in white, and a row for each thing with `YES` or `NO` before its name (` NO  QUARTER STAFF`). The command line is `READY TRADE DROP HALVE JOIN SELL ID EXIT`.
+- `READY` puts a highlight on the list, with an `EXIT` row under it, and leaves the command words up with none lit. Return turned `NO` into `YES`; the highlight stayed.
+- With a quarter staff readied the sheet names it on the row above `THACO` and shows `DAMAGE 1D6`.
+- Money is listed at column 11 with the amounts from column 20: `PLATINUM 23` above `GOLD 4`.
+
+Built (`src/states/items.ts`), with these choices: `[Decision]`
+
+- `SELL` and `ID` show in shops only. `USE` is not built: there is nothing to use until magic items, potions and scrolls exist (milestone 10).
+- Every command works like `READY`: a highlight, Return applies it, `EXIT` gives the command line back.
+- Readying one thing puts away whatever was readied of the same kind: one hand weapon, one missile weapon, one armour, one shield, one pile of each kind of ammunition. A shield does nothing beside a two-handed weapon. A bow shoots the arrows that are readied, a crossbow quarrels; a sling needs none; darts and javelins are thrown from their own pile.
+- A thing the character's classes do not allow is not readied, and nothing is said. Fighters use everything; clerics club, flail, hammer, mace and staff with any armour; magic-users dagger, darts and staff and no armour or shield; thieves club, dagger, darts, short bow, sling and the one-handed swords, leather armour and a shield. `[FAQ 7.7]`
+- `TRADE` asks `TRADE WITH WHOM?` with the other members' names. `DROP` drops at once. `HALVE` makes two piles of one and `JOIN` one pile of all of a kind.
+- `SELL` asks `SELL FOR n GOLD: YES NO`: half the value, a twentieth for arrows and quarrels. `[FAQ 9.1]`
+- `ID` does nothing yet.
+- The sheet's `TRADE` and `DROP` are for money: whom (for `TRADE`), which kind, how much. Their screens are laid out like the treasure screen's list of money; the C64's have not been opened.
+- The sheet lists every kind of money a character has, dearest first.
 - A character holds at most 16 items. `[FAQ 7.10]`
 - Weapons, armour and prices: `reference/faq/items.md`.

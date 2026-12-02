@@ -116,8 +116,11 @@ The menus of the game. A milestone confirms its own menus on the C64 before buil
 | Alter | `ALTER:ORDER DROP SPEED ICON PICS EXIT` | `[C64]` |
 | Pics | `PICS:CHARACTERS ON   MONSTERS ON   EXIT` | `[C64]` |
 | Save | `SAVE GAME  EXIT`, then `SAVE GAME: A B C D E F G H I J EXIT` | `[C64]`, then `[Decision]` |
-| Items | `READY USE TRADE DROP HALVE JOIN SELL ID EXIT`, by place | `[DOS]` |
-| Shop | `BUY VIEW TAKE POOL SHARE APPRAISE EXIT` | `[Manual]` |
+| Sheet | `VIEW:ITEMS TRADE DROP EXIT`; `VIEW: EXIT` for a character with nothing | `[C64]` |
+| Items | `READY TRADE DROP HALVE JOIN SELL ID EXIT` in a shop; `USE` elsewhere is `[DOS]` | `[C64]` |
+| Shop | `BUY VIEW POOL APPRAISE EXIT`, with `TAKE` and `SHARE` once money is pooled; goods: `ITEMS: NEXT PREVIOUS BUY EXIT`, `BUY WHICH ITEM` | `[C64]`, `[Manual]` for `TAKE` and `SHARE` |
+| Training hall | the party menu with `TRAIN CHARACTER`; `WHO TRAINS?` | `[C64]` |
+| Inn | `YES NO`, then `WHO WILL PAY?` | `[C64]` |
 | Temple | `HEAL VIEW TAKE POOL SHARE APPRAISE EXIT` | `[Manual]` |
 | Encounter | `COMBAT WAIT FLEE ADVANCE`; `ADVANCE` becomes `PARLAY` when adjacent | `[C64]` |
 | Parlay | `HAUGHTY SLY NICE MEEK ABUSIVE` | `[Manual]` |

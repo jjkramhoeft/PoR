@@ -23,6 +23,8 @@ Characters you create are kept in the browser's local storage. `PARTY AND CHARAC
 
 The test area has a few placeholder events to walk into: goblins guarding the west end of the street (fight them or talk), a notice east of the start, a fountain in the square, a chest to `SEARCH` for in the first shed, a trap and a voice in the keep, and wandering monsters. `J` opens the journal.
 
+The test area also has a small town: an armoury and a general store in the brick hall (open by day), a temple in its store room, a training hall in the first shed with two for hire, and in the keep an inn, a tavern and a clerk with commissions. Things bought go into a character's pack; `VIEW`, `ITEMS`, `READY` makes them count.
+
 `ENCAMP` in the test area opens the camp: memorise spells (`MAGIC`, `MEMORIZE`), rest, change the marching order, and save the game to one of ten slots. `LOAD SAVED GAME` on the start screen goes on with a saved game, and can hand a slot out as a file or read one in.
 
 ## Milestones
@@ -36,7 +38,7 @@ Each milestone is committed as `milestoneN`. Milestones 1 to 9 build the engine 
 5. [x] **Combat complete**: ranged attacks, spells and area templates, morale, fleeing, quick (computer) control, monster AI.
 6. [x] **Camp and magic**: rest, memorise, scribe, natural healing, interrupted rest, save and load.
 7. [x] **Events and encounters**: declarative event scripts, encounter menu, parlay, treasure screen, journal overlay.
-8. [ ] **Town services**: commission ledger and clerk, shops, temple, training hall, inn, tavern, hirelings.
+8. [x] **Town services**: commission ledger and clerk, shops, temple, training hall, inn, tavern, hirelings.
 9. [ ] **Overland travel**: wilderness view, eight-direction movement, site entry.
 10. [ ] **Content**: early, middle and late game, built area by area (`docs/spec/areas.md`).
 11. [ ] **Modern graphics mode**, then sound.

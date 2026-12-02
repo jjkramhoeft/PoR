@@ -18,8 +18,9 @@ Screens that have only been seen on DOS, or not at all. Capture them into `refer
 | 10 | How the party is lined up at the start of a fight for each facing and party size. Seen once: six characters facing west in two staggered rows of three. |
 | 10 | How pictures and portraits are shown by events beyond the tour, and the pictures themselves. The remake shows a monster's combat figure, large, until then. |
 | 10 | What the game says when `LOOK` finds nothing, when the party gets away from an encounter, and how a list of choices (`VERTICAL MENU`) is laid out. |
-| 8 | Shop, temple, training hall, inn and tavern screens. |
-| 8 | The movement shown on the sheet of a character in heavy armour with a light load, to settle how load and armour combine. |
+| 10 | Town, the parts not seen yet: a temple and a tavern, what follows `WHO WILL PAY?` at an inn, a hall training someone who is ready and what it says, hiring, `APPRAISE`, `TAKE` and `SHARE` in a shop, the general, silver and jewellery shops' lists, and `SELL`, `ID`, `TRADE`, `DROP`, `HALVE` and `JOIN` in the item list. Needs money and experience on the test party ([spec/town.md](spec/town.md)). |
+| 10 | The movement shown on the sheet of a character in heavy armour with a light load, to settle how load and armour combine. The remake takes the slower of the two. |
+| 10 | What a thing the class cannot use does when `READY` is tried, and whether a bow and a sword can be readied together. The remake keeps one hand weapon and one missile weapon readied at once. |
 | 9 | The wilderness view. |
 | 10 | First-person view indoors: ceilings and floors, doors and archways, the wall sets of each area. Only New Phlan's streets have been measured. |
 | 10 | How the battlefield is drawn from the map. One has been stitched together (`combat-goblins-battlefield.png`): an oblique view, east-west walls as horizontal runs five rows apart, north-south walls as diagonals. The width of a map square, the gap in the street's south wall and the wall pieces of each area are not known. The remake uses straight walls until then. |
