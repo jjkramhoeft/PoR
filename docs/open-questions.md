@@ -8,7 +8,7 @@ Screens that have only been seen on DOS, or not at all. Capture them into `refer
 
 | Milestone | Question |
 |---|---|
-| 10 | Combat as built from the FAQ and the PC game's words, none of it seen on the C64 yet: the spell list after `CAST`, spell targeting and how an area is shown, `RANGE = n` while aiming a missile weapon, the words for casting, missing with a spell, turning undead, fleeing and a lost spell, the keys for whole-party `QUICK` and for its magic. Needs an equipped party with spells in memory and a fight with undead ([spec/combat.md](spec/combat.md)). |
+| 10 | Combat as built from the FAQ and the PC game's words, none of it seen on the C64 yet: how an area spell's squares are shown, `RANGE = n` while aiming a missile weapon, the words for casting, missing with a spell, turning undead, fleeing and a lost spell, the keys for whole-party `QUICK` and for its magic (Space takes one character back, seen). Needs an equipped party with spells in memory and a fight with undead ([spec/combat.md](spec/combat.md)). |
 | 10 | Large monsters: whether a figure two tiles high also takes up two tiles. The remake gives every figure one. |
 | 10 | An attack from behind: when the game calls one, and the wording of `(FROM BEHIND)`, a backstab, a sweep, a kill outright and a death from bleeding. The remake follows the manual's rule and the PC game's words ([spec/combat.md](spec/combat.md)). Needs a fight with four or more of the party round one monster. |
 | 10 | What `TARGET: NO` in `AIM` `MANUAL` offers when the target is in reach, and whether the turn still ends at 0 movement with an enemy adjacent. |
@@ -18,7 +18,7 @@ Screens that have only been seen on DOS, or not at all. Capture them into `refer
 | 10 | How the party is lined up at the start of a fight for each facing and party size. Seen once: six characters facing west in two staggered rows of three. |
 | 10 | How pictures and portraits are shown by events beyond the tour, and the pictures themselves. The remake shows a monster's combat figure, large, until then. |
 | 10 | What the game says when `LOOK` finds nothing, when the party gets away from an encounter, and how a list of choices (`VERTICAL MENU`) is laid out. |
-| 10 | Town, the parts not seen yet: a temple and a tavern, what follows `WHO WILL PAY?` at an inn, a hall training someone who is ready and what it says, hiring, `APPRAISE`, `TAKE` and `SHARE` in a shop, the general, silver and jewellery shops' lists, and `SELL`, `ID`, `TRADE`, `DROP`, `HALVE` and `JOIN` in the item list. Needs money and experience on the test party ([spec/town.md](spec/town.md)). |
+| 10 | Town, the parts not seen yet: a temple and a tavern, a hall training someone who is ready and what it says, hiring, `APPRAISE` and `TAKE` in a shop, the general, silver and jewellery shops' lists, and `SELL`, `ID`, `TRADE`, `DROP`, `HALVE` and `JOIN` in the item list. Needs money and experience on the test party ([spec/town.md](spec/town.md)). |
 | 10 | The movement shown on the sheet of a character in heavy armour with a light load, to settle how load and armour combine. The remake takes the slower of the two. |
 | 10 | What a thing the class cannot use does when `READY` is tried, and whether a bow and a sword can be readied together. The remake keeps one hand weapon and one missile weapon readied at once. |
 | 9 | The wilderness view. |

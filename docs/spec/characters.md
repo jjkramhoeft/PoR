@@ -8,6 +8,7 @@ The C64 facts here come from rolling up about 40 throwaway characters and readin
 
 - Up to 6 player characters, plus 2 places for NPCs. `[Manual]`
 - A new character is saved to the roster but is not in the party. It joins through `ADD CHARACTER TO PARTY`. `[C64]`
+- The roster on the save disk holds 12 characters. With 12 there, a 13th could not be saved: `SAVE?` `YES` went through the portrait and icon editors and came back to `SAVE?`, over and over, until `NO` threw the character away. Dropping one made room. `[C64]` 2026-12-02
 - `DROP CHARACTER` erases a party member for good, without asking. `[C64]` The remake asks `ERASE name FOR GOOD?` first, with `NO` as the default. `[Decision]`
 - Loading a saved game deletes any character that had been removed from that party. `[FAQ 2.6]` The remake does not copy this. `[Decision]`
 
@@ -129,6 +130,13 @@ Layout in text rows; the lines sit on the 8-pixel grid, one pixel higher than a 
 - A fighter with exceptional strength shows it as `18(72)`, and a percentile under ten without a leading zero: `18(5)`. `[C64]`
 
 `MODIFY CHARACTER` shows the sheet without the portrait and `LEFT-, RIGHT+, RETURN OR BUTTON=KEEP`. Up and down pick a score, drawn in yellow; left and right change it by one. It changes ability scores only. `[C64]` It is allowed only before the character's first level-up. `[Manual]`
+
+Seen raising every score as far as it goes, for six characters (2026-12-02): `[C64]`
+
+- Each score stops at the racial maximum: 18 for a human woman's strength, 19 for an elf's dexterity, 18 elsewhere.
+- A fighter's strength runs on through the percentiles one step per press, up to 18(75) for an elf and 18(90) for a half-elf.
+- Below the scores, `HITPOINTS` can be picked too, but left and right do not change it. Raising constitution raised hit points, by the constitution bonus: a cleric went from 7 to 9 with CON 14 to 18.
+- AC on the sheet follows the new dexterity only after `KEEP`.
 
 Captures: `party-sheets.png`, `modify-character.png`.
 

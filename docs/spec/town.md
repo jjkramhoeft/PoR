@@ -64,6 +64,11 @@ Seen at the arms shop at 8,11: `[C64]` `shop-arms.png`, `shop-menu.png`, `shop-b
 - The list and its prices are the 57 rows of `SHOP_STOCK.arms` in `src/rules/money.ts`, in the C64's order; the prices are the values of `[FAQ 9.2]`.
 - After buying a quarter staff for 1 gold, a character who had 120 gold had `PLATINUM 23` and `GOLD 4`: the shop changes money up.
 - Leaving the shop left the party on the shop's own square (8,11).
+- Seen buying for a whole party, 2026-12-02: `[C64]`
+  - The goods ran to four pages; armour and the shield are on the last.
+  - On the shop's menu, Up and Down change the character the purchase is for.
+  - With money pooled, the menu read `BUY VIEW TAKE POOL SHARE APPRAISE EXIT`; `SHARE` dealt the rest out and left `BUY VIEW POOL APPRAISE EXIT`.
+  - `VIEW`, `ITEMS` and `READY` work from the shop. For two clerics, items shown as readied in the shop (`YES`) were found unreadied (`NO`) after a rest at the inn, and had to be readied again; the elves' kept theirs. The cause is not known.
 
 Built (`src/states/shop.ts`), with these choices: `[Decision]`
 
@@ -116,7 +121,7 @@ Seen on the C64: walking east from 9,5, the temple guards say the bishop is not 
 
 1 platinum buys rest for as long as the party likes, with no interruptions. `[FAQ 6.2.2]` It is the only safe rest in town.
 
-- Walking in asks `'IT WILL COST YOU 1 PLATINUM PIECE TO REST HERE.  DO YOU WANT TO STAY?'` with `YES NO`; `YES` asks `WHO WILL PAY?` on the command line, answered from the roster. `[C64]` `inn-ask.png`, `inn-who-pays.png` What follows was not seen (the test party kept its money).
+- Walking in asks `'IT WILL COST YOU 1 PLATINUM PIECE TO REST HERE.  DO YOU WANT TO STAY?'` with `YES NO`; `YES` asks `WHO WILL PAY?` on the command line, answered from the roster. `[C64]` `inn-ask.png`, `inn-who-pays.png` Picking the payer says `YOU SET UP CAMP...` and opens the camp menu `ENCAMP: SAVE VIEW MAGIC REST ALTER EXIT`, where the party memorises and rests as in any camp. `[C64]` 2026-12-02
 - Built: the `pay` step asks `WHO WILL PAY?` with `EXIT` under the names and takes the price from the one picked; one who cannot pay pays nothing. The `inn` step then opens the camp with nothing to disturb the rest. `[Decision]` for what follows the payment
 
 ## Taverns

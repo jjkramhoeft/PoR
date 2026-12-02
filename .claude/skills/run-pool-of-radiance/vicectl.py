@@ -364,12 +364,15 @@ def run_for(seconds, warp=True):
     m = re.search(r"Stopwatch:\s*(\d+)", out)
     target = (int(m.group(1)) if m else cycles()) + int(seconds * CPU_HZ)
     speed = WARP_SPEED if warp else 1.0
+    # Each sleep is capped and the whole wait has a wall-clock limit: a cycle count that reads
+    # back low (stopwatch reset, odd reply) once made a script sleep for hours.
+    wall_end = time.time() + seconds / speed * 4 + seconds + 5
     try:
-        while True:
+        while time.time() < wall_end:
             now = cycles()
             if now >= target:
                 break
-            time.sleep(max(0.02, (target - now) / CPU_HZ / speed))
+            time.sleep(min(0.5, max(0.02, (target - now) / CPU_HZ / speed)))
     finally:
         if warp:
             set_warp(False)

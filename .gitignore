@@ -17,3 +17,4 @@ __pycache__/
 # Node
 node_modules/
 dist/
+c64-emulator/progress.log

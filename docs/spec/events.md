@@ -101,7 +101,8 @@ Seen after the goblin fight: the exploration layout with a picture of an open ch
 Gone through on the C64: `[C64]` `treasure-take-money.png`, `treasure-take-amount.png`, `treasure-take-items.png`, `treasure-left.png`
 
 - Up and Down pick the character the commands are for.
-- `TAKE` gives `TAKE: MONEY ITEMS EXIT`.
+- `TAKE` gives `TAKE: MONEY ITEMS EXIT`. With only money left it opens the money list at once, and with only items the item list. `[C64]` 2026-12-02
+- Magic items are listed without their plus until identified: after the Slums goblin trainer's fight, whose loot holds Leather Armor +1 `[FAQ 6.3.2]`, the list showed a plain `LEATHER ARMOR` among the goblins' studded leather. `[C64]` 2026-12-02
 - `MONEY` opens a full screen headed `TREASURE AVAILABLE`: a row for each kind of money with its amount (` SILVER   84`), an `EXIT` row, and under them `WEIGHT LEFT YOU CAN CARRY :1580`. Return on a kind asks `TAKE HOW MUCH SILVER 0` on the command line; the number typed is taken and the list stays, with the weight left reduced by one for each coin. `EXIT` goes back to the first menu.
 - `ITEMS` opens a full-screen list of the items, sixteen to a page, with an `EXIT` row and `ITEMS: NEXT TAKE EXIT`. `TAKE` asks `TAKE WHICH ITEM` and moves a highlight over the list; Return takes the item, the list closes up, and the highlight stays for the next.
 - The six goblin guards' own gear was all in the list: six short swords, shields and suits of studded leather. The manual's "ordinary gear is often not listed" did not hold here.

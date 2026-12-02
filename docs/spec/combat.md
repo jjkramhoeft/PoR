@@ -2,7 +2,7 @@
 
 Milestones 4 (core) and 5 (complete). Both are built, in `src/combat/`, `src/rules/` and `src/states/combat.ts`: turn order, movement, melee, attacks from behind, guard and delay, going down and bandaging, the experience screen (4); missiles, spells and their areas, turning undead, morale, fleeing and the computer's play for monsters and for characters on `QUICK` (5).
 
-Nothing of milestone 5 has been seen on the C64 yet: no spell has been cast there, no missile shot and no monster turned. Its rules are the FAQ's and its words the PC game's, in capitals, until the C64 shows otherwise (see [../open-questions.md](../open-questions.md)).
+Little of milestone 5 has been seen on the C64: the spell menu and Sleep's targeting (below, "Casting on the C64"), missiles shot by characters on `QUICK`, and nothing turned. The rest of its rules are the FAQ's and its words the PC game's, in capitals, until the C64 shows otherwise (see [../open-questions.md](../open-questions.md)).
 
 The rules are in `reference/faq/mechanics.md` sections 7.2 and 7.8 to 7.14, taken from the PC game's code. The C64 facts come from one goblin fight in the Slums, played on 2026-12-01 from save state `11b-slums-goblins` to the treasure screen (save states 17 to 23). Hit points were changed in memory to get through it, so nothing here rests on who won. Read the FAQ section named in the brackets before coding a rule.
 
@@ -41,6 +41,8 @@ Each side rolls 1d6 and surprises the other on 1 or 2; an encounter can modify t
 
 Per character: 0.4 x cleric level + 0.8 x magic-user level + 0.5 per point of AC below 0 + 0.5 per point of THAC0 below 21 + 0.1 x current hit points, rounded down. AC and THAC0 are the ones on the character sheet. Party Strength is the sum over the party, about 15 for an equipped level 1 party. `[FAQ 7.14]` Built as `partyStrength` in `src/rules/money.ts`; event scripts scale their numbers by it.
 
+Seen 2026-12-02: a level 1 party at AC -1 with five magic-users (Party Strength about 20 by the formula) met a Slums random group of 14 orcs and 4 orc leaders with long bows. That is the FAQ's 2/3 of Party Strength plus leaders [FAQ 6.3.2]. The group beat the party three times. `[C64]` Better armour and more casters make random fights bigger.
+
 ## Rounds
 
 - Every combatant rolls 1d6 each round, modified by dexterity (at least 1), minus 6 if surprised in round one (at least 0). Highest acts first. A combatant at 0 cannot act. `[FAQ 7.11.3]` Seen: the order is per figure, new every round, with monsters and characters mixed. `[C64]`
@@ -50,7 +52,7 @@ Per character: 0.4 x cleric level + 0.8 x magic-user level + 0.5 per point of AC
 - Readying and unreadying items, even body armour, is free. `[FAQ 7.11.3]`
 - A round is 1 game minute. `[FAQ 7.3]`
 
-Commands on a turn. The C64 menu for the unequipped test party read `MOVE VIEW AIM QUICK DONE`, with `TURN` before `QUICK` for a cleric. `[C64]`
+Commands on a turn. The C64 menu for the unequipped test party read `MOVE VIEW AIM QUICK DONE`, with `TURN` before `QUICK` for a cleric. `[C64]` For equipped characters with spells in memory it read `MOVE VIEW AIM USE CAST QUICK DONE`, and `MOVE VIEW AIM USE CAST TURN QUICK DONE` for a cleric. `DONE` for a magic-user early in a round offered only `DELAY QUIT SPEED EXIT`. `[C64]` 2026-12-02
 
 | Command | Does |
 |---|---|
@@ -189,6 +191,19 @@ A spell takes a number of initiative segments equal to its tabletop casting time
 - A delayed spell says `BEGINS CASTING`; the caster's initiative drops by the delay (not below 1) and the spell goes off when its turn comes round again. Going off, it says `CASTS A SPELL`, `SPELL:` and the name. Hurt in between, the caster `LOSES THE SPELL` (our wording). `[FAQ 7.11.3]`, `[FAQ]` code walk-through
 - Results are told as `IS HIT FOR n POINTS OF DAMAGE`, `FALLS ASLEEP`, `IS HELD`, `IS CHARMED`, `IS UNAFFECTED`, `STARTS TO COUGH`, `CHOKES AND GAGS FROM NAUSEA`. `[FAQ]` code walk-through
 - The silenced and those coughing in a Stinking Cloud cannot cast. `[FAQ 8.2.2]`, `[FAQ 8.3.2]`
+
+### Casting on the C64
+
+Seen casting Sleep in a Slums fight, 2026-12-02: `[C64]`
+
+1. `CAST` shows a full screen headed `KAEL'S SPELLS`, `1ST LEVEL` and the spells in memory, with `SPELLS: CAST EXIT`.
+2. `CAST` there puts `SPELL:` on the command line, adds an `EXIT` row and highlights the first spell; Up and Down move, Return picks.
+3. Sleep then opens the aim menu `NEXT PREV MANUAL TARGET EXIT`, with the box on the caster. With no enemy in view, `NEXT` stepped through the party members.
+4. `MANUAL` moves the box with the digits `1` to `8`, as in `MOVE`. The command line reads `PRESS BUTTON TO TARGET`; Return picks the square.
+5. The game then asks `TARGET: YES NO`; `YES` casts.
+
+- Sleep's range at level 1 was seven squares, as `[FAQ 8.3.1]` says (3 + 4 per level).
+- Leaving the aim menu with `EXIT` went back to the turn menu with the spell still in memory.
 - Every spell of levels 1 to 3 that can be cast in a fight is built (`src/combat/magic.ts`), with these gaps: Slow Poison does nothing until poison exists; Mirror Image only draws off spells aimed at the caster, as in the PC game without its patch `[FAQ 7.8.3]`; Detect Magic and Friends only matter outside a fight.
 - A charmed creature fights for the other side under the computer; a blow from its own side frees it. Charmed monsters still standing when the fight ends count for nothing. A charm on a party member ends when no monster is left. `[FAQ 7.2]`, the last `[Decision]`
 - Magic that outlasts the fight (Shield, Bless, Enlarge and the like) stays on the character with its minutes left. `[Decision]`
@@ -211,6 +226,11 @@ A creature that breaks either runs for the edge at full speed or surrenders. Onl
 
 - `QUICK` hands one character to the computer. `[C64]` Alt-Q does it for the whole party and Space takes control back on the PC. `[FAQ 2.6]` The remake uses the same keys: Alt-Q on the combat menu, Space while the computer is playing. Alt-M switches the party's magic on and off (`MAGIC ON`, `MAGIC OFF`); it starts off. `[Decision]`, the C64's keys are not known
 - A computer-run character with a readied bow shoots until engaged, then fights hand to hand; others charge. It uses readied magic items. With magic switched on it casts, but cancels area spells that would catch friends. It never guards or backstabs. `[Manual]` On the C64 a character on `QUICK` ended a turn with `GUARDING`.
+- On the C64, seen 2026-12-02: `[C64]`
+  - `QUICK` lasts past the end of the fight. In the next fight the computer plays those characters from the start and the player never gets their menu.
+  - Space, pressed after `COMBAT` while the computer plays, gives the menu back for the character whose turn it is.
+  - Characters on `QUICK` readied their short bows for the fight, taking the shield off: AC -1 became 0 on the roster, and stayed so after the fight.
+  - With magic not switched on, characters on `QUICK` cast nothing, not even with Sleep in memory against 18 orcs.
 - Monsters and NPCs choose spells by an "AI priority" per spell, 0 to 7. `[FAQ 8.1]`
 - The order of a computer turn is the PC game's: check morale; use an item (not built); let a spell begun earlier go off; turn undead if there are any to turn; pick a spell; attack, move or guard. `[FAQ]` code walk-through, "Combat AI"
 - Picking a spell: roll 1d7 for the lowest AI priority to consider, look at four spells from memory chosen at random, and from priority 7 down cast the first for which a target is found. `[FAQ 8.1]`, code walk-through

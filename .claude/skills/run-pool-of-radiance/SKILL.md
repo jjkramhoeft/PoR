@@ -25,6 +25,15 @@ Scripts beside this file (run them with plain `python`, not `python -I`: they ne
 | `por_roll.py` | roll throwaway characters and log their sheets (scores, hit points, gold, AC, THAC0) to a file, saving none |
 | `por_map.py` | print the current area's 16x16 wall map from RAM |
 | `por_walk.py` | walk the party to a cell (BFS over walls and doors, bashes locked doors) |
+| `por_play.py` | play helpers for long runs, each step under a watchdog (below): `goto` (walk, clicking through messages), `go` (walk; stops at encounter prompts so the odds can be judged; fights and loots otherwise), `fight` (casters aim Sleep at the biggest group from the combat table, the rest go QUICK), `loot`, `camp_rest` (memorise and rest), `shop_buy`, `ready`, `memorize`, `current_name`/`hostiles`/`combat_state` (read from memory). `python -m unittest test_por_play` runs its offline tests |
+
+### Watchdog and progress log
+
+Every long step in `por_play.py` runs under a `Watch`: a total time limit and a stall limit on a state (in a fight: the command line, whose turn it is, monster count and hit points, party hit points). When the state stops changing, or the step runs too long, it raises `Stalled` with the state it was stuck in, so nothing presses keys for minutes without progress. In a fight a character whose turn lasts over 20 s goes `QUICK`, and one lasting 60 s stops the fight.
+
+Each step writes time-stamped lines (`HH:MM:SS fight: KAEL casts SLEEP at (25, 10) (8 in area)`) to stdout and to `c64-emulator/progress.log` (not in git). Follow a running step with `Get-Content c64-emulator\progress.log -Wait`.
+
+Run long steps in the foreground with a `timeout` a little above the step's own limit, or in the background with the log followed: never a bare background loop.
 
 Emulator facts (boot chain, keys, memory map, save disk, code wheel) are in `c64-emulator/NOTES.md`. What the game itself does is in `docs/spec/`. Read the notes and the spec file of the part you are about to play before driving the game.
 
@@ -96,10 +105,13 @@ Tokens: letters, digits, `SPACE ENTER ESC TAB UP DOWN LEFT RIGHT PGUP HOME DEL P
 - Ask the user before starting a fight that is not the point of the task, and before anything that could lose the party.
 - A new party has no armour and nothing memorised. Before the Slums: shop for armour, shields and bows, memorise Sleep in camp, rest at the inn, and save a snapshot. See "Surviving the early game" below.
 - Don't put a whole level-1 party on `QUICK`; drive the fight (front line on a wall, Sleep on leaders and archers).
+- `QUICK` carries over into the next fight, and the computer casts nothing unless magic is switched on. Press Space after `COMBAT` to get the menus back.
+- Judge an encounter at its prompt before choosing `COMBAT`: Party Strength sets the size of random groups, so a well-armoured level-1 party meets groups too big for its Sleeps. Reload rather than fight bad odds (the plan in `c64-emulator/playthrough-plan.md`).
 - Save a snapshot before every fight. A lost party costs nothing if the state before it is saved.
 - Scripted or timed encounters can block a route (goblins at 11,2 in the Slums); idling or turning does not change them. Rerouting or acting first is the way round.
 - A script that reloads and retries on surprises should stop after a few tries and report, not improvise a new plan.
 - Interrupting a command may not stop a Python script it started: check `Get-Process python` and stop leftovers before anything else touches VICE.
+- Don't leave long loops in the background unwatched: two stalled for 10 minutes at 0% CPU. `run_for` now caps each sleep and the whole wait, which was the cause, but give every loop a step limit anyway.
 
 ## Gotchas
 

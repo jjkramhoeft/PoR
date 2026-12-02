@@ -65,6 +65,11 @@ def choose_bar(name, wait=1.5):
     """Select `name` on the bottom command bar with LEFT/RIGHT, checking the highlight each step."""
     for _ in range(12):
         hl, words = bar_highlight()
+        for _ in range(6):  # the highlight can be missing from one read (it blinks): read again
+            if hl in words:
+                break
+            v.run_for(0.2)
+            hl, words = bar_highlight()
         if name not in words:
             raise SystemExit(f"{name!r} not on the command bar: {words}")
         if hl == name:

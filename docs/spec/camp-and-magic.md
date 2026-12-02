@@ -66,6 +66,14 @@ Spells as the game implements them are in `reference/faq/spells.md`: notes (8.1)
 4. That asks, in a window under the list, `ARE YOU SURE ABOUT` / `YOUR CHOICE OF SPELLS?` with `CONFIRM: OKAY CANCEL`.
 
 - A cleric with wisdom that gives two first-level spells could take two; a third Return took nothing. `[C64]` The remake counts spells in memory and spells already chosen against what the character can hold. `[Decision]`
+- Seen 2026-12-02 with six level 1 characters: `[C64]`
+  - The pick mode ended by itself once the character was full: the highlight went and the command line went back to `MEMORIZE EXIT`.
+  - A human cleric with wisdom 18 took three Cure Light Wounds.
+  - An elf fighter/magic-user took one spell. The book held `DETECT MAGIC`, `READ MAGIC`, `SHIELD` and `SLEEP`.
+  - A half-elf cleric/fighter/magic-user with wisdom 18 took one cleric spell and one magic-user spell. The cleric's wisdom bonus did not show at level 1.
+  - That character's book listed the cleric's first-level spells, then the magic-user's (`DETECT MAGIC` appears twice), under one `1ST LEVEL` header.
+  - With the spells chosen, `MEMORIZE` showed the `CHOSEN SPELLS` list again instead of the book until the party had rested.
+  - `REST` started at `REST TIME = 0 DAYS 4 HRS 45 MINS` for a party choosing eight first-level spells, at most three for one character (the cleric's three Cure Light Wounds). That is 4 hours plus 15 minutes per spell level of the busiest character, so the characters memorise side by side.
 - `CANCEL` throws the new choice away and opens the book again. `[Decision]`; not tried.
 - A character with both cleric and magic-user spells gets headers such as `CLERIC 1ST LEVEL`. `[Decision]`; not seen.
 - Spells chosen are memorised during the next rest; choosing again before resting starts the preparation afresh. `[Decision]`

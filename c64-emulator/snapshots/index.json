@@ -94,5 +94,73 @@
   "23-combat-goblins-experience": {
     "note": "After the goblin fight: THE PARTY HAS WON ! / EACH SHARE IS 22 EXPERIENCE POINTS, PRESS <RETURN> OR BUTTON TO CONTINUE. Treasure screen follows.",
     "saved": "2026-12-01 23:43"
+  },
+  "30-power-party-ready": {
+    "note": "Playthrough party (Wren F/MU/T, Varek C/F/MU, Tavin F/MU, Doran F/MU, Kael F/MU, Selene C), all scores maxed with MODIFY, level 1, party menu. On por-saves.d64 (TEST dropped; roster holds 12).",
+    "saved": "2026-12-02 18:08"
+  },
+  "31-power-party-on-own": {
+    "note": "Playthrough party, tour ended, free in New Phlan at 0,4 facing W, 0:00, unequipped, nothing memorised.",
+    "saved": "2026-12-02 20:50"
+  },
+  "32-equipped": {
+    "note": "Playthrough party equipped (banded, shield, sword/flail, short bows + arrows), money shared, outside arms shop 8,11. Nothing memorised.",
+    "saved": "2026-12-02 21:16"
+  },
+  "33-rested-spells": {
+    "note": "Playthrough party equipped and readied (all AC -1), Sleep on 5 casters, cures on Selene (3) and Varek (1), at inn 2,14 New Phlan 9:25. Next: City Hall commissions, then Slums.",
+    "saved": "2026-12-02 21:23"
+  },
+  "34-slums-entered": {
+    "note": "Playthrough party in Slums 15,4 facing W, 9:45, equipped, spells memorised, commissions taken.",
+    "saved": "2026-12-02 21:24"
+  },
+  "35-slums-kobolds-done": {
+    "note": "Playthrough: Slums, fights at 1, 2, 6 won (bracers taken), at 7,0. Some hp lost.",
+    "saved": "2026-12-02 21:33"
+  },
+  "36-slums-orcs-angry": {
+    "note": "Random encounter: angry orcs at Slums 7,0 (search mode). Last time QUICK lost the party here.",
+    "saved": "2026-12-02 21:35"
+  },
+  "37-slums-orcs9-door": {
+    "note": "Playthrough: door to set fight 9 (20 orcs) bashed at Slums 3,4, message showing. 5 Sleeps ready.",
+    "saved": "2026-12-02 21:49"
+  },
+  "38-slums-orcs9-won": {
+    "note": "Playthrough: set fight 9 (20 orcs) won with 5 Sleeps; took 3 broad swords, flail (expected +1), arrows, silver/electrum. In room 3,3. Sleeps used.",
+    "saved": "2026-12-02 22:00"
+  },
+  "39-slums-rested-room9": {
+    "note": "Playthrough: rested in room 9 (3,3) after the orc fight, Sleeps memorised, 15:08.",
+    "saved": "2026-12-02 22:04"
+  },
+  "40-slums-seedy-orcs": {
+    "note": "Playthrough: seedy-looking orcs at 3,3 (COMBAT WAIT FLEE PARLAY), 5 Sleeps ready. WAIT makes them flee.",
+    "saved": "2026-12-02 22:18"
+  },
+  "41-slums-seedy-orcs-won": {
+    "note": "Playthrough: random seedy orcs (18) won with 4 Sleeps at 3,4. Varek Sleep left. Random encounters beaten: 1.",
+    "saved": "2026-12-02 22:21"
+  },
+  "42-slums-goblins-bump": {
+    "note": "Playthrough: 'bump into some goblins' at 4,4, rested, 5 Sleeps. Random encounters beaten: 1.",
+    "saved": "2026-12-02 22:23"
+  },
+  "43-slums-goblins-won": {
+    "note": "Playthrough: random goblins won near 4,4. Random encounters beaten: 2. Sleeps used: Wren, Varek, Kael (others maybe).",
+    "saved": "2026-12-02 22:57"
+  },
+  "44-slums-kobolds-surprised": {
+    "note": "Playthrough: surprised kobolds at 4,3 (random). Random encounters beaten: 2.",
+    "saved": "2026-12-02 22:57"
+  },
+  "45-slums-kobolds-won": {
+    "note": "Playthrough: surprised kobolds (random) won with the watchdog fight script, at 4,3. Random encounters beaten: 3. Tavin and Doran still hold Sleep.",
+    "saved": "2026-12-02 23:21"
+  },
+  "46-slums-angry-kobolds": {
+    "note": "Playthrough: angry kobolds at 3,2 (random). Random encounters beaten: 3.",
+    "saved": "2026-12-02 23:21"
   }
 }
