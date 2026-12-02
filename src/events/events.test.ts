@@ -320,8 +320,8 @@ describe("money and what can be carried", () => {
     const ch = hero("C", ["fighter"], { gold: 100, gear: { weapon: "long-sword", armour: "chain-mail", shield: true } });
     // 100 coins, 60 for the sword, 300 for the mail, 100 for the shield.
     expect(weightCarried(ch)).toBe(560);
-    // Strength 10 allows 512; 1500 more can be borne.
-    expect(weightLeft(ch)).toBe(2012 - 560);
+    // Strength 10 allows 512; 988 more can be borne.
+    expect(weightLeft(ch)).toBe(1500 - 560);
     expect(loadMovement(ch)).toBe(9);
     giveCoins(ch, "copper", 300);
     expect(loadMovement(ch)).toBe(6);

@@ -246,10 +246,14 @@ export function weightCarried(ch: Character): number {
   return weight;
 }
 
-/** The most a character can carry at all: what its strength allows and 1500 more. [FAQ] code walk-through */
+/**
+ * The most a character can carry at all: what its strength allows and
+ * 988 coins more. [FAQ 7.5.1] (The code walk-through's "weight allowance +
+ * 1500" counts the allowance from 512 down: 988 = 1500 - 512.)
+ */
 export function carryingCapacity(ch: Character): number {
   const { str, percent } = effectiveStrength(ch);
-  return allowance(str, percent) + 1500;
+  return allowance(str, percent) + 988;
 }
 
 /** `WEIGHT LEFT YOU CAN CARRY`, as the treasure screen shows it. [C64] */

@@ -109,17 +109,23 @@ The menus of the game. A milestone confirms its own menus on the C64 before buil
 | Menu | Commands | Source |
 |---|---|---|
 | Adventure | `MOVE VIEW CAST AREA ENCAMP SEARCH LOOK` | `[C64]` |
-| Encamp | `SAVE VIEW MAGIC REST ALTER EXIT` | `[Manual]` |
-| Magic | `CAST MEMORIZE SCRIBE DISPLAY REST EXIT` | `[Manual]` |
+| Encamp | `ENCAMP:SAVE VIEW MAGIC REST ALTER EXIT` | `[C64]` |
+| Magic | `CAST MEMORIZE SCRIBE DISPLAY REST EXIT` | `[C64]` |
+| Memorize | `MEMORIZE EXIT`, then `PICK A SPELL TO MEMORIZE`, then `CONFIRM: OKAY CANCEL` | `[C64]` |
+| Rest | `REST  INCREASE  DECREASE  EXIT` | `[C64]` |
+| Alter | `ALTER:ORDER DROP SPEED ICON PICS EXIT` | `[C64]` |
+| Pics | `PICS:CHARACTERS ON   MONSTERS ON   EXIT` | `[C64]` |
+| Save | `SAVE GAME  EXIT`, then `SAVE GAME: A B C D E F G H I J EXIT` | `[C64]`, then `[Decision]` |
 | Items | `READY USE TRADE DROP HALVE JOIN SELL ID EXIT`, by place | `[DOS]` |
 | Shop | `BUY VIEW TAKE POOL SHARE APPRAISE EXIT` | `[Manual]` |
 | Temple | `HEAL VIEW TAKE POOL SHARE APPRAISE EXIT` | `[Manual]` |
 | Encounter | `COMBAT WAIT FLEE ADVANCE`; `ADVANCE` becomes `PARLAY` when adjacent | `[C64]` |
 | Parlay | `HAUGHTY SLY NICE MEEK ABUSIVE` | `[Manual]` |
-| Combat | `MOVE VIEW AIM USE CAST TURN QUICK DONE` | `[C64]` for `MOVE VIEW AIM TURN QUICK DONE` |
+| Combat | `MOVE VIEW AIM USE CAST TURN QUICK DONE`; `USE` is not built yet | `[C64]` for `MOVE VIEW AIM TURN QUICK DONE` |
 | Aim | `NEXT PREV MANUAL TARGET EXIT`; `TARGET` only when the target can be attacked. No `CENTER` | `[C64]` |
 | Done | `GUARD DELAY QUIT BANDAGE SPEED EXIT`; `BANDAGE` only when someone is dying | `[C64]` |
 | Speed | `GAMESPEED (2) :SLOWER FASTER EXIT` | `[C64]` |
-| Treasure | `VIEW TAKE POOL SHARE EXIT` | `[C64]` |
+| Treasure | `VIEW TAKE POOL SHARE EXIT`; `SHARE` only while money is left | `[C64]` |
+| Take | `TAKE: MONEY ITEMS EXIT`; items: `ITEMS: NEXT TAKE EXIT`; pooling: `POOL MONEY : YES NO`; leaving: `GO BACK  LEAVE TREASURE` | `[C64]` |
 | Locked door | `BASH PICKLOCK QUIT` | `[C64]` |
 | Party | `CREATE NEW CHARACTER`, `DROP`, `MODIFY`, `VIEW`, `ADD`, `REMOVE CHARACTER`, `LOAD SAVED GAME`, `SAVE CURRENT GAME`, `BEGIN ADVENTURING` | `[C64]` |

@@ -116,7 +116,7 @@ The remake follows this. Its own choices: `[Decision]`
 ### Money, weight and experience
 
 - Seven kinds of money: copper, silver, electrum, gold, platinum, gems and jewelry. 200 copper, 20 silver or 2 electrum make a gold piece, and a platinum piece is worth 5. `[FAQ 9.1]` The remake keeps gold as before and the other kinds in a purse; the sheet lists every kind a character has.
-- A coin weighs one; items weigh what `[FAQ 9.2]` gives. A character can carry what its strength allows without being slowed and 1500 more at most. `[FAQ 7.5.1]`, `[FAQ]` code walk-through. Beyond the allowance movement drops to 9, 6 and 3. `[FAQ 7.10]`
+- A coin weighs one; items weigh what `[FAQ 9.2]` gives. A character can carry what its strength allows without being slowed and 988 more at most. `[FAQ 7.5.1]` Beyond the allowance movement drops to 9, 6 and 3. `[FAQ 7.10]`
 - A character carries sixteen things at most; arrows and the like share a place. `[FAQ 7.10]`
 - Money found in a fight counts for experience: 1 for a gold piece, 5 for platinum, 0.5, 0.05 and 0.005 for the smaller coins, 250 for a gem and 2200 for a piece of jewelry. `[FAQ 9.1]` It is added to the monsters' experience before the shares are worked out (see [combat.md](combat.md)).
 - The pack holds what is taken. Readying and using things from it comes with the shops (milestone 8); until then what a character fights with is still the `gear` of the practice fights.

@@ -118,7 +118,7 @@ Layout in text rows; the lines sit on the 8-pixel grid, one pixel higher than a 
 
 - Row 1: the name, in cyan.
 - Rows 3-5: `MALE HUMAN AGE 21`, alignment, class, in white.
-- Rows 7-12: `STR` to `CHR`, with `GOLD` at column 12 and its figure from column 21.
+- Rows 7-12: `STR` to `CHR`, with `GOLD` at column 12 and its figure from column 21. `[C64]` A character with other kinds of money gets a row for each, in the same two columns, from row 7 down. `[Decision]`; only gold has been seen.
 - Row 14: `LEVEL n    EXP n`, in white.
 - Row 15: `HITPOINTS` in white, the figure in green.
 - Row 17: `AC`.
@@ -169,6 +169,7 @@ Captures: `party-view-pick.png`, `party-add-list.png`.
 - Coins: 200 copper = 20 silver = 2 electrum = 1 gold = 1/5 platinum. Gems and jewellery also count as money. `[Manual]`
 - Everything carried has a weight in coins. A character carries up to the limit for its strength at full movement (12), and up to 988 coins more at reduced movement: 9, 6 or 3. `[FAQ 7.10]`, table in `[FAQ 7.5.1]`
 - Body armour sets a highest movement of its own: 12 for leather and padded, 9 for studded, ring, chain and banded, 6 for scale, splint and plate. `[FAQ 9.2.2]` The slower of load and armour applies. `[Decision]` The FAQ says "the greater of" the two, and the code walk-through names the two routines without saying how they combine (see [../open-questions.md](../open-questions.md)).
-- Until the item list exists a character has a `gear` of one weapon, one armour and a shield, from which the sheet works out AC, damage and movement (`src/rules/items.ts`). Characters made in the game have none; the practice fight lends some. `[Decision]`
+- A character has a pack of things carried (`items`), gold, and a purse for the other kinds of money (`src/rules/money.ts`). Both count towards its load. Things are taken into the pack on the treasure screen (see [events.md](events.md)).
+- What a character fights with is still a separate `gear`: a hand weapon, something to shoot with its ammunition, one armour and a shield, from which the sheet works out AC, damage and movement (`src/rules/items.ts`). Characters made in the game have none; the practice fight lends some. Readying things from the pack replaces this with the shops (milestone 8). `[Decision]`
 - A character holds at most 16 items. `[FAQ 7.10]`
 - Weapons, armour and prices: `reference/faq/items.md`.

@@ -53,14 +53,11 @@ Title → PartyMenu ⇄ Create → Sheet → portrait and icon editors
 Title → Explore (first-person view ⇄ area view)
 Explore → Sheet (pushed on top, popped to return)
 Title or Explore → Combat → AfterCombat → back (the practice fight)
-Combat → Sheet (VIEW)
-```
-
+Combat → Sheet (VIEW), Picker (CAST)
 Explore → Camp (save, view, magic, rest, alter) → SpellBook, Picker, TextScreen
 Title → Picker (saved games) → Explore
-```
-
 Explore (event) → Combat → AfterCombat → Treasure → back to the event
+Explore → Picker (journal) → TextScreen
 ```
 
 To come:
@@ -81,7 +78,7 @@ Explore ⇄ Wilderness
 
 ## World
 
-- `AreaData` (`world/area.ts`) is plain data: per square, four sides, each with a wall type, a door state and a passability override, plus an indoor flag; per area, the wall set, the sky, ground, ceiling and floor colours, whether the area view is offered, and the starting position. `Area` wraps it with queries such as "what happens when the party leaves this square through that side". Event numbers per square come with milestone 7.
+- `AreaData` (`world/area.ts`) is plain data: per square, four sides, each with a wall type, a door state and a passability override, plus an indoor flag; per area, the wall set, the sky, ground, ceiling and floor colours, whether the area view is offered, and the starting position. `Area` wraps it with queries such as "what happens when the party leaves this square through that side". An area also carries its events (`events`) and how safely the party rests in it (`rest`).
 - Passability is separate from looks, so an illusionary wall is a wall that can be walked through and a blocked opening is the reverse.
 - `AreaBuilder` (`world/builder.ts`) builds areas from boxes, rooms and wall runs, and `areaToText` prints one as a map for tests.
 - The first-person view (`world/view3d.ts`) draws the planes of the squares zero to three steps ahead, back to front, with no ray casting. Wall patterns are laid out per distance (`world/walls.ts`).
@@ -91,7 +88,8 @@ Explore ⇄ Wilderness
 
 - `Character` (`rules/character.ts`) is plain data that can be saved as it is. Derived numbers (AC, THAC0, damage) are functions of it, never stored.
 - The roster keeps saved characters in the browser's local storage behind a small `CharacterStore` interface; tests use an in-memory store. The party is a list picked from the roster (`party/roster.ts`).
-- `Session` carries what the screens share: the roster and the dice.
+- Besides what it is, a character holds what it has and knows: `gear` (what it fights with), `items` and `purse` (the pack and the money besides gold), `book`, `memorised` and `learning` (spells), and `effects` (magic still at work).
+- `Session` carries what the screens share: the roster, the dice, the saved games and the settings.
 
 ## Combat
 
@@ -138,6 +136,6 @@ Built in milestone 7.
 
 Decisions taken for the milestones ahead. Each becomes a section above once built.
 
-**Content tables (7-10).** Monsters, items and spells as typed tables, filled from `reference/faq/bestiary.md`, `items.md` and `spells.md`. Areas as `AreaData` plus an event list and encounter tables.
+**Content tables (8-10).** Monsters, items and spells as typed tables, filled from `reference/faq/bestiary.md`, `items.md` and `spells.md`. Areas as `AreaData` plus an event list and encounter tables.
 
 **Graphics modes (11).** The classic mode stays as it is. The modern mode swaps the palette, the art and possibly the resolution behind the same `Screen` calls.

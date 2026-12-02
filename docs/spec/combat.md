@@ -39,7 +39,7 @@ Each side rolls 1d6 and surprises the other on 1 or 2; an encounter can modify t
 
 ### Party Strength
 
-Per character: 0.4 x cleric level + 0.8 x magic-user level + 0.5 per point of AC below 0 + 0.5 per point of THAC0 below 21 + 0.1 x current hit points, rounded down. AC and THAC0 are the ones on the character sheet. Party Strength is the sum over the party, about 15 for an equipped level 1 party. `[FAQ 7.14]` Needed by encounters, milestone 7.
+Per character: 0.4 x cleric level + 0.8 x magic-user level + 0.5 per point of AC below 0 + 0.5 per point of THAC0 below 21 + 0.1 x current hit points, rounded down. AC and THAC0 are the ones on the character sheet. Party Strength is the sum over the party, about 15 for an equipped level 1 party. `[FAQ 7.14]` Built as `partyStrength` in `src/rules/money.ts`; event scripts scale their numbers by it.
 
 ## Rounds
 
@@ -165,7 +165,7 @@ A thief in no armour heavier than leather, with a club, dagger or one-handed swo
 - At 0 hit points or fewer a character is unconscious. From -1 to -9 it loses 1 hit point a round until bandaged, cured, or the fight is won; any of these brings it to 0. At -10 it is dead.
 - Monsters go down the same way: a goblin brought to -1 `GOES DOWN AND IS DYING`. `[C64]`
 - Nothing else can hurt an unconscious character. Whoever goes down leaves the map. `[C64]`
-- Only characters who are OK at the end get experience. The others still take a share, which is lost. `[FAQ 7.4]`
+- Only characters who are OK at the end get experience, and the shares are counted among them alone. `[C64]`; the FAQ has the others take a share that is lost. See "After the fight".
 - Conditions: dead, animated, stoned, gone, poisoned, blinded, diseased, mummy rot, charmed, helpless. Each is described in `[FAQ 7.2]`.
 - Poison kills on a failed save. Slow Poison revives for its duration; only a temple's Neutralize Poison cures.
 - Level drain takes one or two levels and the experience for them. `[FAQ 7.4]`
@@ -236,7 +236,7 @@ Some fights add rules of their own, such as +2 to THAC0 and less movement in the
 
 ## The practice fight
 
-Until events bring encounters, a fight is reached from the title screen (`PRACTICE FIGHT`, on an open field) or with `F` in the test area, on a battlefield made from the map around the party. It is a placeholder (`src/demo/testFight.ts`). `[Decision]`
+Besides the fights that events bring (see [events.md](events.md)), a fight can be had at any time from the title screen (`PRACTICE FIGHT`, on an open field) or with `F` in the test area, on a battlefield made from the map around the party. It is for trying fights out and is not part of the game (`src/demo/testFight.ts`). `[Decision]`
 
 - The party is healed before the fight and after one it lost. Experience won is kept.
 - A character with nothing readied is lent a weapon and armour for its class for the fight, since there are no shops yet.

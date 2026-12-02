@@ -38,7 +38,7 @@ Spells as the game implements them are in `reference/faq/spells.md`: notes (8.1)
 - `DROP` takes a character out of the party. The remake asks whom and then `DROP NAME: YES NO`, and does not drop the last one. `[Decision]`; not tried on the C64, where it erases the character from the disk.
 - `SPEED` is the game speed, as in a fight: `GAMESPEED (2) :SLOWER FASTER EXIT`. `[C64]` for the combat menu; the camp's was not opened.
 - `ICON` opens the icon editor for the chosen character.
-- `PICS` gives `PICS:CHARACTERS ON   MONSTERS ON   EXIT`; picking a word switches it between `ON` and `OFF`. The remake keeps both settings; they take effect with the pictures of milestone 7.
+- `PICS` gives `PICS:CHARACTERS ON   MONSTERS ON   EXIT`; picking a word switches it between `ON` and `OFF`. The remake keeps both settings and saves them with the game, but they change nothing yet: there are no portraits in events, and the monster pictures are placeholders (milestone 10).
 
 ## Rest
 
@@ -46,7 +46,7 @@ Spells as the game implements them are in `reference/faq/spells.md`: notes (8.1)
 - The time starts at what the party needs to memorise what it has chosen: 4 hours 30 minutes for two first-level spells. `[C64]` With nothing chosen it starts at nothing. `[Decision]`
 - `INCREASE` and `DECREASE` change it by 5 minutes. `[C64]` The remake also takes Page Up and Page Down for an hour and Home and End for a day. `[Decision]` The most is 99 hours. `[FAQ]` code walk-through
 - While the party rests, the remake counts the time down on that row and writes `NAME HAS MEMORIZED SPELL` under it. Any key asks `STOP RESTING? YES NO`. An interruption says `THE PARTY IS RUDELY INTERRUPTED!` and breaks camp. The words are the PC game's. `[FAQ]` code walk-through; the C64's rest has not been watched.
-- Until areas have encounters of their own (milestone 7), what interrupts a rest in the test area is a practice band. `[Decision]`
+- What interrupts a rest is the area's event for it, or else its random encounter, as in the Slums. `[FAQ 12.3.1]`, `[FAQ 6]` Only an area with neither falls back on a practice band. `[Decision]`
 - Natural healing: 1 hit point for the whole party every 24 hours in camp. `[FAQ 12.6]`, `[Manual]`
 - Rest can be interrupted by a random encounter. Each area sets how long the party may rest undisturbed and the chance of an interruption. `[FAQ 12.4.2]`
 - Each area says where rest is safe: after a set encounter is beaten, after a number of patrols, or only once the block is cleared. The rules are with each area in `reference/faq/areas/`.
