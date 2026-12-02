@@ -162,5 +162,45 @@
   "46-slums-angry-kobolds": {
     "note": "Playthrough: angry kobolds at 3,2 (random). Random encounters beaten: 3.",
     "saved": "2026-12-02 23:21"
+  },
+  "47-slums-kobolds2-won": {
+    "note": "Playthrough: angry kobolds won at 3,2; Varek and Kael at 0 hp. Random encounters beaten: 4.",
+    "saved": "2026-12-02 23:24"
+  },
+  "48-slums-healed-room9": {
+    "note": "Playthrough: healed and rested in room 9 (3,3), all Sleeps and cures memorised, search off. Random encounters beaten: 4.",
+    "saved": "2026-12-02 23:29"
+  },
+  "49-slums-hobgoblins-won": {
+    "note": "Playthrough: set fight 10 (hobgoblins at 0,2) won. Treasure needs SEARCH. Sleeps left: Wren, Tavin, Kael.",
+    "saved": "2026-12-02 23:31"
+  },
+  "50-slums-hobgoblin-hoard": {
+    "note": "Playthrough: hobgoblin hoard at 0,2 taken (ring, bow, money). Search on.",
+    "saved": "2026-12-02 23:32"
+  },
+  "51-slums-secret-room": {
+    "note": "Playthrough: secret treasure room 12 at 0,0 looted (Kael). Search on. Sleeps left Wren/Tavin/Kael. Random encounters beaten: 4.",
+    "saved": "2026-12-02 23:37"
+  },
+  "52-slums-rested-room10": {
+    "note": "Playthrough: rested in room 10 (0,2), all spells memorised. Next: set fight 14 at 1,5. Random encounters beaten: 4.",
+    "saved": "2026-12-02 23:39"
+  },
+  "53-slums-goblins2-won": {
+    "note": "Playthrough: random goblins won near 2,1; Wren 2 hp. Random encounters beaten: 5.",
+    "saved": "2026-12-02 23:44"
+  },
+  "54-slums-wren-cured": {
+    "note": "Playthrough: Wren cured, near 2,1. Sleeps: Wren, Tavin, Varek. Random encounters beaten: 5.",
+    "saved": "2026-12-02 23:45"
+  },
+  "55-slums-rested-for-13": {
+    "note": "Playthrough: rested in room 10 (0,2) 13:55, all 5 Sleeps + 4 cures verified, search off. Next: set fight 13 (32 orcs) at 0,7. Random encounters beaten: 5.",
+    "saved": "2026-12-02 23:57"
+  },
+  "56-slums-orcs13-won": {
+    "note": "Playthrough: set fight 13 (32 orcs) won at 0,7. Varek, Kael at 0 hp, Wren 3, Tavin 4. Random encounters beaten: 5.",
+    "saved": "2026-12-03 00:08"
   }
 }

@@ -231,15 +231,21 @@ def ready(names):
 # ---------------------------------------------------------------- spells in camp
 
 ROSTER = ["WREN", "VAREK", "TAVIN", "DORAN", "KAEL", "SELENE"]   # party order on screen
-SPELLS = {"WREN": ["SLEEP"], "VAREK": ["CURE LIGHT WOUNDS", "SLEEP"], "TAVIN": ["SLEEP"],
-          "DORAN": ["SLEEP"], "KAEL": ["SLEEP"], "SELENE": ["CURE LIGHT WOUNDS"] * 3}
+# Spells per character, as passes: the game ends a pick as soon as one class of a multi-class
+# character is full, so each class gets its own pass (Varek: magic-user, then cleric).
+SPELLS = {"WREN": [["SLEEP"]], "VAREK": [["SLEEP"], ["CURE LIGHT WOUNDS"]], "TAVIN": [["SLEEP"]],
+          "DORAN": [["SLEEP"]], "KAEL": [["SLEEP"]], "SELENE": [["CURE LIGHT WOUNDS"] * 3]}
 
 
 def memorize(spells):
     """From the MAGIC menu of the chosen character: memorise `spells` (repeats allowed), as many
     as fit, then confirm. The game leaves pick mode by itself once the character is full."""
     p.choose_bar("MEMORIZE", wait=2)
-    if "MEMORIZE" not in bar():
+    t = screen()
+    if "BOOK OF SPELLS" not in t:
+        # nothing opened (an unconscious character), or the list of spells already chosen
+        if "CHOSEN SPELLS" in t or "MEMORIZED SPELLS" in t:
+            p.choose_bar("EXIT", wait=1.5)
         return None
     p.choose_bar("MEMORIZE", wait=1.5)
     for sp in spells:
@@ -248,7 +254,10 @@ def memorize(spells):
         if sp not in [r for r, _ in book_rows()]:
             log(f"no spell {sp}", "memorize")
             continue
-        pick_row(sp, startswith=False)
+        try:
+            pick_row(sp, startswith=False)
+        except Stalled:
+            break   # the pick mode closed (character full)
     if "PICK A SPELL" in bar():
         pick_row("EXIT", startswith=False)
     p.choose_bar("EXIT", wait=1.5)
@@ -277,8 +286,11 @@ def camp_rest(spells=SPELLS):
             if "{" + name + "}" in screen():
                 break
             v.press(["DOWN"]); v.run_for(0.4)
-        if spells.get(name):
-            memorize(spells[name])
+        passes = spells.get(name) or []
+        if passes and isinstance(passes[0], str):
+            passes = [passes]
+        for one in passes:
+            memorize(one)
             for _ in range(4):  # back to the magic menu
                 b = bar()
                 watch.check(("memorize", name, b))
@@ -438,6 +450,20 @@ def menu_choose(name):
     return True
 
 
+def confirm_yes():
+    """`TARGET: YES NO` asks again when friends stand in the area, with NO preselected; answering
+    NO still uses up the spell. Move to YES (the command line may not show it lit) and RETURN."""
+    for _ in range(3):
+        b = bar()
+        if "TARGET:" not in b:
+            return
+        if "{YES}" not in b:
+            v.press(["LEFT"]); v.run_for(0.6)
+            if "{YES}" not in bar():
+                v.press(["LEFT"]); v.run_for(0.6)
+        v.press(["ENTER"]); v.run_for(2)
+
+
 def cast_at(spell, target, src):
     """On a character's turn: CAST `spell` at `target`, aiming MANUAL from `src`. True if cast."""
     if not menu_choose("CAST"):
@@ -469,15 +495,8 @@ def cast_at(spell, target, src):
     b = bar()
     if "PRESS BUTTON TO TARGET" in b:
         v.press(["ENTER"]); v.run_for(2)
-        b = bar()
-        if "TARGET:" in b and "YES" in b:
-            v.press(["ENTER"]); v.run_for(2)
-            return True
-        if "TARGET:" in b:          # only NO offered: the square cannot be targeted
-            log(f"square {target} refused ({b!r})", "cast")
-            v.press(["ENTER"]); v.run_for(1)
-            esc_out()
-            return False
+        if "TARGET:" in bar():
+            confirm_yes()
         return True
     log(f"no target at {target}: {b}", "cast")
     esc_out()
@@ -496,7 +515,7 @@ def end_turn(how="DELAY"):
 
 # ---------------------------------------------------------------- fights
 
-def fight(casters=None, spell="SLEEP", rng=7, min_hits=2, limit=420, stall=45, turn_limit=20):
+def fight(casters=None, spell="SLEEP", rng=7, min_hits=2, limit=900, stall=45, turn_limit=20):
     """Drive a fight from the encounter prompt or from inside combat until the treasure screen,
     the adventure menu, or a question. Characters in `casters` (a set, updated in place) cast
     `spell` at the best group in range, or delay while nothing is in range; everyone else goes
@@ -548,27 +567,31 @@ def fight(casters=None, spell="SLEEP", rng=7, min_hits=2, limit=420, stall=45, t
                     hits, c = best_area(src, fresh, rng, avoid=avoid)
                     if hits >= min(min_hits, len(fresh)):
                         log(f"{name} casts {spell} at {c} ({hits} in area)", "fight")
-                        if cast_at(spell, c, src):
+                        if "CAST" not in words_of(bar()):
+                            log(f"{name}: no CAST on the menu; drops out of the casters", "fight")
+                            casters.discard(name)
+                        elif cast_at(spell, c, src):
                             casters.discard(name)
                             slept.update(n for n, _, x, y in fresh
                                          if abs(x - c[0]) <= 1 and abs(y - c[1]) <= 1)
                             continue
-                        log(f"{name}: cast failed", "fight")
-                    elif min(dist(src, (x, y)) for _, _, x, y in fresh) > 2:
-                        how = "QUIT" if name in delayed else "DELAY"
-                        if end_turn(how):
-                            log(f"{name}: {how} (nothing in range)", "fight")
-                            if how == "DELAY":
-                                delayed.add(name)
-                            else:
-                                delayed.discard(name)
+                        else:
+                            log(f"{name}: cast failed; drops out of the casters", "fight")
+                            casters.discard(name)
+                    elif name not in delayed and min(dist(src, (x, y)) for _, _, x, y in fresh) > 2:
+                        if end_turn("DELAY"):
+                            log(f"{name}: DELAY (nothing in range)", "fight")
+                            delayed.add(name)
                             continue
+                    elif name in delayed:
+                        log(f"{name}: waited once already; fights (QUICK)", "fight")
+                        casters.discard(name)
             if overtime:
                 log(f"{name}: turn over {turn_limit}s, QUICK", "fight")
             menu_choose("QUICK")
             continue
         if "TARGET:" in last:
-            v.press(["ENTER"]); v.run_for(1.5)
+            confirm_yes()
         elif "CONTINUE BATTLE" in last:
             p.choose_bar("NO", wait=2)
         elif "PRESS" in last:
@@ -593,33 +616,59 @@ KEEP_WORDS = ("+", "RING", "BRACERS", "SCROLL", "POTION", "WAND", "GAUNTLET", "N
 MONEY = ("COPPER", "SILVER", "ELECTRUM", "GOLD", "PLATINUM", "GEMS", "JEWELRY")
 
 
+MONEY_ORDER = ("JEWELRY", "GEMS", "PLATINUM", "GOLD", "ELECTRUM", "SILVER", "COPPER")
+
+
+def weight_left(t=None):
+    for r, _ in book_rows(t):
+        if r.startswith("WEIGHT LEFT"):
+            try:
+                return int(r.split(":")[-1])
+            except ValueError:
+                return 0
+    return None
+
+
 def _money_screen(skip):
-    """On the TREASURE AVAILABLE list: take each kind of money not skipped, then EXIT."""
-    for _ in range(8):
-        rows = book_rows()
-        kinds = [(i, r) for i, (r, _) in enumerate(rows)
-                 if r.split() and r.split()[0] in MONEY and r.split()[0] not in skip]
-        if not kinds:
+    """On the TREASURE AVAILABLE list: take money, most valuable kind first, as much as this
+    character can carry. Returns True if anything was taken. Leaves with EXIT."""
+    took = False
+    for kind in MONEY_ORDER:
+        if kind in skip:
+            continue
+        row = next((r for r, _ in book_rows() if r.split() and r.split()[0] == kind), None)
+        if not row:
+            continue
+        left = weight_left()
+        if not left:
             break
-        i, r = kinds[0]
-        pick_row(r.split()[0])
-        v.press(["TEXT:" + r.split()[-1], "ENTER"]); v.run_for(1.5)
-        if any(rr == r for rr, _ in book_rows()):
-            break  # could not carry it
+        amount = min(int(row.split()[-1]), left)
+        pick_row(kind)
+        v.press(["TEXT:" + str(amount), "ENTER"]); v.run_for(1.5)
+        after = next((r for r, _ in book_rows() if r.split() and r.split()[0] == kind), None)
+        if after != row:
+            took = True
+            log(f"took {amount} {kind.lower()}", "loot")
     pick_row("EXIT", startswith=False)
+    return took
 
 
 def _items_screen(keep):
+    """On the item list: take each wanted item until none is left or nothing more fits."""
     taken = []
     for _ in range(20):
-        want = [r for r, _ in book_rows() if r != "EXIT" and any(k in r for k in keep)]
+        rows = [r for r, _ in book_rows()]
+        want = [r for r in rows if r != "EXIT" and any(k in r for k in keep)]
         if not want:
             break
         p.choose_bar("TAKE", wait=1.2)
         pick_row(want[0])
-        taken.append(want[0])
         if "TAKE WHICH" in bar():
             pick_row("EXIT", startswith=False)
+        if "ITEMS" in bar() and [r for r, _ in book_rows()] == rows:
+            log(f"could not take {want[0]} (pack full?)", "loot")
+            break
+        taken.append(want[0])
         if "ITEMS" not in bar():
             break  # list closed: nothing left
     if "ITEMS" in bar():
@@ -627,32 +676,49 @@ def _items_screen(keep):
     return taken
 
 
-def loot(skip=("COPPER",), keep=KEEP_WORDS):
-    """From the treasure menu (VIEW TAKE POOL SHARE EXIT): take wanted items and money, leave."""
-    watch = Watch("loot", limit=180, stall=40)
+def select_member(name):
+    for _ in range(8):
+        if "{" + name + "}" in screen():
+            return True
+        v.press(["DOWN"]); v.run_for(0.5)
+    return False
+
+
+def loot(skip=("COPPER",), keep=KEEP_WORDS, takers=("KAEL", "TAVIN", "DORAN", "WREN", "VAREK", "SELENE")):
+    """From the treasure menu (VIEW TAKE POOL SHARE EXIT): each character in `takers` takes
+    wanted items, then money (most valuable first), until nothing wanted is left. Then leave."""
+    watch = Watch("loot", limit=300, stall=60)
     taken = []
-    if is_treasure(bar()):
+    for name in takers:
+        if not is_treasure(bar()):
+            break
+        select_member(name)
         p.choose_bar("TAKE", wait=1.5)
         t = wait_change("VIEW TAKE")
         last = t.splitlines()[-1]
-        if "MONEY" in last and "ITEMS" in last:
+        watch.check((name, last))
+        if "ITEMS" in last and "MONEY" in last:
             p.choose_bar("ITEMS", wait=2.5)
-            taken += _items_screen(keep)
-            if is_treasure(bar()):
-                p.choose_bar("TAKE", wait=1.5)
-                wait_change("VIEW TAKE")
-                if "MONEY" in bar():
-                    p.choose_bar("MONEY", wait=2.5)
-            if "TREASURE AVAILABLE" in screen():
-                _money_screen(skip)
-        elif "TREASURE AVAILABLE" in t:
+        if "ITEMS:" in bar():
+            got = _items_screen(keep)
+            taken += [f"{name}: {g}" for g in got]
+            if not is_treasure(bar()):
+                continue
+            p.choose_bar("TAKE", wait=1.5)
+            t = wait_change("VIEW TAKE")
+            last = t.splitlines()[-1]
+        if "MONEY" in last and "TREASURE AVAILABLE" not in t:
+            p.choose_bar("MONEY", wait=2.5)
+            t = screen()
+        if "TREASURE AVAILABLE" in t:
             _money_screen(skip)
-        elif "ITEMS:" in last:
-            taken += _items_screen(keep)
+        # anything still wanted?
+        if "EXIT" in bar() and not is_treasure(bar()):
+            p.choose_bar("EXIT", wait=1.5)
     log(f"took {taken}", "loot")
     while True:
         last = bar()
-        watch.check(last)
+        watch.check(("leave", last))
         if "AREA" in last or "I,J,K,M" in last:
             return taken
         if "LEAVE" in last:
@@ -702,3 +768,34 @@ if __name__ == "__main__":
         print(current_name(), combat_state())
     else:
         print(screen())
+
+
+def camp_cure(targets, caster="SELENE"):
+    """In camp (MAGIC menu or camp menu): `caster` casts Cure Light Wounds on each name in
+    `targets`, one cast per entry, as long as cures are held. Returns the roster lines."""
+    watch = Watch("cure", limit=200, stall=40)
+    if "ENCAMP:" in bar():
+        p.choose_bar("MAGIC", wait=2.5)
+    for _ in range(8):
+        if "{" + caster + "}" in screen():
+            break
+        v.press(["DOWN"]); v.run_for(0.4)
+    p.choose_bar("CAST", wait=2.5)
+    if "CAST" in bar() and "EXIT" in bar() and "MEMORIZE" not in bar():
+        v.press(["ENTER"]); v.run_for(1.5)        # CAST EXIT -> pick mode
+    for name in targets:
+        watch.check((name, bar()))
+        if "PICK A SPELL" not in bar():
+            break
+        pick_row("CURE LIGHT WOUNDS", startswith=False)
+        if "ON WHOM" not in bar():
+            break
+        for _ in range(10):
+            if "{" + name + "}" in screen():
+                break
+            v.press(["DOWN"]); v.run_for(0.5)
+        v.press(["ENTER"]); v.run_for(3)
+        log(f"{caster} cures {name}", "cure")
+    if "PICK A SPELL" in bar():
+        pick_row("EXIT", startswith=False)
+    return [l[17:39] for l in screen().splitlines()[4:10]]
